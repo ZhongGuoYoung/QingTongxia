@@ -197,9 +197,8 @@ const weatherQueryContextProjectionDefinition = {
         if (pending === undefined) return state
         const pendingCalls = { ...state.pendingCalls }
         delete pendingCalls[callId]
-        const result = event.data.message.content[0]
         return {
-          lastSingleStationId: result.isError ? state.lastSingleStationId : pending.stationId,
+          lastSingleStationId: event.data.message.isError ? state.lastSingleStationId : pending.stationId,
           pendingCalls,
         }
       }

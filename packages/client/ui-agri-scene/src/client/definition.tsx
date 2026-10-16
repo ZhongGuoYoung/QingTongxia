@@ -30,6 +30,7 @@ export function sceneTabDefinition(t: TranslateNS<'scene'>): SidebarRightTabDefi
     priority: 'extension',
     title: () => t('panel.title'),
     guide: [{
+      id: 'default',
       order: 20,
       title: () => t('panel.title'),
       description: () => t('panel.guideDescription'),
