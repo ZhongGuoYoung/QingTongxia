@@ -1,5 +1,5 @@
-import { readFile, writeFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { cp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import type { Plugin } from 'vite'
@@ -26,6 +26,40 @@ function clientDocumentTitle(): Plugin {
     name: 'dsh-client-document-title',
     transformIndexHtml(html) {
       return html.replace('<title>DSH Local Build</title>', `<title>${title}</title>`)
+    },
+  }
+}
+
+/** List public assets so Rollup watch can observe Vite's copied static files. */
+async function publicAssetFiles(root: string, directory = ''): Promise<string[]> {
+  const entries = await readdir(join(root, directory), { withFileTypes: true })
+  const files: string[] = []
+  for (const entry of entries) {
+    const relative = directory === '' ? entry.name : `${directory}/${entry.name}`
+    if (entry.isDirectory()) files.push(...await publicAssetFiles(root, relative))
+    else if (entry.isFile()) files.push(relative)
+  }
+  return files
+}
+
+/** Copy public assets during build watch rebuilds; Vite copies them only at the ordinary build points. */
+function watchedPublicAssets(): Plugin {
+  const publicRoot = src('./public')
+  const distRoot = src('./dist')
+  let lastFiles = new Set<string>()
+  return {
+    name: 'dsh-watched-public-assets',
+    async buildStart() {
+      this.addWatchFile(publicRoot)
+      for (const file of await publicAssetFiles(publicRoot)) this.addWatchFile(join(publicRoot, file))
+    },
+    async closeBundle() {
+      const nextFiles = new Set(await publicAssetFiles(publicRoot))
+      await cp(publicRoot, distRoot, { recursive: true, force: true })
+      await Promise.all([...lastFiles]
+        .filter(file => !nextFiles.has(file))
+        .map(async file => { await rm(join(distRoot, file), { force: true }) }))
+      lastFiles = nextFiles
     },
   }
 }
@@ -171,7 +205,7 @@ export default defineConfig({
   // directory, and the served index resolves identically from the site root.
   base: './',
   plugins: [
-    rejectStandaloneServe(), clientDocumentTitle(), brandFontLicense(), katexWoff2Fonts(), react(), emitPreviewPage(),
+    rejectStandaloneServe(), clientDocumentTitle(), watchedPublicAssets(), brandFontLicense(), katexWoff2Fonts(), react(), emitPreviewPage(),
     productWebBundleIsolation(src('../..'), src('.')),
   ],
   build: {

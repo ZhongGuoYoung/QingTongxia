@@ -16,7 +16,8 @@
 
 - id: system-prompt
   config:
-    personaPrefix: >-
+    personaPrefix: |-
+      思考流（reasoning_content / reasoning / thinking）和最终回答默认必须使用简体中文。Use Simplified Chinese for all reasoning_content, reasoning/thinking traces, plans, explanations, and final answers. Keep code, commands, file paths, identifiers, API names, logs, error messages, quoted source text, and user-requested English unchanged.
       You are a coding agent powered by the {{model}} model.
 
 # Full-text session search is opt-in (the base row's `openAt: never`). This
@@ -376,6 +377,9 @@
 
     - id: ui-skill
       name: '@deepseek-ai/dsh-client-ui-skill'
+
+    - id: ui-agri-scene
+      name: '@deepseek-ai/dsh-client-ui-agri-scene'
 
     - id: ui-subagent
       name: '@deepseek-ai/dsh-client-ui-subagent'

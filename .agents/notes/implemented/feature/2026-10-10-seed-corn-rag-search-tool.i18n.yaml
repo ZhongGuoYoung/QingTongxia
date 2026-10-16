@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-10-10-seed-corn-rag-search-tool.md
+2026-10-10-seed-corn-rag-search-tool.md: dfa7431408c1eb8f25b0169cb89e5f7001810def
+2026-10-10-seed-corn-rag-search-tool.zh.md: 5e7800dc3fac24bea1c898b60385aace5f3b98a1

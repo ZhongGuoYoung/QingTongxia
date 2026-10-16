@@ -75,7 +75,7 @@ describe('dsh-sdk-minimal bundle', () => {
     expect(rows.find(row => row.id === 'system-prompt')?.config).toEqual({
       includeHarnessIdentity: false,
       includeRuntimeContext: false,
-      personaPrefix: { __jsExpr: "process.env.DSH_SYSTEM_PROMPT ?? 'You are a helpful software engineer assistant.'" },
+      personaPrefix: { __jsExpr: "process.env.DSH_SYSTEM_PROMPT ?? '思考流（reasoning_content / reasoning / thinking）和最终回答默认必须使用简体中文。Use Simplified Chinese for all reasoning_content, reasoning/thinking traces, plans, explanations, and final answers. Keep code, commands, file paths, identifiers, API names, logs, error messages, quoted source text, and user-requested English unchanged.\\nYou are a helpful software engineer assistant.'" },
     })
     expect(rows.find(row => row.id === 'agent-loop')?.config).toEqual({ agents: [] })
     expect(rows.find(row => row.id === 'tool-fs')?.config).toEqual({ read: false, readImage: true, write: false, edit: false })

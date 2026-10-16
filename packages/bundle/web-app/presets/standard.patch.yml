@@ -11,7 +11,9 @@
           - id: persona
             name: '@deepseek-ai/dsh-persona'
             config:
-              prefix: You are a coding agent powered by the {{model}} model.
+              prefix: |-
+                思考流（reasoning_content / reasoning / thinking）和最终回答默认必须使用简体中文。Use Simplified Chinese for all reasoning_content, reasoning/thinking traces, plans, explanations, and final answers. Keep code, commands, file paths, identifiers, API names, logs, error messages, quoted source text, and user-requested English unchanged.
+                You are a coding agent powered by the {{model}} model.
           - id: agent-instructions
             name: '@deepseek-ai/dsh-agent-instructions'
             config:
@@ -118,6 +120,14 @@
             config:
               fetch: true
               searchTimeoutMs: 60000
+          - id: tool-scene
+            name: '@deepseek-ai/dsh-experimental-tool-scene'
+          - id: tool-weather
+            name: '@deepseek-ai/dsh-experimental-tool-weather'
+          - id: tool-rag-search
+            name: '@deepseek-ai/dsh-experimental-tool-rag-search'
+            config:
+              baseUrl: http://127.0.0.1:8000
           - id: present
             name: '@deepseek-ai/dsh-tool-present'
           - id: tool-plugin-manager

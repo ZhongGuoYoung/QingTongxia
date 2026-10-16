@@ -67,6 +67,9 @@ import BrowserUseRegistry from '@deepseek-ai/dsh-browser-use'
 import * as StagehandBrowserTools from '@deepseek-ai/dsh-experimental-browser-use-stagehand-native'
 import type TeamService from '@deepseek-ai/dsh-experimental-agent-team'
 import * as ToolTeam from '@deepseek-ai/dsh-experimental-tool-agent-team'
+import * as ToolRagSearch from '@deepseek-ai/dsh-experimental-tool-rag-search'
+import * as ToolScene from '@deepseek-ai/dsh-experimental-tool-scene'
+import * as ToolWeather from '@deepseek-ai/dsh-experimental-tool-weather'
 import * as ToolTodo from '@deepseek-ai/dsh-tool-todo'
 import type PluginManager from '@deepseek-ai/dsh-plugin-manager'
 import * as PluginManagerTools from '@deepseek-ai/dsh-plugin-manager/tools'
@@ -609,6 +612,38 @@ const TOOL_PACKAGES: ToolPackage[] = [
     scope: ctx => catalogChildScopes.get(ctx) as Agent,
     note:
       'All nine tools are scoped to implicit Team Leads and durable teammates. The shipped dsh-base bundle keeps the package disabled; the documented Agent Teams profile patch enables it while disabling the legacy continuable-child control names.',
+  },
+  {
+    pkg: '@deepseek-ai/dsh-experimental-tool-rag-search',
+    dir: 'tool-rag-search',
+    source: 'packages/experimental/tool-rag-search/src/index.ts',
+    requires: ['ctx.tools', 'the configured RAG HTTP service at execution time'],
+    writes: ['tool/call', 'tool/result'],
+    async mount(ctx) {
+      await ctx.plugin(ToolRagSearch)
+    },
+    note:
+      'rag_search validates the complete external response and renders cited seed-corn evidence without ranking diagnostics or server paths.',
+  },
+  {
+    pkg: '@deepseek-ai/dsh-experimental-tool-scene',
+    dir: 'tool-scene',
+    source: 'packages/experimental/tool-scene/src/index.ts',
+    requires: ['ctx.tools'],
+    writes: ['tool/call', 'tool/result with Client UI actions'],
+    async mount(ctx) {
+      await ctx.plugin(ToolScene)
+    },
+  },
+  {
+    pkg: '@deepseek-ai/dsh-experimental-tool-weather',
+    dir: 'tool-weather',
+    source: 'packages/experimental/tool-weather/src/index.ts',
+    requires: ['ctx.tools', 'ctx.sessionProjections'],
+    writes: ['tool/call', 'tool/result with Client UI actions'],
+    async mount(ctx) {
+      await ctx.plugin(ToolWeather)
+    },
   },
   {
     pkg: '@deepseek-ai/dsh-tool-todo',
