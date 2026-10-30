@@ -493,6 +493,7 @@
     { "path": "./packages/experimental/inspector-profile" },
     { "path": "./packages/experimental/tool-agent-team" },
     { "path": "./packages/experimental/weather-data" },
+    { "path": "./packages/experimental/tool-agri-service" },
     { "path": "./packages/experimental/tool-scene" },
     { "path": "./packages/experimental/tool-weather" },
     { "path": "./packages/experimental/tool-rag-search" },

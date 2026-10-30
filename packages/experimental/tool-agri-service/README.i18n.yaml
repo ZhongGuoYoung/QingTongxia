@@ -1,0 +1,46 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/experimental/tool-agri-service/README.md
+/:
+  en: 9a5aa902a8c6b099
+  zh: de1b36b9eb076a97
+/deepseek-ai-dsh-experimental-tool-agri-service:
+  en: efcfb6177fbc5a3d
+  zh: abb54a625c7f53c6
+/deepseek-ai-dsh-experimental-tool-agri-service/summary:
+  en: d0ab08c91e6faa3b
+  zh: 800de07b56c1e52a
+/deepseek-ai-dsh-experimental-tool-agri-service/table-of-contents:
+  en: 0b0ebb2763cb9e0c
+  zh: 66e129ffea68e2df
+/deepseek-ai-dsh-experimental-tool-agri-service/use-this-package:
+  en: 5c0db1dad202e03a
+  zh: d7f911bdbe664019
+/deepseek-ai-dsh-experimental-tool-agri-service/tools:
+  en: 63716920f7e3e3a8
+  zh: bb583ca830c36540
+/deepseek-ai-dsh-experimental-tool-agri-service/failure-behavior:
+  en: 97441b76001a42d5
+  zh: 965bf8353aaaa734
+/deepseek-ai-dsh-experimental-tool-agri-service/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-experimental-tool-agri-service/model-experience/agricultural-service-tools:
+  en: 989605e3876fcf12
+  zh: ec9ee7e4955857cf
+/deepseek-ai-dsh-experimental-tool-agri-service/model-experience/agricultural-service-tools/what-the-model-sees:
+  en: ece9c12e7bd3c76b
+  zh: 90dad6a391ed945f
+/deepseek-ai-dsh-experimental-tool-agri-service/model-experience/agricultural-service-tools/token-effect:
+  en: 8a9b5f5ad572923f
+  zh: 96f9cd087546a4c2
+/deepseek-ai-dsh-experimental-tool-agri-service/model-experience/agricultural-service-tools/kv-cache-effect:
+  en: 2de62a4d6fec0a61
+  zh: 9c00e15407135159
+/deepseek-ai-dsh-experimental-tool-agri-service/known-limitations-and-deferred-work:
+  en: e66f2d87e340e8ae
+  zh: e7345e3dc2f073d4
+/deepseek-ai-dsh-experimental-tool-agri-service/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 0f97af5d08ee9787

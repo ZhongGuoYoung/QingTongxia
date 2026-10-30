@@ -77,6 +77,10 @@ describe('dsh-experimental-tool-weather', () => {
     expect(result.isError).toBe(false)
     if (result.isError) throw new Error('expected success')
     expect(text(result)).toContain('最高气温')
+    expect(text(result)).toContain('观测时段')
+    expect(text(result)).toContain('过去24小时风险')
+    expect(text(result)).toContain('数据来源：模拟气象数据')
+    expect(text(result)).toContain('规则版本：demo-rules-1')
     const value = result.value as { ui_actions: { type: string; payload: Record<string, unknown> }[]; datasets: Record<string, unknown> }
     expect(value.ui_actions.map(action => action.type)).toContain('chart.render')
     const series = value.datasets['weather:P023:24h'] as unknown[]
@@ -118,6 +122,30 @@ describe('dsh-experimental-tool-weather', () => {
     const flags = value.datasets['abnormal:flags'] as { stationId: string }[]
     expect(flags.map(flag => flag.stationId)).toContain('P067')
     expect(flags.map(flag => flag.stationId)).toContain('P045')
+  })
+
+  it('weather_query abnormal filters one station and exposes the evaluated evidence', async () => {
+    const ctx = await setup()
+    const result = await callTool(ctx, 'weather_query', { query: 'abnormal', stationId: 'P067' })
+    expect(result.isError).toBe(false)
+    if (result.isError) throw new Error('expected success')
+    expect(text(result)).toContain('P067 设备离线')
+    expect(text(result)).toContain('评估时间')
+    expect(text(result)).toContain('规则版本：demo-rules-1')
+    const flags = (result.value as { datasets: Record<string, unknown> })
+      .datasets['abnormal:flags'] as { stationId: string; kind: string; current: unknown }[]
+    expect(flags).toEqual([
+      expect.objectContaining({ stationId: 'P067', kind: 'offline', current: null }),
+    ])
+  })
+
+  it('weather_query abnormal rejects an unknown station instead of falling back to the network', async () => {
+    const ctx = await setup()
+    const result = await callTool(ctx, 'weather_query', { query: 'abnormal', stationId: 'P999' })
+    expect(result.isError).toBe(false)
+    expect(text(result)).toContain('未找到站点 P999')
+    const value = result.value as { ui_actions: unknown[] }
+    expect(value.ui_actions).toEqual([])
   })
 
   it('weather_query latest flies, highlights, opens the chart panel, and emits metric cards', async () => {
@@ -257,6 +285,8 @@ describe('dsh-experimental-tool-weather', () => {
     expect(types).not.toContain('chart.render')
     expect(types).not.toContain('panel.open')
     expect(value.datasets['latest:P067']).toBeUndefined()
+    const catalog = value.datasets['catalog:stations'] as { stationId: string; latest: unknown; observedAt: unknown }[]
+    expect(catalog.find(station => station.stationId === 'P067')).toMatchObject({ latest: null, observedAt: null })
     expect(types).toContain('scene.highlight')
     expect(types).toContain('scene.fly_to')
   })

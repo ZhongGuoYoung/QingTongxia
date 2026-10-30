@@ -74,6 +74,13 @@ describe('ui-agri-scene apply', () => {
     expect(registered.map(entry => [entry.name, entry.key])).toEqual([
       ['tool.call.toolview', 'scene_control'],
       ['tool.call.toolview', 'weather_query'],
+      ['tool.call.toolview', 'show_agricultural_overview'],
+      ['tool.call.toolview', 'get_plot_details'],
+      ['tool.call.toolview', 'get_growth_stage'],
+      ['tool.call.toolview', 'get_weather_forecast'],
+      ['tool.call.toolview', 'assess_heat_risk'],
+      ['tool.call.toolview', 'generate_weather_service_report'],
+      ['tool.call.toolview', 'search_agrometeorological_knowledge'],
       ['sidebar.right.pane.tab', SCENE_TAB_ID],
       ['sidebar.right.pane.tab.title', SCENE_TAB_ID],
     ])

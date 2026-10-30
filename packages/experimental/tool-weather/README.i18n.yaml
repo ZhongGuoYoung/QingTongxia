@@ -1,6 +1,46 @@
-# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
-# side as of the last confirmed-consistent state. Both languages carry equal authority;
-# after editing either side, bring the other along and re-record with:
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/tool-weather/README.md
-README.md: 0daff2ca3644017b155887c51db26ec2f321514c
-README.zh.md: 85102913c5b3ee8bbcd499f660de3b266df975b5
+/:
+  en: 73bab2c2606a3742
+  zh: 5235b2aa20e93c44
+/deepseek-ai-dsh-experimental-tool-weather:
+  en: a5cf478b7094e7db
+  zh: b068464054503e3a
+/deepseek-ai-dsh-experimental-tool-weather/summary:
+  en: 7cdd6214a4db1e37
+  zh: f57c8993774264f1
+/deepseek-ai-dsh-experimental-tool-weather/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-experimental-tool-weather/use-this-package:
+  en: 28da18db6cf4a6e7
+  zh: 3c9e4808c0fcb3c6
+/deepseek-ai-dsh-experimental-tool-weather/understand-the-implementation:
+  en: 2d12deb8c8e61d2a
+  zh: b3aac325ddc11e23
+/deepseek-ai-dsh-experimental-tool-weather/further-exploration:
+  en: a54f9b135244e402
+  zh: fbdc87c8bc6a58cb
+/deepseek-ai-dsh-experimental-tool-weather/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-experimental-tool-weather/model-experience/weather-query:
+  en: 402e9c1dae54d989
+  zh: 402e9c1dae54d989
+/deepseek-ai-dsh-experimental-tool-weather/model-experience/weather-query/what-the-model-sees:
+  en: 998d3fc1128dba15
+  zh: b049f148dc048db3
+/deepseek-ai-dsh-experimental-tool-weather/model-experience/weather-query/token-effect:
+  en: dd48a4e019a16a17
+  zh: a259654468acce2c
+/deepseek-ai-dsh-experimental-tool-weather/model-experience/weather-query/kv-cache-effect:
+  en: db0b852016065a19
+  zh: 6b886c2d6cd9d22b
+/deepseek-ai-dsh-experimental-tool-weather/known-limitations-and-deferred-work:
+  en: bb4ccc7d06da5e27
+  zh: f9f34e802611f62c
+/deepseek-ai-dsh-experimental-tool-weather/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

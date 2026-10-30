@@ -25,6 +25,8 @@ import {
   type UiAction,
   type UiActionsMeta,
 } from './ui-protocol.ts'
+
+export { action, meta } from './ui-protocol.ts'
 import { GEOJSON_LAYERS, type GeoFeature, type GeoJsonLayer } from './geojson-data.ts'
 
 /** Actions the scene_control tool accepts. */
@@ -76,6 +78,10 @@ function asMeta(value: JsonValue): UiActionsMeta {
 /** Wrap a meta envelope in the framework's Promise<JsonValue> contract. */
 function done(message: string, actions: readonly UiAction[], datasets?: Record<string, unknown>): Promise<JsonValue> {
   return Promise.resolve(meta(message, actions, datasets))
+}
+
+function snapshotNotice(snapshot: WeatherSnapshot): string {
+  return `数据来源：模拟气象数据；规则版本：${snapshot.metadata.ruleVersion}`
 }
 
 /** Build the scene.render_stations action + catalog datasets from the mock set. */
@@ -216,7 +222,7 @@ export function apply(ctx: Context): void {
         case 'open_scene': {
           const render = renderStationsPayload(snapshot)
           return done(
-            '已打开三维场景并加载青铜峡市全部气象站，视角已调整到可同时看到所有站点。',
+            `已打开三维场景并加载青铜峡市全部气象站，视角已调整到可同时看到所有站点。${snapshotNotice(snapshot)}。`,
             [render.action, action('scene.fly_to', { stationId: 'overview', ...OVERVIEW })],
             render.datasets,
           )
@@ -225,7 +231,7 @@ export function apply(ctx: Context): void {
           const render = renderStationsPayload(snapshot)
           const abnormalIds = abnormalStationIds(snapshot)
           return done(
-            `已加载 ${snapshot.stations.length} 个气象站，按运行状态着色。`,
+            `已加载 ${snapshot.stations.length} 个气象站，按当前模拟观测与演示规则着色。${snapshotNotice(snapshot)}。`,
             abnormalIds.length === 0
               ? [render.action, action('scene.fly_to', { stationId: 'overview', ...OVERVIEW })]
               : [
@@ -296,7 +302,7 @@ export function apply(ctx: Context): void {
             return done('当前所有站点运行正常，无需高亮异常站点。', [render.action], render.datasets)
           }
           return done(
-            `已高亮 ${ids.length} 个异常或离线气象站：${ids.join('、')}。`,
+            `已高亮 ${ids.length} 个异常或离线气象站：${ids.join('、')}。${snapshotNotice(snapshot)}。`,
             [
               render.action,
               action('scene.fly_to', { stationId: 'overview', ...OVERVIEW }),

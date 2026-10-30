@@ -27,16 +27,32 @@ export interface StationLatest {
   readonly soilMoisture: number
 }
 
-/** Station as stored by the scene layer. */
-export interface WorkspaceStation {
+/** Shared station identity and geometry stored by the scene layer. */
+interface WorkspaceStationIdentity {
   readonly stationId: string
   readonly stationName: string
   readonly longitude: number
   readonly latitude: number
-  readonly status: StationStatus
+  /** Common Mock snapshot time used by the station catalog, when supplied. */
+  readonly snapshotTime?: string
+}
+
+/** Reporting station with a current reading. */
+export interface ReportingWorkspaceStation extends WorkspaceStationIdentity {
+  readonly status: Exclude<StationStatus, 'offline'>
   readonly observedAt: string
   readonly latest: StationLatest
 }
+
+/** Offline station without a usable current reading. */
+export interface OfflineWorkspaceStation extends WorkspaceStationIdentity {
+  readonly status: 'offline'
+  readonly observedAt: null
+  readonly latest: null
+}
+
+/** Station as stored by the scene layer. */
+export type WorkspaceStation = ReportingWorkspaceStation | OfflineWorkspaceStation
 
 /** One hourly sample. */
 export interface HourlyRow {
@@ -51,14 +67,31 @@ export interface HourlyRow {
 /** Chart kinds the dock can render. */
 export type ChartKind = 'weather_timeseries' | 'weather_metric_cards' | 'station_comparison' | 'abnormal_table'
 
+/** One service-supplied threshold rendered with the active chart. */
+export interface ChartThreshold {
+  readonly metric: MetricKey
+  readonly value: number
+  readonly operator: '≥' | '<'
+  readonly level: 'warning' | 'danger'
+}
+
 /** The active chart configuration. */
 export interface ActiveChart {
   readonly kind: ChartKind
   readonly stationId?: string
   readonly metrics: readonly MetricKey[]
   readonly datasetRef: string
+  /** Thresholds returned by the deterministic risk service. */
+  readonly thresholds?: readonly ChartThreshold[]
+  /** Rule identifiers that produced the active risk assessment. */
+  readonly ruleVersion?: string
   /** One-line model conclusion shown under the chart, when one came with the call. */
   readonly note?: string
+}
+
+/** The report dataset currently shown below the active chart. */
+export interface ActiveReport {
+  readonly datasetRef: string
 }
 
 /** One GeoJSON overlay layer loaded through scene.render_geojson. */
@@ -87,6 +120,8 @@ export interface WorkspaceState {
   readonly chartExpanded: boolean
   /** The chart to render, or null when dock shows nothing. */
   readonly activeChart: ActiveChart | null
+  /** The generated service-report draft to render, or null before generation. */
+  readonly activeReport: ActiveReport | null
   /** GeoJSON overlay layers by layerId (parcels, risk zones, …). */
   readonly layers: Readonly<Record<string, WorkspaceLayer>>
   /** Dataset registry keyed by datasetRef. */
@@ -108,6 +143,7 @@ const INITIAL: WorkspaceState = {
   activePanel: null,
   chartExpanded: false,
   activeChart: null,
+  activeReport: null,
   layers: {},
   datasets: {},
   lastMessage: null,
@@ -129,6 +165,23 @@ function metricArray(value: unknown): MetricKey[] {
   return strArray(value).filter((item): item is MetricKey => METRIC_KEYS.has(item))
 }
 
+/** Keep only complete service-supplied chart thresholds. */
+function thresholdArray(value: unknown): ChartThreshold[] {
+  if (!Array.isArray(value)) return []
+  const thresholds: ChartThreshold[] = []
+  for (const item of value) {
+    if (typeof item !== 'object' || item === null) continue
+    const record = item as Record<string, unknown>
+    const metric = str(record.metric)
+    if (metric === undefined || !METRIC_KEYS.has(metric)) continue
+    if (typeof record.value !== 'number') continue
+    if (record.operator !== '≥' && record.operator !== '<') continue
+    if (record.level !== 'warning' && record.level !== 'danger') continue
+    thresholds.push({ metric: metric as MetricKey, value: record.value, operator: record.operator, level: record.level })
+  }
+  return thresholds
+}
+
 /** Narrow an unknown stations payload into the WorkspaceStation record. */
 function narrowStations(raw: unknown): Record<string, WorkspaceStation> {
   if (!Array.isArray(raw)) return {}
@@ -139,17 +192,45 @@ function narrowStations(raw: unknown): Record<string, WorkspaceStation> {
     const id = str(record.stationId)
     const lon = typeof record.longitude === 'number' ? record.longitude : undefined
     const lat = typeof record.latitude === 'number' ? record.latitude : undefined
+    const snapshotTime = str(record.snapshotTime)
     if (id === undefined || lon === undefined || lat === undefined) continue
-    out[id] = {
+    const identity = {
       stationId: id,
       stationName: str(record.stationName) ?? id,
       longitude: lon,
       latitude: lat,
-      status: record.status === 'normal' || record.status === 'warning' || record.status === 'danger' ? record.status : 'offline',
-      observedAt: str(record.observedAt) ?? '',
-      latest: (typeof record.latest === 'object' && record.latest !== null
-        ? record.latest
-        : {}) as unknown as StationLatest,
+      ...(snapshotTime === undefined ? {} : { snapshotTime }),
+    }
+    if (record.status === 'offline') {
+      out[id] = { ...identity, status: 'offline', observedAt: null, latest: null }
+      continue
+    }
+    const status = record.status === 'normal' || record.status === 'warning' || record.status === 'danger'
+      ? record.status
+      : undefined
+    const observedAt = str(record.observedAt)
+    const latest = typeof record.latest === 'object' && record.latest !== null
+      ? record.latest as Record<string, unknown>
+      : undefined
+    if (status === undefined || observedAt === undefined || latest === undefined) continue
+    if (
+      typeof latest.temperature !== 'number'
+      || typeof latest.humidity !== 'number'
+      || typeof latest.windSpeed !== 'number'
+      || typeof latest.precipitation !== 'number'
+      || typeof latest.soilMoisture !== 'number'
+    ) continue
+    out[id] = {
+      ...identity,
+      status,
+      observedAt,
+      latest: {
+        temperature: latest.temperature,
+        humidity: latest.humidity,
+        windSpeed: latest.windSpeed,
+        precipitation: latest.precipitation,
+        soilMoisture: latest.soilMoisture,
+      },
     }
   }
   return out
@@ -202,7 +283,7 @@ export class SceneStore {
         this.forward(action)
         return
       case 'scene.clear':
-        this.state.set({ ...this.state.getSnapshot(), stations: {}, highlightIds: [], layers: {} })
+        this.state.set({ ...this.state.getSnapshot(), stations: {}, highlightIds: [], layers: {}, activeReport: null })
         this.forward(action)
         return
       case 'scene.render_geojson': {
@@ -247,6 +328,8 @@ export class SceneStore {
         return
       case 'chart.render': {
         const metrics = metricArray(payload.metrics)
+        const thresholds = thresholdArray(payload.thresholds)
+        const ruleVersion = str(payload.ruleVersion)
         const value = this.state.getSnapshot()
         const stationId = str(payload.stationId)
         const note = str(payload.annotation)
@@ -254,6 +337,7 @@ export class SceneStore {
           ...value,
           activePanel: 'weather_chart',
           chartExpanded: true,
+          activeReport: null,
           selectedMetrics: metrics.length > 0 ? metrics : value.selectedMetrics,
           activeChart: {
             kind: (payload.chartType === 'weather_timeseries'
@@ -265,6 +349,8 @@ export class SceneStore {
             ...(stationId === undefined ? {} : { stationId }),
             metrics: metrics.length > 0 ? metrics : value.selectedMetrics,
             datasetRef: str(payload.datasetRef) ?? '',
+            ...(thresholds.length === 0 ? {} : { thresholds }),
+            ...(ruleVersion === undefined ? {} : { ruleVersion }),
             ...(note === undefined ? {} : { note }),
           },
         })
@@ -288,6 +374,17 @@ export class SceneStore {
       case 'chart.clear':
         this.state.set({ ...this.state.getSnapshot(), activeChart: null })
         return
+      case 'report.render': {
+        const datasetRef = str(payload.datasetRef)
+        if (datasetRef === undefined) return
+        this.state.set({
+          ...this.state.getSnapshot(),
+          activePanel: 'weather_chart',
+          chartExpanded: true,
+          activeReport: { datasetRef },
+        })
+        return
+      }
       default:
         return
     }
@@ -331,6 +428,7 @@ export class SceneStore {
       highlightIds: [stationId],
       activePanel: 'weather_chart',
       chartExpanded: true,
+      activeReport: null,
       activeChart: {
         kind: 'weather_timeseries',
         stationId,

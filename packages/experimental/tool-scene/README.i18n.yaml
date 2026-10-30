@@ -1,6 +1,46 @@
-# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
-# side as of the last confirmed-consistent state. Both languages carry equal authority;
-# after editing either side, bring the other along and re-record with:
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/tool-scene/README.md
-README.md: de4987d5a50f4695d86e7d4ff38d97b8e598c43b
-README.zh.md: b3f0c79ca3151eaed5af5c884338fbb1c5d06763
+/:
+  en: e14c275754d33633
+  zh: 88ea689388d7bfc4
+/deepseek-ai-dsh-experimental-tool-scene:
+  en: c87b1e4316ae19be
+  zh: 574d81b7609cd104
+/deepseek-ai-dsh-experimental-tool-scene/summary:
+  en: 8b259d7c5f00a095
+  zh: ce7e91b0030a69fa
+/deepseek-ai-dsh-experimental-tool-scene/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-experimental-tool-scene/use-this-package:
+  en: 96e125e02e2498f4
+  zh: 79851df234030b40
+/deepseek-ai-dsh-experimental-tool-scene/understand-the-implementation:
+  en: 50f7880ab1c1b6f1
+  zh: 760d78cc379bd116
+/deepseek-ai-dsh-experimental-tool-scene/further-exploration:
+  en: 9974fb2416dd93ff
+  zh: 2a5ffeae213808ce
+/deepseek-ai-dsh-experimental-tool-scene/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-experimental-tool-scene/model-experience/scene-control:
+  en: 4f4f9731b628a96b
+  zh: 4f4f9731b628a96b
+/deepseek-ai-dsh-experimental-tool-scene/model-experience/scene-control/what-the-model-sees:
+  en: 0ef729e25b10c7dc
+  zh: 838e0e8081066e89
+/deepseek-ai-dsh-experimental-tool-scene/model-experience/scene-control/token-effect:
+  en: d639842615c24641
+  zh: d222a38a287b6430
+/deepseek-ai-dsh-experimental-tool-scene/model-experience/scene-control/kv-cache-effect:
+  en: db0b852016065a19
+  zh: 6b886c2d6cd9d22b
+/deepseek-ai-dsh-experimental-tool-scene/known-limitations-and-deferred-work:
+  en: 05c57d173c54c23a
+  zh: 9ea4b49c224320fd
+/deepseek-ai-dsh-experimental-tool-scene/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

@@ -42,7 +42,7 @@ The plugin registers one model-facing tool, `weather_query`. The standard preset
 <details>
 <summary>Implementation internals — click to expand</summary>
 
-The tool reads snapshots from `@deepseek-ai/dsh-experimental-weather-data`. `latest` and `timeseries` render the station catalog before focusing the requested station, so the map has the geometry needed for the emitted `scene.fly_to` and `scene.highlight` actions. `latest` returns all current metrics by default and limits its text and metric cards to `metrics` when the model requests a subset. Offline stations still focus on the map but do not emit chart renders or current-reading datasets.
+The tool reads snapshots from `@deepseek-ai/dsh-experimental-weather-data`. `latest` and `timeseries` render the station catalog before focusing the requested station, so the map has the geometry needed for the emitted `scene.fly_to` and `scene.highlight` actions. `latest` returns all current metrics by default and limits its text and metric cards to `metrics` when the model requests a subset. `timeseries` reports the observation window, statistics, process-risk evidence, simulated source, and rule version. `abnormal` reports current evidence for the optional `stationId` or the complete network. Offline stations still focus on the map but do not emit chart renders or current-reading datasets.
 
 The tool also registers a host-only `weatherQueryContext` session projection. It tracks the latest successful single-station `weather_query` call so a follow-up `timeseries` call can omit `stationId` while still resolving to the same station. The projection is derived from committed `tool/call` and `tool/result` events; it does not infer a station from multi-station comparisons.
 
@@ -68,7 +68,7 @@ Tool results use a `ui_actions` envelope in `presentationMeta`. The Web agri-sce
 
 #### What the model sees
 
-The model sees the `weather_query` schema with `query` values `latest`, `timeseries`, `compare`, and `abnormal`, plus optional station ids, metrics, and annotation text. The rendered result is a short Chinese summary. A single-metric latest-reading request should pass only that metric in `metrics`.
+The model sees the `weather_query` schema with `query` values `latest`, `timeseries`, `compare`, and `abnormal`, plus optional station ids, metrics, and annotation text. `abnormal` accepts `stationId` to keep evidence scoped to one report target. Rendered latest and series results identify their observation time or window, simulated source, and rule version; risk results include the observed value, unit, comparison, threshold, and event time. A single-metric latest-reading request should pass only that metric in `metrics`.
 
 #### Token effect
 

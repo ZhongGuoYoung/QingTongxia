@@ -342,6 +342,7 @@
       "@deepseek-ai/dsh-experimental-claude-code-mods": ["./packages/experimental/claude-code-mods/src"],
       "@deepseek-ai/dsh-experimental-agent-team-profile": ["./packages/experimental/agent-team-profile/src"],
       "@deepseek-ai/dsh-experimental-tool-agent-team": ["./packages/experimental/tool-agent-team/src"],
+      "@deepseek-ai/dsh-experimental-tool-agri-service": ["./packages/experimental/tool-agri-service/src"],
       "@deepseek-ai/dsh-experimental-tool-scene": ["./packages/experimental/tool-scene/src"],
       "@deepseek-ai/dsh-experimental-tool-weather": ["./packages/experimental/tool-weather/src"],
       "@deepseek-ai/dsh-experimental-tool-rag-search": ["./packages/experimental/tool-rag-search/src"],

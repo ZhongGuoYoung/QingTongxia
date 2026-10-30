@@ -22,6 +22,7 @@ export type UiActionType =
   | 'chart.render'
   | 'chart.clear'
   | 'table.render'
+  | 'report.render'
 
 /** One tagged instruction for the browser. */
 export interface UiAction {

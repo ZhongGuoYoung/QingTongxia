@@ -57,6 +57,39 @@ describe('SceneStore ui_actions folding', () => {
     store.dispose()
   })
 
+  it('retains an offline station without manufacturing a current reading', () => {
+    const store = new SceneStore()
+    store.dispatch({
+      type: 'ui_actions',
+      message: 'offline',
+      ui_actions: [{
+        type: 'scene.render_stations',
+        payload: {
+          stations: [{
+            stationId: 'P067',
+            stationName: 'P067瞿靖气象站',
+            longitude: 106,
+            latitude: 37.82,
+            status: 'offline',
+            observedAt: null,
+            latest: null,
+          }],
+        },
+      }],
+    })
+
+    expect(store.state.getSnapshot().stations.P067).toEqual({
+      stationId: 'P067',
+      stationName: 'P067瞿靖气象站',
+      longitude: 106,
+      latitude: 37.82,
+      status: 'offline',
+      observedAt: null,
+      latest: null,
+    })
+    store.dispose()
+  })
+
   it('queues scene actions until Cesium binds and clears station state', () => {
     const store = new SceneStore()
     store.dispatch({
@@ -107,6 +140,35 @@ describe('SceneStore ui_actions folding', () => {
     expect(snapshot.selectedMetrics).toEqual(['temperature', 'precipitation', 'windSpeed'])
     expect(snapshot.activeChart?.metrics).toEqual(['temperature', 'precipitation', 'windSpeed'])
 
+    store.dispose()
+  })
+
+  it('keeps the active chart and opens a traceable report dataset', () => {
+    const store = new SceneStore()
+    const report = { draft_id: 'DRAFT-P023-72H' }
+    store.dispatch({
+      type: 'ui_actions',
+      message: 'forecast',
+      datasets: { 'forecast:P023:72h': [], 'report:DRAFT-P023-72H': report },
+      ui_actions: [
+        { type: 'chart.render', payload: { chartType: 'weather_timeseries', stationId: 'S003', metrics: ['temperature'], datasetRef: 'forecast:P023:72h' } },
+        { type: 'report.render', payload: { datasetRef: 'report:DRAFT-P023-72H' } },
+      ],
+    })
+
+    const snapshot = store.state.getSnapshot()
+    expect(snapshot.activeChart?.datasetRef).toBe('forecast:P023:72h')
+    expect(snapshot.activeReport).toEqual({ datasetRef: 'report:DRAFT-P023-72H' })
+    expect(snapshot.datasets['report:DRAFT-P023-72H']).toBe(report)
+    expect(snapshot.activePanel).toBe('weather_chart')
+
+    store.dispatch({
+      type: 'ui_actions',
+      message: 'next forecast',
+      ui_actions: [{ type: 'chart.render', payload: { chartType: 'weather_timeseries', stationId: 'S003', metrics: ['temperature'], datasetRef: 'forecast:P023:new:72h' } }],
+    })
+    expect(store.state.getSnapshot().activeChart?.datasetRef).toBe('forecast:P023:new:72h')
+    expect(store.state.getSnapshot().activeReport).toBeNull()
     store.dispose()
   })
 

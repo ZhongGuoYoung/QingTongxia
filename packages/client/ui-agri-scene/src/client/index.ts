@@ -1,6 +1,6 @@
 /**
- * Agri-scene plugin, browser half: registers tool rows for `scene_control` and
- * `weather_query`, a right-Sidebar Scene panel that owns Cesium, and the
+ * Agri-scene plugin, browser half: registers tool rows for scene-aware
+ * agricultural tools, a right-Sidebar Scene panel that owns Cesium, and the
  * bottom-docked ECharts panel. Rows read each settled call's `meta`, confirm
  * the ui_actions envelope, and hand it to one dispatcher. The tool packages
  * never reach Cesium, ECharts, or the DOM — actions arrive through the session
@@ -37,7 +37,7 @@ export const inject = ['slots', 'locale', 'sidebarRightTabs', 'sidebarRight']
 
 /**
  * Client plugin body: register dictionaries, the workspace store, keyed
- * toolviews for both tools, and the sidebar tab type + body + title.
+ * toolviews for scene-aware tools, and the sidebar tab type + body + title.
  * @param ctx - client root context.
  */
 export function apply(ctx: ClientContext): void {
@@ -66,7 +66,9 @@ export function apply(ctx: ClientContext): void {
     meta.ui_actions.some(action =>
       action.type === 'scene.fly_to'
       || action.type === 'scene.render_stations'
+      || action.type === 'scene.render_geojson'
       || action.type === 'scene.highlight'
+      || action.type === 'report.render'
       || action.type === 'panel.open')
 
   const dispatchUiMeta = (meta: UiActionsMeta): void => {
@@ -80,8 +82,19 @@ export function apply(ctx: ClientContext): void {
     }
   }, 'ui-agri-scene: sidebar visibility scheduler')
 
-  // Keyed toolviews: replace the generic card for both demo tools.
-  const registerToolview = (key: 'scene_control' | 'weather_query', titleKey: 'row.title' | 'row.weatherTitle'): void => {
+  type SceneToolName =
+    | 'scene_control'
+    | 'weather_query'
+    | 'show_agricultural_overview'
+    | 'get_plot_details'
+    | 'get_growth_stage'
+    | 'get_weather_forecast'
+    | 'assess_heat_risk'
+    | 'generate_weather_service_report'
+    | 'search_agrometeorological_knowledge'
+
+  // Keyed toolviews replace generic cards and dispatch persisted presentation metadata.
+  const registerToolview = (key: SceneToolName, titleKey: 'row.title' | 'row.weatherTitle'): void => {
     ctx.slots.inject('tool.call.toolview', () => ctx.slots.register(
       {
         name: 'tool.call.toolview',
@@ -94,6 +107,13 @@ export function apply(ctx: ClientContext): void {
   }
   registerToolview('scene_control', 'row.title')
   registerToolview('weather_query', 'row.weatherTitle')
+  registerToolview('show_agricultural_overview', 'row.title')
+  registerToolview('get_plot_details', 'row.title')
+  registerToolview('get_growth_stage', 'row.weatherTitle')
+  registerToolview('get_weather_forecast', 'row.weatherTitle')
+  registerToolview('assess_heat_risk', 'row.weatherTitle')
+  registerToolview('generate_weather_service_report', 'row.weatherTitle')
+  registerToolview('search_agrometeorological_knowledge', 'row.weatherTitle')
 
   // Sidebar Scene panel: tab type, body, and chip title.
   const t = ctx.locale.bind(NS)

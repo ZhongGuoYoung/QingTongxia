@@ -18,7 +18,10 @@ import {
   snapshotSeriesFor,
   summarize,
   weatherSnapshotFor,
+  type AbnormalFlag,
   type MetricKey,
+  type PeriodRiskFlag,
+  type StationLatest,
   type WeatherSnapshot,
 } from '@deepseek-ai/dsh-experimental-weather-data'
 import {
@@ -119,8 +122,21 @@ function metricUnit(metric: MetricKey): string {
   }
 }
 
-function latestMetricText(latest: WeatherSnapshot['stations'][number]['latest'], metric: MetricKey): string {
+function latestMetricText(latest: StationLatest, metric: MetricKey): string {
   return `${METRIC_LABELS[metric]} ${latest[metric]}${metricUnit(metric)}`
+}
+
+function snapshotNotice(snapshot: WeatherSnapshot): string {
+  return `数据来源：模拟气象数据；场景：${snapshot.metadata.scenarioId}；规则版本：${snapshot.metadata.ruleVersion}`
+}
+
+function periodRiskText(flag: PeriodRiskFlag): string {
+  return `${flag.label}（${flag.value}${flag.unit} ${flag.operator} ${flag.threshold}${flag.unit}，发生时间 ${flag.time}）`
+}
+
+function abnormalText(flag: AbnormalFlag): string {
+  if (flag.kind === 'offline') return `${flag.stationId} 设备离线（评估时间 ${flag.time}）`
+  return `${flag.stationId} ${flag.label}（${flag.current}${flag.unit} ${flag.operator} ${flag.threshold}${flag.unit}，观测时间 ${flag.time}）`
 }
 
 /** Resolve the JSON tool value the framework hands back to render/meta. */
@@ -195,8 +211,7 @@ const weatherQueryContextProjectionDefinition = {
         const callId = event.data.message.source.callId
         const pending = state.pendingCalls[callId]
         if (pending === undefined) return state
-        const pendingCalls = { ...state.pendingCalls }
-        delete pendingCalls[callId]
+        const pendingCalls = Object.fromEntries(Object.entries(state.pendingCalls).filter(([id]) => id !== callId))
         return {
           lastSingleStationId: event.data.message.isError ? state.lastSingleStationId : pending.stationId,
           pendingCalls,
@@ -208,7 +223,10 @@ const weatherQueryContextProjectionDefinition = {
   },
 } satisfies ProjectionDefinition<'weatherQueryContext', WeatherQueryContextProjection>
 
-function weatherQueryContextFrom(ctx: Context, exec: { readonly agent?: { readonly session: Session } }): WeatherQueryContextProjection | undefined {
+function weatherQueryContextFrom(
+  ctx: Context,
+  exec: { readonly agent?: { readonly session: Session } },
+): WeatherQueryContextProjection | undefined {
   const session = exec.agent?.session
   if (session === undefined) return undefined
   const state = ctx.sessionProjections.stateOf(session, 'weatherQueryContext') as WeatherQueryContextProjection | undefined
@@ -246,7 +264,7 @@ export function apply(ctx: Context): void {
       },
       stationId: {
         type: 'string',
-        description: 'latest / timeseries 的目标站点编号，如 P023。timeseries 缺省时复用同一 session 最近一次成功单站 weather_query 的站点。',
+        description: 'latest / timeseries 的目标站点编号，如 P023；abnormal 可用它只查询一个站点。timeseries 缺省时复用同一 session 最近一次成功单站 weather_query 的站点。',
       },
       stationIds: {
         type: 'array',
@@ -279,7 +297,7 @@ export function apply(ctx: Context): void {
           if (station.status === 'offline') {
             const render = renderStationsPayload(snapshot)
             return done(
-              `${station.stationName} 设备离线，暂无最新观测数据。已在地图上定位并高亮该站。`,
+              `${station.stationName} 设备离线，暂无最新观测数据。已在地图上定位并高亮该站。${snapshotNotice(snapshot)}。`,
               [
                 render.action,
                 action('scene.fly_to', { stationId: station.stationId, longitude: station.longitude, latitude: station.latitude, height: 5000 }),
@@ -290,7 +308,7 @@ export function apply(ctx: Context): void {
           }
           const { latest } = station
           const metrics = normalizeMetrics(args.metrics, METRIC_KEYS)
-          const message = `${station.stationName} 最新观测：${metrics.map(metric => latestMetricText(latest, metric)).join('，')}。`
+          const message = `${station.stationName} 最新观测：${metrics.map(metric => latestMetricText(latest, metric)).join('，')}。观测时间：${station.observedAt}。${snapshotNotice(snapshot)}。`
           const render = renderStationsPayload(snapshot)
           return done(message, [
             render.action,
@@ -319,7 +337,7 @@ export function apply(ctx: Context): void {
           if (rows === null) {
             const render = renderStationsPayload(snapshot)
             return done(
-              `${station.stationName} 设备离线，无过去24小时观测数据。已在地图上定位并高亮该站。`,
+              `${station.stationName} 设备离线，无过去24小时观测数据。已在地图上定位并高亮该站。${snapshotNotice(snapshot)}。`,
               [
                 render.action,
                 action('scene.fly_to', { stationId: station.stationId, longitude: station.longitude, latitude: station.latitude, height: 5000 }),
@@ -331,7 +349,11 @@ export function apply(ctx: Context): void {
           const summary = summarize(rows)
           const metrics = normalizeMetrics(args.metrics, ['temperature', 'precipitation'])
           const metricNames = metrics.map(key => METRIC_LABELS[key]).join('、')
-          const message = `${id} 站过去24小时${metricNames}变化已绘制。最高气温 ${summary.maxTemperature}℃，最低 ${summary.minTemperature}℃，累计降水 ${summary.totalPrecipitation}mm，最大风速 ${summary.maxWindSpeed}m/s。`
+          const periodRisks = snapshot.periodRisks.filter(flag => flag.stationId === id)
+          const riskText = periodRisks.length === 0
+            ? '过去24小时未触发演示阈值。'
+            : `过去24小时风险：${periodRisks.map(periodRiskText).join('；')}。`
+          const message = `${id} 站过去24小时${metricNames}变化已绘制，观测时段 ${snapshot.metadata.observedFrom} 至 ${snapshot.metadata.observedTo}，时区 ${snapshot.metadata.timeZone}。最高气温 ${summary.maxTemperature}℃，最低 ${summary.minTemperature}℃，累计降水 ${summary.totalPrecipitation}mm，最大风速 ${summary.maxWindSpeed}m/s，最低土壤湿度 ${summary.minSoilMoisture}%。${riskText}${snapshotNotice(snapshot)}。`
           const render = renderStationsPayload(snapshot)
           const flyActions = [
             action('scene.fly_to', { stationId: station.stationId, longitude: station.longitude, latitude: station.latitude, height: 5000 }),
@@ -378,14 +400,21 @@ export function apply(ctx: Context): void {
           ], { [`compare:${metric}`]: stations })
         }
         case 'abnormal': {
-          const flags = snapshot.abnormal
+          const id = normalizeStationId(args.stationId)
+          if (id !== undefined && findSnapshotStation(snapshot, id) === null) {
+            return done(`未找到站点 ${id}，无法查询异常。可用站点：P023、P031、P045、P052、P067。`, [])
+          }
+          const flags = id === undefined
+            ? snapshot.abnormal
+            : snapshot.abnormal.filter(flag => flag.stationId === id)
           const render = renderStationsPayload(snapshot)
           if (flags.length === 0) {
-            return done('当前所有站点运行正常，无异常告警。', [render.action], render.datasets)
+            const subject = id === undefined ? '所有站点' : `${id} 站`
+            return done(`${subject}在 ${snapshot.observedAt} 的当前模拟观测未触发异常。${snapshotNotice(snapshot)}。`, [render.action], render.datasets)
           }
           const abnormalIds = [...new Set(flags.map(flag => flag.stationId))]
-          const desc = flags.map(flag => `${flag.stationId} ${flag.label}`).join('；')
-          return done(`当前异常/离线站点共 ${abnormalIds.length} 个：${desc}。已在地图上高亮并在下方列出明细。`, [
+          const desc = flags.map(abnormalText).join('；')
+          return done(`当前异常/离线站点共 ${abnormalIds.length} 个：${desc}。已在地图上高亮并在下方列出明细。${snapshotNotice(snapshot)}。`, [
             render.action,
             action('scene.highlight', { objectType: 'station', objectIds: abnormalIds }),
             action('panel.open', { panel: 'weather_chart', position: 'bottom' }),

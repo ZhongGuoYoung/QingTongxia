@@ -9,8 +9,8 @@
   en: 6cc2cd9ced70bb09
   zh: 1c0e6cb4ba2ed637
 /tool-schema-catalog/tool-package-map:
-  en: e72ad7af437fa362
-  zh: d8f3683a4efe01b0
+  en: 8c09df72142f1d3f
+  zh: c55f485ba6bc5bd0
 /tool-schema-catalog/deepseek-ai-dsh-plugin-manager:
   en: e0143916bb634762
   zh: e0143916bb634762
@@ -288,8 +288,50 @@
   en: 2eac7360ba68b1bd
   zh: b5d676bf288c245e
 /tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agent-team/wait-agent:
-  en: e70c77a45832bb28
-  zh: 7d03bec294b65452
+  en: 6d2501e0743b2d0f
+  zh: 7345f35378ae3d6a
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service:
+  en: 23d4f264e45d7073
+  zh: 23d4f264e45d7073
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/assess-heat-risk:
+  en: f3d079594503054c
+  zh: ac857845a64680ca
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/generate-weather-service-report:
+  en: cf773bb6a4cafa41
+  zh: 4484292476af00ed
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/get-growth-stage:
+  en: 80c910c2ce28adff
+  zh: 9c415e4ed3b386c6
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/get-plot-details:
+  en: c6be8bd0e9e03e58
+  zh: f9275cc17c021ed8
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/get-weather-forecast:
+  en: 31966c7b81ee9a4c
+  zh: 1dad4b09b9c28572
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/search-agrometeorological-knowledge:
+  en: f8d42804161e3db8
+  zh: 4016e7ca69f5a8a8
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/show-agricultural-overview:
+  en: 4619b3d62145e40a
+  zh: 302b1dddc47fb334
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-rag-search:
+  en: 896985348e00658d
+  zh: 896985348e00658d
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-rag-search/rag-search:
+  en: 48d7864222b6ea4d
+  zh: 30bf66fe96894c1e
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-scene:
+  en: e8a424dae1c21118
+  zh: e8a424dae1c21118
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-scene/scene-control:
+  en: 7f2f1009d936f128
+  zh: 1f445973cb3f0561
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-weather:
+  en: 4bd14022396a73e6
+  zh: 4bd14022396a73e6
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-weather/weather-query:
+  en: 6e8f76fd5669c058
+  zh: 62e6c0089fa8f144
 /tool-schema-catalog/deepseek-ai-dsh-tool-todo:
   en: dea62d26fb18ff68
   zh: dea62d26fb18ff68

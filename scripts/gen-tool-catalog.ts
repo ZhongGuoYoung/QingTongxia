@@ -68,6 +68,7 @@ import * as StagehandBrowserTools from '@deepseek-ai/dsh-experimental-browser-us
 import type TeamService from '@deepseek-ai/dsh-experimental-agent-team'
 import * as ToolTeam from '@deepseek-ai/dsh-experimental-tool-agent-team'
 import * as ToolRagSearch from '@deepseek-ai/dsh-experimental-tool-rag-search'
+import * as ToolAgriService from '@deepseek-ai/dsh-experimental-tool-agri-service'
 import * as ToolScene from '@deepseek-ai/dsh-experimental-tool-scene'
 import * as ToolWeather from '@deepseek-ai/dsh-experimental-tool-weather'
 import * as ToolTodo from '@deepseek-ai/dsh-tool-todo'
@@ -612,6 +613,18 @@ const TOOL_PACKAGES: ToolPackage[] = [
     scope: ctx => catalogChildScopes.get(ctx) as Agent,
     note:
       'All nine tools are scoped to implicit Team Leads and durable teammates. The shipped dsh-base bundle keeps the package disabled; the documented Agent Teams profile patch enables it while disabling the legacy continuable-child control names.',
+  },
+  {
+    pkg: '@deepseek-ai/dsh-experimental-tool-agri-service',
+    dir: 'tool-agri-service',
+    source: 'packages/experimental/tool-agri-service/src/index.ts',
+    requires: ['ctx.tools', 'the configured agricultural-weather FastAPI service at execution time'],
+    writes: ['tool/call', 'tool/result with cited evidence and Client UI actions'],
+    async mount(ctx) {
+      await ctx.plugin(ToolAgriService)
+    },
+    note:
+      'Seven tools query one FastAPI-owned mock dataset. assess_heat_risk consumes explicit forecast and growth references, and generate_weather_service_report returns service-authored sections with traceable sources and required Mock-data and human-review markers.',
   },
   {
     pkg: '@deepseek-ai/dsh-experimental-tool-rag-search',

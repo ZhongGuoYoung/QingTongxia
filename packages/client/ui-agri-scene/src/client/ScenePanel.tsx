@@ -6,6 +6,7 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
+import { IconCloseOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 import type { UiAction } from './ui-protocol.ts'
 import type { MetricKey, SceneStore, WorkspaceState, WorkspaceStation } from './scene-store.ts'
@@ -187,15 +188,15 @@ function reconcileStations(
         id: entityId,
         position: cesium.Cartesian3.fromDegrees(station.longitude, station.latitude, 50),
         point: {
-          pixelSize: highlight ? 28 : 16,
+          pixelSize: highlight ? 21 : 13,
           color,
           outlineColor,
-          outlineWidth: highlight ? 8 : 2,
+          outlineWidth: highlight ? 5 : 2,
           disableDepthTestDistance: Number.POSITIVE_INFINITY,
         },
         label: {
           text: station.stationId,
-          font: highlight ? 'bold 10px sans-serif' : '7px sans-serif',
+          font: highlight ? '500 11px sans-serif' : '9px sans-serif',
           fillColor: cesium.Color.WHITE,
           outlineColor: cesium.Color.BLACK,
           outlineWidth: 2,
@@ -208,8 +209,8 @@ function reconcileStations(
     } else {
       renderedEntityIds.add(entityId)
       if (existing.point !== undefined) {
-        existing.point.pixelSize = highlight ? 28 : 16
-        existing.point.outlineWidth = highlight ? 8 : 2
+        existing.point.pixelSize = highlight ? 21 : 13
+        existing.point.outlineWidth = highlight ? 5 : 2
         existing.point.outlineColor = outlineColor
         existing.point.color = color
         existing.point.disableDepthTestDistance = Number.POSITIVE_INFINITY
@@ -425,20 +426,44 @@ export function ScenePanel({ controller, t, sendPrompt }: ScenePanelProps): Reac
             ))}
           </select>
         ) : null}
+        {cesiumAvailable ? (
+          <div className={css.mapLegend} aria-label={t('panel.stationLegend')}>
+            <div className={css.legendTitle}>{t('panel.stationLegend')}</div>
+            {(['normal', 'warning', 'danger', 'offline'] as const).map(status => (
+              <span key={status} className={css.legendItem}>
+                <i className={`${css.legendDot} ${css[`legend_${status}`]}`} />
+                {t(`status.${status}`)}
+              </span>
+            ))}
+          </div>
+        ) : null}
         {selected !== null ? (
           <div className={css.infoWindow}>
-            <button type="button" className={css.infoClose} onClick={() => { setSelected(null) }} aria-label={t('panel.close')}>✕</button>
-            <div className={css.infoTitle}>{selected.stationName}</div>
+            <Tooltip label={t('panel.close')} side="bottom">
+              <button type="button" className={css.infoClose} onClick={() => { setSelected(null) }} aria-label={t('panel.close')}>
+                <IconCloseOutlineRegular />
+              </button>
+            </Tooltip>
+            <div className={css.infoHeader}>
+              <div><div className={css.infoTitle}>{selected.stationName}</div><div className={css.infoId}>{selected.stationId}</div></div>
+              <span className={`${css.infoStatus} ${css[`infoStatus_${selected.status}`]}`}>{t(`status.${selected.status}`)}</span>
+            </div>
             {selected.status === 'offline' ? (
-              <div className={css.infoRow}>{t('panel.offline')}</div>
+              <>
+                {selected.snapshotTime === undefined ? null : <div className={css.infoTime}>{t('panel.snapshotAt')} · {formatLocalHour(selected.snapshotTime)}</div>}
+                <div className={css.infoRow}>{t('panel.offline')}</div>
+              </>
             ) : (
               <>
-                <div className={css.infoTime}>{formatLocalHour(selected.observedAt)}</div>
-                <div className={css.infoRow}>{t('metric.temperature')}: {selected.latest.temperature} ℃</div>
-                <div className={css.infoRow}>{t('metric.humidity')}: {selected.latest.humidity} %</div>
-                <div className={css.infoRow}>{t('metric.windSpeed')}: {selected.latest.windSpeed} m/s</div>
-                <div className={css.infoRow}>{t('metric.precipitation')}: {selected.latest.precipitation} mm</div>
-                <div className={css.infoRow}>{t('metric.soilMoisture')}: {selected.latest.soilMoisture} %</div>
+                {selected.snapshotTime === undefined ? null : <div className={css.infoTime}>{t('panel.snapshotAt')} · {formatLocalHour(selected.snapshotTime)}</div>}
+                <div className={css.infoTime}>{t('panel.observedAt')} · {formatLocalHour(selected.observedAt)}</div>
+                <div className={css.infoMetrics}>
+                  <div><span>{t('metric.temperature')}</span><strong>{selected.latest.temperature}<small>℃</small></strong></div>
+                  <div><span>{t('metric.humidity')}</span><strong>{selected.latest.humidity}<small>%</small></strong></div>
+                  <div><span>{t('metric.windSpeed')}</span><strong>{selected.latest.windSpeed}<small>m/s</small></strong></div>
+                  <div><span>{t('metric.precipitation')}</span><strong>{selected.latest.precipitation}<small>mm</small></strong></div>
+                  <div><span>{t('metric.soilMoisture')}</span><strong>{selected.latest.soilMoisture}<small>%</small></strong></div>
+                </div>
               </>
             )}
             {/* An offline station has no readings for the model to analyze, so
@@ -459,8 +484,10 @@ export function ScenePanel({ controller, t, sendPrompt }: ScenePanelProps): Reac
       </div>
       <WeatherPanel controller={controller} t={t} />
       <div className={css.statusBar}>
-        <span>{t('panel.status')}</span>
-        <span className={css.statusMessage}>{snapshot.lastMessage ?? t('panel.idle')}</span>
+        <i className={css.statusPulse} />
+        <span className={css.statusMessage}>{snapshot.lastMessage === null ? t('panel.idle') : t('panel.dataReady')}</span>
+        {snapshot.highlightIds[0] === undefined ? null : <span className={css.statusTarget}>{snapshot.highlightIds[0]}</span>}
+        <span className={css.statusMeta}>{t('panel.simulatedData')} · demo-rules-1</span>
       </div>
     </div>
   )

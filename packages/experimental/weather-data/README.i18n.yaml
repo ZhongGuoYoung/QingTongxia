@@ -1,6 +1,46 @@
-# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
-# side as of the last confirmed-consistent state. Both languages carry equal authority;
-# after editing either side, bring the other along and re-record with:
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/weather-data/README.md
-README.md: e3dbb6a197e641bd43665d4373a879ada0078ec2
-README.zh.md: 85713e02c93d68a0dbacd326d31f934ab6b8b725
+/:
+  en: 8cf502fdf447526f
+  zh: 722a1330b3d75142
+/deepseek-ai-dsh-experimental-weather-data:
+  en: c7e916bd66550dca
+  zh: 346a1eac6cb9b83a
+/deepseek-ai-dsh-experimental-weather-data/summary:
+  en: 4bd9100fc033fbbd
+  zh: 98888d93c6fb6876
+/deepseek-ai-dsh-experimental-weather-data/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-experimental-weather-data/use-this-package:
+  en: 8652c2da633e5168
+  zh: 5e0e2f28776b9bab
+/deepseek-ai-dsh-experimental-weather-data/understand-the-implementation:
+  en: 07f0fc5334490fa3
+  zh: 6d443f76dd8fcd47
+/deepseek-ai-dsh-experimental-weather-data/further-exploration:
+  en: 1a3e4b2cd7bf97a6
+  zh: 7c10aeb41907b58b
+/deepseek-ai-dsh-experimental-weather-data/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-experimental-weather-data/model-experience/shared-weather-data:
+  en: d0d8f23169a509eb
+  zh: c4320d1919ae1cd6
+/deepseek-ai-dsh-experimental-weather-data/model-experience/shared-weather-data/what-the-model-sees:
+  en: 92db8def46b93ff1
+  zh: daed30c68edb13e6
+/deepseek-ai-dsh-experimental-weather-data/model-experience/shared-weather-data/token-effect:
+  en: 1d203d23887421b8
+  zh: 51c59bc041481598
+/deepseek-ai-dsh-experimental-weather-data/model-experience/shared-weather-data/kv-cache-effect:
+  en: 947fd9e8401b165b
+  zh: 3342880298344255
+/deepseek-ai-dsh-experimental-weather-data/known-limitations-and-deferred-work:
+  en: 11810a006a3e0708
+  zh: 9c8e509d60b5c6f4
+/deepseek-ai-dsh-experimental-weather-data/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

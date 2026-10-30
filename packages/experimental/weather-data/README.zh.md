@@ -31,7 +31,7 @@ kind: "package-library"
 import { createWeatherSnapshot, weatherSnapshotFor } from '@deepseek-ai/dsh-experimental-weather-data'
 ```
 
-`createWeatherSnapshot(now)` 返回锚定到给定整点小时的确定性站点目录、上报站点序列与异常标记。`weatherSnapshotFor(exec)` 在工具调用提供 `exec.agent.session` 时按该 session 缓存首次创建的 snapshot；没有 session 的调用会获得一份新的 snapshot。
+`createWeatherSnapshot(now)` 返回锚定到给定整点小时的确定性站点目录、上报站点序列、当前异常标记、24 小时过程风险与元数据。元数据标识模拟观测来源、场景、Asia/Shanghai 时区、观测窗口与 `demo-rules-1` 规则版本。`weatherSnapshotFor(exec)` 在工具调用提供 `exec.agent.session` 时按该 session 缓存首次创建的 snapshot；没有 session 的调用会获得一份新的 snapshot。
 
 -----
 
@@ -41,7 +41,7 @@ import { createWeatherSnapshot, weatherSnapshotFor } from '@deepseek-ai/dsh-expe
 <details>
 <summary>实现细节——点击展开</summary>
 
-本包只拥有 mock 数据逻辑。站点 seed 定义五个青铜峡站点，带 seed 的 PRNG 生成平滑的 24 小时行，阈值生成异常标记。离线站点仍保留在目录中供地图状态着色，但没有序列条目，因此消费者不能把陈旧读数画成当前观测。
+本包只拥有 mock 数据逻辑。站点 seed 定义五个青铜峡站点，带 seed 的 PRNG 在固定 Asia/Shanghai 时区生成平滑的 24 小时行，`demo-rules-1` 阈值分别生成当前异常标记与 24 小时过程风险。在线站点状态由当前异常派生；离线站保留几何信息，但 `observedAt` 与 `latest` 均为 `null`，也没有序列条目。
 
 Session snapshot 使用 `WeakMap<object, WeatherSnapshot>`，以 Agent session 对象为键。这样 `scene_control` 的站点 payload 与 `weather_query` 的图表 payload 可以保持一致，而两个工具包不需要彼此依赖。
 

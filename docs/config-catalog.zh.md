@@ -1284,6 +1284,52 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-experimental-tool-agent-team -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-experimental-tool-agri-service -->
+<a id="deepseek-aidsh-experimental-tool-agri-service"></a>
+
+## `@deepseek-ai/dsh-experimental-tool-agri-service`
+
+- `inject`: `tools`
+- `source`: [`packages/experimental/tool-agri-service/src/index.ts:25`](../packages/experimental/tool-agri-service/src/index.ts)
+
+```ts config-catalog
+/** Deployment configuration for the agricultural-weather tools. */
+export interface Config {
+  /** Base URL of the FastAPI business service. */
+  baseUrl?: string
+  /** Deadline for each HTTP request. */
+  requestTimeoutMs?: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-experimental-tool-agri-service -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-experimental-tool-rag-search -->
+<a id="deepseek-aidsh-experimental-tool-rag-search"></a>
+
+## `@deepseek-ai/dsh-experimental-tool-rag-search`
+
+- `inject`: `tools`
+- `source`: [`packages/experimental/tool-rag-search/src/index.ts:39`](../packages/experimental/tool-rag-search/src/index.ts)
+
+```ts config-catalog
+/** Deployment configuration for the RAG Tool and its HTTP client. */
+export interface Config {
+  /** Base URL of the FastAPI retrieval service. */
+  baseUrl?: string
+  /** Evidence count used when the model omits `top_k`; accepted values are 5 through 8. */
+  defaultTopK?: number
+  /** Deadline in milliseconds for one HTTP attempt. */
+  requestTimeoutMs?: number
+  /** Cooperative timeout budget in milliseconds for the complete Tool call. */
+  timeoutMs?: number
+  /** Retries after a network fault, per-attempt timeout, or HTTP 500. */
+  retryCount?: number
+  /** Maximum response body bytes accepted before JSON parsing. */
+  maxResponseBytes?: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-experimental-tool-rag-search -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-experimental-translator -->
 <a id="deepseek-aidsh-experimental-translator"></a>
 
@@ -4575,6 +4621,7 @@ export interface Config {
 | `@deepseek-ai/dsh-client-modules` | `loader` | [`packages/client/modules/src/index.ts`](../packages/client/modules/src/index.ts) |
 | `@deepseek-ai/dsh-client-resources` | — | [`packages/client/resources/src/index.ts`](../packages/client/resources/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-agent-preset` | — | [`packages/client/ui-agent-preset/src/index.ts`](../packages/client/ui-agent-preset/src/index.ts) |
+| `@deepseek-ai/dsh-client-ui-agri-scene` | — | [`packages/client/ui-agri-scene/src/index.ts`](../packages/client/ui-agri-scene/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-approval` | — | [`packages/client/ui-approval/src/index.ts`](../packages/client/ui-approval/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-attachment` | — | [`packages/client/ui-attachment/src/index.ts`](../packages/client/ui-attachment/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-brand-official` | — | [`packages/client/ui-brand-official/src/index.ts`](../packages/client/ui-brand-official/src/index.ts) |
@@ -4637,6 +4684,8 @@ export interface Config {
 | `@deepseek-ai/dsh-experimental-client-ui-voice-input` | — | [`packages/experimental/client-ui-voice-input/src/index.ts`](../packages/experimental/client-ui-voice-input/src/index.ts) |
 | `@deepseek-ai/dsh-experimental-computer-use-cua-driver-native` | `computerUse` · `tools` · `systemPrompt` | [`packages/experimental/computer-use-cua-driver-native/src/index.ts`](../packages/experimental/computer-use-cua-driver-native/src/index.ts) |
 | `@deepseek-ai/dsh-experimental-session-inspector` | — | [`packages/experimental/session-inspector/src/index.ts`](../packages/experimental/session-inspector/src/index.ts) |
+| `@deepseek-ai/dsh-experimental-tool-scene` | `tools` | [`packages/experimental/tool-scene/src/index.ts`](../packages/experimental/tool-scene/src/index.ts) |
+| `@deepseek-ai/dsh-experimental-tool-weather` | `tools` · `sessionProjections` | [`packages/experimental/tool-weather/src/index.ts`](../packages/experimental/tool-weather/src/index.ts) |
 | `@deepseek-ai/dsh-experimental-tool-worktree` | `tools` · `worktrees` | [`packages/experimental/tool-worktree/src/index.ts`](../packages/experimental/tool-worktree/src/index.ts) |
 | `@deepseek-ai/dsh-fs-observation-policy` | — | [`packages/fs/fs-observation-policy/src/index.ts`](../packages/fs/fs-observation-policy/src/index.ts) |
 | `@deepseek-ai/dsh-fs-ssh` | `ssh` · `sandboxPolicy` | [`packages/ssh/fs-ssh/src/index.ts`](../packages/ssh/fs-ssh/src/index.ts) |
@@ -4730,6 +4779,7 @@ export interface Config {
 | `@deepseek-ai/dsh-experimental-session-titles-bundle` | — | [`packages/experimental/session-titles-bundle/src/index.ts`](../packages/experimental/session-titles-bundle/src/index.ts) |
 | `@deepseek-ai/dsh-experimental-terminal-bundle` | — | [`packages/experimental/terminal-bundle/src/index.ts`](../packages/experimental/terminal-bundle/src/index.ts) |
 | `@deepseek-ai/dsh-experimental-voice-input-bundle` | — | [`packages/experimental/voice-input-bundle/src/index.ts`](../packages/experimental/voice-input-bundle/src/index.ts) |
+| `@deepseek-ai/dsh-experimental-weather-data` | — | [`packages/experimental/weather-data/src/index.ts`](../packages/experimental/weather-data/src/index.ts) |
 | `@deepseek-ai/dsh-experimental-webworker-packer` | — | [`packages/experimental/webworker-packer/src/index.ts`](../packages/experimental/webworker-packer/src/index.ts) |
 | `@deepseek-ai/dsh-experimental-webworker-runtime` | — | [`packages/experimental/webworker-runtime/src/index.ts`](../packages/experimental/webworker-runtime/src/index.ts) |
 | `@deepseek-ai/dsh-home-paths` | — | [`packages/util/home-paths/src/index.ts`](../packages/util/home-paths/src/index.ts) |

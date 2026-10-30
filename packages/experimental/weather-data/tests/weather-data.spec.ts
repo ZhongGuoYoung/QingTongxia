@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
   createWeatherSnapshot,
+  DEMO_DATA_SOURCE,
+  DEMO_RULE_VERSION,
+  DEMO_SCENARIO_ID,
+  DEMO_TIME_ZONE,
   listAbnormal,
   listStations,
   seriesFor,
@@ -62,7 +66,56 @@ describe('weather-data demo series', () => {
       })
     }
     expect(snapshot.series['P067']).toBeUndefined()
+    expect(snapshot.stations.find(station => station.stationId === 'P067')).toMatchObject({
+      status: 'offline',
+      observedAt: null,
+      latest: null,
+    })
     expect(snapshot.abnormal.every(flag => flag.time === snapshot.observedAt)).toBe(true)
+    expect(snapshot.metadata).toEqual({
+      scenarioId: DEMO_SCENARIO_ID,
+      dataType: 'simulated_observation',
+      dataSource: DEMO_DATA_SOURCE,
+      ruleVersion: DEMO_RULE_VERSION,
+      timeZone: DEMO_TIME_ZONE,
+      observedFrom: snapshot.series['P023']?.[0]?.time,
+      observedTo: snapshot.observedAt,
+    })
+  })
+
+  it('derives map status from the same current flags shown in the abnormal table', () => {
+    for (let hour = 0; hour < 24; hour += 1) {
+      const snapshot = createWeatherSnapshot(new Date(Date.UTC(2026, 8, 21, hour)))
+      for (const station of snapshot.stations) {
+        const levels = snapshot.abnormal
+          .filter(flag => flag.stationId === station.stationId)
+          .map(flag => flag.level)
+        const expected = station.status === 'offline'
+          ? 'offline'
+          : levels.includes('danger') ? 'danger' : levels.includes('warning') ? 'warning' : 'normal'
+        expect(station.status).toBe(expected)
+      }
+    }
+  })
+
+  it('reports stable 24-hour process risks with traceable values and rules', () => {
+    for (let hour = 0; hour < 24; hour += 1) {
+      const snapshot = createWeatherSnapshot(new Date(Date.UTC(2026, 8, 21, hour)))
+      const p023Heat = snapshot.periodRisks.find(flag =>
+        flag.stationId === 'P023' && flag.metric === 'temperature')
+      expect(p023Heat).toMatchObject({
+        kind: 'threshold_breach',
+        scope: 'past_24h',
+        statistic: 'maximum',
+        level: 'warning',
+        threshold: 30,
+        unit: '℃',
+        operator: '>=',
+        ruleVersion: DEMO_RULE_VERSION,
+      })
+      expect(p023Heat?.value).toBeGreaterThanOrEqual(30)
+      expect(Date.parse(p023Heat?.time ?? '')).not.toBeNaN()
+    }
   })
 
   it('keeps every row continuous with its neighbours across the diurnal cycle', () => {

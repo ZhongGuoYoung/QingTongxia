@@ -1,5 +1,5 @@
 /**
- * Shared row for scene_control and weather_query calls. Reads the settled
+ * Shared row for agricultural scene and weather calls. Reads the settled
  * result's `meta`, narrows it to the ui_actions envelope, and dispatches it
  * exactly once to the workspace dispatcher. The row never constructs Cesium or
  * ECharts — it only renders a compact replay-stable summary.

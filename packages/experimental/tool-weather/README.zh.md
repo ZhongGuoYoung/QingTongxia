@@ -42,7 +42,7 @@ kind: "package-reference"
 <details>
 <summary>实现细节——点击展开</summary>
 
-工具从 `@deepseek-ai/dsh-experimental-weather-data` 读取 snapshot。`latest` 与 `timeseries` 会先渲染站点目录，再定位请求的站点，因此地图拥有执行 `scene.fly_to` 与 `scene.highlight` 动作所需的几何信息。`latest` 缺省返回全部当前指标；模型请求指标子集时，文本与指标卡都会限制到 `metrics`。离线站点仍会在地图上定位，但不会发出图表渲染或当前读数 dataset。
+工具从 `@deepseek-ai/dsh-experimental-weather-data` 读取 snapshot。`latest` 与 `timeseries` 会先渲染站点目录，再定位请求的站点，因此地图拥有执行 `scene.fly_to` 与 `scene.highlight` 动作所需的几何信息。`latest` 缺省返回全部当前指标；模型请求指标子集时，文本与指标卡都会限制到 `metrics`。`timeseries` 报告观测窗口、统计量、过程风险依据、模拟来源与规则版本。`abnormal` 报告可选 `stationId` 或全网的当前异常依据。离线站点仍会在地图上定位，但不会发出图表渲染或当前读数 dataset。
 
 工具还会注册 host-only 的 `weatherQueryContext` session projection。它跟踪最近一次成功的单站 `weather_query` 调用，因此后续 `timeseries` 调用可以省略 `stationId` 并继续使用同一站点。该 projection 来源于已提交的 `tool/call` 与 `tool/result` 事件，不会从多站对比中推断站点。
 
@@ -68,7 +68,7 @@ kind: "package-reference"
 
 #### 模型看到什么
 
-模型会看到 `weather_query` schema，其中 `query` 可取 `latest`、`timeseries`、`compare` 与 `abnormal`，并可带站点 id、指标与 annotation 文本。渲染结果是一段简短中文摘要。单指标最新读数请求应只在 `metrics` 中传入该指标。
+模型会看到 `weather_query` schema，其中 `query` 可取 `latest`、`timeseries`、`compare` 与 `abnormal`，并可带站点 id、指标与 annotation 文本。`abnormal` 接受 `stationId`，让专报只引用目标站依据。渲染后的最新值与序列结果会标识观测时间或窗口、模拟来源与规则版本；风险结果包含观测值、单位、比较关系、阈值与发生时间。单指标最新读数请求应只在 `metrics` 中传入该指标。
 
 #### Token 影响
 

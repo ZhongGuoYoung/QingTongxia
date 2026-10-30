@@ -21,6 +21,7 @@ export const UI_ACTION_TYPES = [
   'chart.render',
   'chart.clear',
   'table.render',
+  'report.render',
 ] as const
 
 /** One whitelisted action type. */

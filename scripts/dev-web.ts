@@ -187,7 +187,9 @@ export async function watchClientPlugins(
   const bundles = await build({
     cwd: root,
     workspace: [...pluginDirs],
-    configLoader: 'native',
+    // Reuse the process's tsx loader instead of registering a second
+    // process-global Node hook for config reloads.
+    configLoader: 'tsx',
     watch: true,
     // Workspace hooks override inline hooks; onSuccess runs after each package's build:done work.
     onSuccess: (options) => {

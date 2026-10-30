@@ -66,7 +66,7 @@ Parcel fly-to resolves names against the local `parcels` layer and emits `scene.
 
 #### What the model sees
 
-The model sees the `scene_control` schema with actions for opening, closing, rendering stations, flying to a station or parcel, highlighting stations, clearing the scene, rendering GeoJSON, and toggling layer visibility. Rendered results are short Chinese confirmations.
+The model sees the `scene_control` schema with actions for opening, closing, rendering stations, flying to a station or parcel, highlighting stations, clearing the scene, rendering GeoJSON, and toggling layer visibility. Station-loading and abnormal-highlighting confirmations identify the readings as simulated data and name the demo rule version.
 
 #### Token effect
 
