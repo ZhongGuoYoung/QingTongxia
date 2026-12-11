@@ -42,6 +42,8 @@
     "@deepseek-ai/dsh-compaction-basic": "workspace:*",
     "@deepseek-ai/dsh-compaction-tool-result-pruner": "workspace:*",
     "@deepseek-ai/dsh-cordis-client-runner": "workspace:*",
+    "@deepseek-ai/dsh-experimental-tool-agri-service": "workspace:*",
+    "@deepseek-ai/dsh-experimental-tool-rag-search": "workspace:*",
     "@deepseek-ai/dsh-experimental-inspector-profile": "workspace:*",
     "@deepseek-ai/dsh-fs-local": "workspace:*",
     "@deepseek-ai/dsh-goal": "workspace:*",

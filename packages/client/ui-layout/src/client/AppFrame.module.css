@@ -297,6 +297,33 @@
   overflow: visible;
 }
 
+/* Center-placed secondary panel: left sidebar | side panel (col 2) | conversation (col 3). */
+.frame[data-rightbar-position='center'] .rightbarCol {
+  grid-column: 2;
+}
+
+.frame[data-rightbar-position='center'] .centerCol {
+  grid-column: 3;
+}
+
+.frame[data-rightbar-position='center']:not([data-rightbar-collapsed]) .centerCol {
+  border-left: 0.5px solid var(--dsw-alias-border-l4);
+}
+
+:global([data-platform='darwin']) .frame[data-rightbar-position='center']:not([data-sidebar-collapsed]):not([data-rightbar-collapsed]) .rightbarCol {
+  border-left: 0.5px solid var(--dsw-alias-border-l3);
+}
+
+:global([data-windows-titlebar]) .frame[data-rightbar-position='center']:not([data-rightbar-collapsed]) .centerCol {
+  border-radius: 0;
+}
+
+:global([data-windows-titlebar]) .frame[data-rightbar-position='center']:not([data-rightbar-collapsed]) .rightbarCol {
+  background: var(--dsw-alias-bg-base);
+  border-radius: var(--dsh-windows-content-radius) 0 0 0;
+  corner-shape: round;
+}
+
 .frame[data-sidebar-drawer] {
   --dsh-frame-leading-clearance: 84px;
   overflow: clip;

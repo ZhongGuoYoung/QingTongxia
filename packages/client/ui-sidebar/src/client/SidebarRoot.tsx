@@ -49,7 +49,7 @@ function localBuildVersion(): string | undefined {
 }
 
 type PanelRowProps =
-  Pick<SidebarPanelMetadata, 'id' | 'label'>
+  Pick<SidebarPanelMetadata, 'id' | 'label' | 'active'>
   & Pick<SidebarSectionOwnerProps, 'wide'>
   & Pick<PropsRuntime<'sidebar'>, 'usePanelInfo'>
   & Pick<InjectFace<SidebarRootInjected>, 'selectPanel' | 'trackEntryClick' | 'setPinned'>
@@ -64,9 +64,10 @@ function officialEntry(id: string): 'plugin' | 'cron' | undefined {
 
 /** Each panel row subscribes only to its own selection state. */
 function PanelRow({
-  id, label, wide, unpinLabel, unpinTooltip, canUnpin, usePanelInfo, selectPanel, setPinned, trackEntryClick, renderFactorySlot,
+  id, label, active: customActive, wide, unpinLabel, unpinTooltip, canUnpin, usePanelInfo, selectPanel, setPinned, trackEntryClick, renderFactorySlot,
 }: PanelRowProps) {
-  const active = usePanelInfo(info => info.activePanelId === id)
+  const mainActive = usePanelInfo(info => info.activePanelId === id)
+  const active = customActive ?? mainActive
   const trailing = useId()
   return (
     <div className={clsx(css.panelEntry, wide && css.panelEntryWide, active && css.panelEntryActive)}>
@@ -393,11 +394,12 @@ export function SidebarRoot({
         >
           {panels.length > 0 && (
             <nav className={css.panelList} aria-label={t('panels.label')}>
-              {panels.filter(({ id }) => id === FIXED_PANEL_ID || !hasEntryActions || !unpinned.includes(id)).map(({ id, label }) => (
+              {panels.filter(({ id }) => id === FIXED_PANEL_ID || !hasEntryActions || !unpinned.includes(id)).map(({ id, label, active }) => (
                 <PanelRow
                   key={id}
                   id={id}
                   label={label}
+                  {...(active === undefined ? {} : { active })}
                   wide={wide}
                   unpinLabel={t('panels.unpin', { name: label })}
                   unpinTooltip={t('panels.unpinTooltip')}
@@ -414,7 +416,7 @@ export function SidebarRoot({
                   wide={wide}
                   label={t('panels.more')}
                   entries={panels.filter(({ id }) => id !== FIXED_PANEL_ID)
-                    .map(({ id, label }) => ({ id, label, pinned: !unpinned.includes(id), active: id === activePanelId }))}
+                    .map(({ id, label, active }) => ({ id, label, pinned: !unpinned.includes(id), active: active ?? id === activePanelId }))}
                   onOpen={openPanel}
                   onPinnedChange={setPinned}
                   trackEntryClick={trackEntryClick}

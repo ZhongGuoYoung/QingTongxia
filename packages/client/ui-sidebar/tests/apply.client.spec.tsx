@@ -180,6 +180,52 @@ describe('ui-sidebar apply', () => {
     }
   })
 
+  it('routes custom sidebar launchers through onSelect and projects active state', async () => {
+    const b = await bench()
+    const sidebar = b.ctx.plugin({ inject: [...inject], apply })
+    await sidebar.await()
+    const injected = (b.slots.entries('sidebar')[0]!.inject as () => SidebarRootInjected)()
+    const activeStore = createSnapshotStore(false)
+    const onSelect = vi.fn()
+    const unregisterSlot = b.slots.register({
+      name: 'sidebar.panellist', id: 'center-module', order: -10, label: 'Center module',
+    }, () => null)
+    const unregisterLauncher = b.ctx.get('uiSidebar')!.registerLauncher('center-module' as MainPanelId, {
+      onSelect,
+      active: activeStore,
+    })
+    try {
+      await vi.waitFor(() => {
+        expect(injected.hooks.panels.getSnapshot()).toEqual([
+          { id: 'center-module', order: -10, label: 'Center module', active: false },
+        ])
+      })
+      injected.selectPanel('center-module' as MainPanelId)
+      expect(onSelect).toHaveBeenCalledOnce()
+      expect(b.layout.selectPanel).not.toHaveBeenCalled()
+
+      activeStore.set(true)
+      await vi.waitFor(() => {
+        expect(injected.hooks.panels.getSnapshot()).toEqual([
+          { id: 'center-module', order: -10, label: 'Center module', active: true },
+        ])
+      })
+
+      unregisterLauncher()
+      await vi.waitFor(() => {
+        expect(injected.hooks.panels.getSnapshot()).toEqual([
+          { id: 'center-module', order: -10, label: 'Center module' },
+        ])
+      })
+      injected.selectPanel('center-module' as MainPanelId)
+      expect(b.layout.selectPanel).toHaveBeenCalledExactlyOnceWith('center-module')
+    } finally {
+      unregisterLauncher()
+      unregisterSlot()
+      await sidebar.dispose()
+    }
+  })
+
   it('removes the entry and child declaration on teardown', async () => {
     const b = await bench()
     const fiber = b.ctx.plugin({ inject: [...inject], apply })

@@ -43,11 +43,14 @@ async function bench(collapsed = false, track?: TrackProductEvent) {
   locale.setLocale('en')
   const layout = {
     panelInfo: runtime.panelInfo,
+    rightbarPosition: createSnapshotStore<'right' | 'center'>('right'),
     beginNavigation: vi.fn(() => new AbortController().signal),
     toggleSidebar: vi.fn(),
     selectPanel: vi.fn((activePanelId: MainPanelId | null) => { runtime.panelInfo.set({ activePanelId }) }),
     openRightbar: vi.fn(),
     closeRightbar: vi.fn(),
+    setRightbarPosition: vi.fn(),
+    toggleRightbarPosition: vi.fn(),
   } satisfies ILayout
   await runtime.mount({
     inject: ['slots'],

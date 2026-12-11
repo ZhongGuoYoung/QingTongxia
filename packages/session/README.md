@@ -46,6 +46,7 @@ The group covers durable storage (Session data service, persistence seam, backen
 | Package | Role | ctx key |
 |---|---|---|
 | [`session-projection/`](session-projection/README.md) | Defines and drives projection units that fold committed events into whole current values | `ctx.sessionProjections` |
+| [`agri-dashboard/`](agri-dashboard/README.md) | Shares one durable agricultural-weather query, presentation, undo stack, and named views between model tools and Web gestures | `ctx.agriDashboard` |
 | [`working-directory/`](working-directory/README.md) | Owns each Session's effective execution directory and user-context changes | `ctx.workingDirectory` |
 | [`session-projection-cache/`](session-projection-cache/README.md) | Persists projection checkpoints so cold reads skip full log loads | `ctx.sessionProjectionCache` |
 | [`session-stats/`](session-stats/README.md) | Serves whole-log conversation counts and wall times through the `sessionStats` unit | registers on `ctx.sessionProjections` |

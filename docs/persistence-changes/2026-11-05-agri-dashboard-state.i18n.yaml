@@ -1,0 +1,28 @@
+# Bilingual-pair consistency record for 2026-11-05-agri-dashboard-state.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/persistence-changes/2026-11-05-agri-dashboard-state.md
+/:
+  en: 3d5a424ae7d7e46b
+  zh: c22a8e4a62d8cc1a
+/2026-11-05-agri-dashboard-state:
+  en: 445fa94e7d73b82e
+  zh: 6c68c700f32ba703
+/2026-11-05-agri-dashboard-state/summary:
+  en: a0322f1fcf005f85
+  zh: be9248b9a0843404
+/2026-11-05-agri-dashboard-state/table-of-contents:
+  en: 6cf314a069ceb451
+  zh: 9adff678e9ecab3b
+/2026-11-05-agri-dashboard-state/declaration:
+  en: 6907136f28e48c90
+  zh: 02f8298485f3d8e7
+/2026-11-05-agri-dashboard-state/compatibility:
+  en: 39321485f73c142d
+  zh: cbf7cd0b972b5951
+/2026-11-05-agri-dashboard-state/verification:
+  en: 6c0b9b0adda7f871
+  zh: e88f55ae040b84fc
+/2026-11-05-agri-dashboard-state/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

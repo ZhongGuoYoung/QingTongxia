@@ -1,0 +1,36 @@
+- id: llm-deepseek
+  disabled: true
+
+- id: llm-pi-ai
+  name: "@deepseek-ai/dsh-llm-pi-ai"
+  config:
+    providers:
+      qwen38:
+        api: openai-completions
+        baseURL: http://127.0.0.1:8000/v1
+        models:
+          - id: qwen38
+            contextWindow: 128000
+            maxTokens: 16000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              off: null
+              low: low
+              medium: medium
+              high: high
+        apiKeyEnv: QWEN38_API_KEY
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: qwen38
+    model: qwen38
+    reasoningEffort: medium
+- insert:
+    - id: tool-agri-service
+      name: '@deepseek-ai/dsh-experimental-tool-agri-service'
+      config:
+        baseUrl: http://127.0.0.1:9000
+    - id: present
+      name: '@deepseek-ai/dsh-tool-present'

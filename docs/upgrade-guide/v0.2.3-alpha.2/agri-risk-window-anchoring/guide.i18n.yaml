@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.3-alpha.2/agri-risk-window-anchoring/guide.md
+/:
+  en: 8d10fb5f0e81ed90
+  zh: 5bb8a13542056de6
+/agricultural-risk-window-anchoring:
+  en: 1248bca86e51d9c9
+  zh: b5d1525cfb023d8f
+/agricultural-risk-window-anchoring/change:
+  en: be1704401b4c6607
+  zh: c337ffe30b112ca3
+/agricultural-risk-window-anchoring/migration:
+  en: b526798a4a0dfa60
+  zh: 4dc5e07b960f40a5

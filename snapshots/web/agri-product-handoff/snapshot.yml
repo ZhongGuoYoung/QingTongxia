@@ -1,0 +1,9 @@
+version: 1
+scenario: agri-product-handoff
+profile: web
+composition: default
+recording: authored
+header:
+  class: default
+session:
+  source: ../../session/agri-regional-risk/session.v4.jsonl

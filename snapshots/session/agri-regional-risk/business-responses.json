@@ -1,0 +1,2046 @@
+{
+  "plots": {
+    "success": true,
+    "data": [
+      {
+        "type": "Feature",
+        "id": "P011",
+        "properties": {
+          "town": "小坝镇",
+          "status": "active",
+          "area_mu": 86.4,
+          "manager": "演示管理员1",
+          "plot_id": "P011",
+          "variety": "演示品种B",
+          "village": "先锋村",
+          "crop_type": "制种玉米",
+          "plot_name": "小坝镇示范田11号",
+          "updated_at": "2026-10-18T12:00:00+08:00",
+          "area_source": "mock_declared_area",
+          "data_source": "mock",
+          "region_code": "640381",
+          "sowing_date": "2026-04-20",
+          "enterprise_id": "ENT001",
+          "enterprise_name": "青铜峡示范种业一公司",
+          "geometry_purpose": "illustrative",
+          "primary_station_id": "53617",
+          "expected_harvest_date": "2026-09-15",
+          "area_calculation_method": "not_derived_from_geometry",
+          "station_relation_status": "pending"
+        },
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                105.984,
+                37.99
+              ],
+              [
+                105.9886,
+                37.99015
+              ],
+              [
+                105.9888,
+                37.99338
+              ],
+              [
+                105.98385,
+                37.99348
+              ],
+              [
+                105.984,
+                37.99
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "P023",
+        "properties": {
+          "town": "叶盛镇",
+          "status": "active",
+          "area_mu": 126.5,
+          "manager": "演示管理员2",
+          "plot_id": "P023",
+          "variety": "演示品种A",
+          "village": "龙门村",
+          "crop_type": "制种玉米",
+          "plot_name": "叶盛镇示范田23号",
+          "updated_at": "2026-10-18T12:00:00+08:00",
+          "area_source": "mock_declared_area",
+          "data_source": "mock",
+          "region_code": "640381",
+          "sowing_date": "2026-04-25",
+          "enterprise_id": "ENT002",
+          "enterprise_name": "青铜峡示范种业二公司",
+          "geometry_purpose": "illustrative",
+          "primary_station_id": "53617",
+          "expected_harvest_date": "2026-09-25",
+          "area_calculation_method": "not_derived_from_geometry",
+          "station_relation_status": "pending"
+        },
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                106.04,
+                37.932
+              ],
+              [
+                106.0447,
+                37.93215
+              ],
+              [
+                106.0449,
+                37.93546
+              ],
+              [
+                106.03985,
+                37.93556
+              ],
+              [
+                106.04,
+                37.932
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "P035",
+        "properties": {
+          "town": "青铜峡镇",
+          "status": "active",
+          "area_mu": 153.2,
+          "manager": "演示管理员3",
+          "plot_id": "P035",
+          "variety": "演示品种C",
+          "village": "广武村",
+          "crop_type": "制种玉米",
+          "plot_name": "青铜峡镇示范田35号",
+          "updated_at": "2026-10-18T12:00:00+08:00",
+          "area_source": "mock_declared_area",
+          "data_source": "mock",
+          "region_code": "640381",
+          "sowing_date": "2026-04-15",
+          "enterprise_id": "ENT001",
+          "enterprise_name": "青铜峡示范种业一公司",
+          "geometry_purpose": "illustrative",
+          "primary_station_id": "53612",
+          "expected_harvest_date": "2026-09-18",
+          "area_calculation_method": "not_derived_from_geometry",
+          "station_relation_status": "pending"
+        },
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                106.115,
+                37.875
+              ],
+              [
+                106.1198,
+                37.87515
+              ],
+              [
+                106.12,
+                37.87854
+              ],
+              [
+                106.11485,
+                37.87864
+              ],
+              [
+                106.115,
+                37.875
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "P042",
+        "properties": {
+          "town": "叶盛镇",
+          "status": "active",
+          "area_mu": 98.7,
+          "manager": "演示管理员4",
+          "plot_id": "P042",
+          "variety": "演示品种A",
+          "village": "五星村",
+          "crop_type": "制种玉米",
+          "plot_name": "叶盛镇示范田42号",
+          "updated_at": "2026-10-18T12:00:00+08:00",
+          "area_source": "mock_declared_area",
+          "data_source": "mock",
+          "region_code": "640381",
+          "sowing_date": "2026-04-28",
+          "enterprise_id": "ENT002",
+          "enterprise_name": "青铜峡示范种业二公司",
+          "geometry_purpose": "illustrative",
+          "primary_station_id": "53617",
+          "expected_harvest_date": "2026-09-28",
+          "area_calculation_method": "not_derived_from_geometry",
+          "station_relation_status": "pending"
+        },
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                106.06,
+                37.947
+              ],
+              [
+                106.0649,
+                37.94715
+              ],
+              [
+                106.0651,
+                37.95062
+              ],
+              [
+                106.05985,
+                37.95072
+              ],
+              [
+                106.06,
+                37.947
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "P051",
+        "properties": {
+          "town": "小坝镇",
+          "status": "active",
+          "area_mu": 112.1,
+          "manager": "演示管理员5",
+          "plot_id": "P051",
+          "variety": "演示品种B",
+          "village": "林皋村",
+          "crop_type": "制种玉米",
+          "plot_name": "小坝镇示范田51号",
+          "updated_at": "2026-10-18T12:00:00+08:00",
+          "area_source": "mock_declared_area",
+          "data_source": "mock",
+          "region_code": "640381",
+          "sowing_date": "2026-04-22",
+          "enterprise_id": "ENT001",
+          "enterprise_name": "青铜峡示范种业一公司",
+          "geometry_purpose": "illustrative",
+          "primary_station_id": "53617",
+          "expected_harvest_date": "2026-09-20",
+          "area_calculation_method": "not_derived_from_geometry",
+          "station_relation_status": "pending"
+        },
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                105.965,
+                38.01
+              ],
+              [
+                105.97,
+                38.01015
+              ],
+              [
+                105.9702,
+                38.0137
+              ],
+              [
+                105.96485,
+                38.0138
+              ],
+              [
+                105.965,
+                38.01
+              ]
+            ]
+          ]
+        }
+      }
+    ],
+    "evidence": [
+      {
+        "source_type": "plot",
+        "source_id": "plots-catalog",
+        "description": "统一 Mock 全部地块主数据与 GeoJSON 边界"
+      }
+    ],
+    "ui_actions": [],
+    "trace_id": "trace-mock-plots",
+    "request_id": "req-f8cc4ac40ca34870",
+    "error": null,
+    "source_kind": "mock",
+    "scenario_id": null,
+    "dataset_version": "1.2.0"
+  },
+  "assessments": {
+    "P011": {
+      "success": true,
+      "data": {
+        "assessment_id": "RISK-FD265D02B2F0",
+        "plot_id": "P011",
+        "station_id": "53617",
+        "growth_record_id": null,
+        "growth_stage": null,
+        "forecast_run_id": "FC-GRID-20261129080000",
+        "window_start": "2026-11-29T00:00:00+00:00",
+        "window_end": "2026-12-02T00:00:00+00:00",
+        "window_hours": 72,
+        "obs_lookback_hours": 24,
+        "hazards_requested": [
+          "heat_stress",
+          "continuous_rain",
+          "high_wind",
+          "heavy_rain",
+          "drought",
+          "early_frost"
+        ],
+        "overall_status": "evaluated",
+        "overall_risk_level": "high",
+        "has_conflict": false,
+        "conflict_details": [],
+        "triggered_rules": [
+          {
+            "detail": "temperature_c <= 2.0 连续 9 小时（阈值 2 小时）",
+            "hazard": "early_frost",
+            "status": "triggered",
+            "rule_id": "RULE-EARLY-FROST-HIGH",
+            "priority": 300,
+            "peak_time": "2026-11-29T08:00:00+08:00",
+            "rule_name": "灌浆成熟期早霜冻害高风险",
+            "peak_value": -1.1,
+            "risk_level": "high",
+            "matched_end": "2026-12-01T08:00:00+08:00",
+            "hazard_label": "早霜",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 9,
+            "matched_start": "2026-12-01T00:00:00+08:00",
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-COLD-01",
+              "REC-MON-01"
+            ]
+          }
+        ],
+        "all_rule_results": [
+          {
+            "detail": "最长连续满足 0 天，未达 3 天",
+            "hazard": "continuous_rain",
+            "status": "not_triggered",
+            "rule_id": "RULE-CONT-RAIN-MOD",
+            "priority": 200,
+            "peak_time": null,
+            "rule_name": "授粉灌浆期连阴雨中风险",
+            "peak_value": null,
+            "risk_level": "moderate",
+            "matched_end": null,
+            "hazard_label": "连阴雨",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-DRAIN-01",
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "组合条件存在关键要素缺测: soil_moisture_pct",
+            "hazard": "drought",
+            "status": "pending_missing_data",
+            "rule_id": "RULE-DROUGHT-MOD",
+            "priority": 200,
+            "peak_time": null,
+            "rule_name": "关键生育期农田干旱中风险",
+            "peak_value": null,
+            "risk_level": "moderate",
+            "matched_end": null,
+            "hazard_label": "干旱",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [
+              "soil_moisture_pct"
+            ],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-IRR-01"
+            ]
+          },
+          {
+            "detail": "temperature_c <= 2.0 连续 9 小时（阈值 2 小时）",
+            "hazard": "early_frost",
+            "status": "triggered",
+            "rule_id": "RULE-EARLY-FROST-HIGH",
+            "priority": 300,
+            "peak_time": "2026-11-29T08:00:00+08:00",
+            "rule_name": "灌浆成熟期早霜冻害高风险",
+            "peak_value": -1.1,
+            "risk_level": "high",
+            "matched_end": "2026-12-01T08:00:00+08:00",
+            "hazard_label": "早霜",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 9,
+            "matched_start": "2026-12-01T00:00:00+08:00",
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-COLD-01",
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "temperature_c 最长连续满足 0 小时，未达 3 小时",
+            "hazard": "heat_stress",
+            "status": "not_triggered",
+            "rule_id": "RULE-HEAT-HIGH",
+            "priority": 300,
+            "peak_time": "2026-12-01T14:00:00+08:00",
+            "rule_name": "抽雄吐丝期持续高温高风险",
+            "peak_value": 14.2,
+            "risk_level": "high",
+            "matched_end": null,
+            "hazard_label": "高温热害",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-IRR-01",
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "temperature_c 最长连续满足 0 小时，未达 3 小时",
+            "hazard": "heat_stress",
+            "status": "not_triggered",
+            "rule_id": "RULE-HEAT-MOD",
+            "priority": 200,
+            "peak_time": "2026-12-01T14:00:00+08:00",
+            "rule_name": "抽雄吐丝期持续高温中风险",
+            "peak_value": 14.2,
+            "risk_level": "moderate",
+            "matched_end": null,
+            "hazard_label": "高温热害",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "temperature_c 最长连续满足 0 小时，未达 3 小时",
+            "hazard": "heat_stress",
+            "status": "not_triggered",
+            "rule_id": "RULE-HT-01",
+            "priority": 200,
+            "peak_time": "2026-12-01T14:00:00+08:00",
+            "rule_name": "抽雄吐丝期持续高温高风险",
+            "peak_value": 14.2,
+            "risk_level": "high",
+            "matched_end": null,
+            "hazard_label": "高温热害",
+            "matched_days": 0,
+            "rule_version": "mock-v1",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-IRR-01",
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "temperature_c 最长连续满足 0 小时，未达 3 小时",
+            "hazard": "heat_stress",
+            "status": "not_triggered",
+            "rule_id": "RULE-HT-02",
+            "priority": 100,
+            "peak_time": "2026-12-01T14:00:00+08:00",
+            "rule_name": "抽雄吐丝期持续高温中风险",
+            "peak_value": 14.2,
+            "risk_level": "moderate",
+            "matched_end": null,
+            "hazard_label": "高温热害",
+            "matched_days": 0,
+            "rule_version": "mock-v1",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "precipitation_mm window_sum=0.00 未达 >= 50.0",
+            "hazard": "heavy_rain",
+            "status": "not_triggered",
+            "rule_id": "RULE-HEAVY-RAIN-HIGH",
+            "priority": 300,
+            "peak_time": "2026-12-02T08:00:00+08:00",
+            "rule_name": "24小时强降水暴雨高风险",
+            "peak_value": 0,
+            "risk_level": "high",
+            "matched_end": null,
+            "hazard_label": "暴雨",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-DRAIN-01",
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "wind_speed_ms window_max=2.44 未达 >= 13.9",
+            "hazard": "high_wind",
+            "status": "not_triggered",
+            "rule_id": "RULE-HIGH-WIND-HIGH",
+            "priority": 300,
+            "peak_time": "2026-12-02T08:00:00+08:00",
+            "rule_name": "拔节抽雄期大风倒伏高风险",
+            "peak_value": 2.44,
+            "risk_level": "high",
+            "matched_end": null,
+            "hazard_label": "大风",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-LODGE-01",
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "wind_speed_ms window_max=2.44 未达 >= 10.8",
+            "hazard": "high_wind",
+            "status": "not_triggered",
+            "rule_id": "RULE-HIGH-WIND-MOD",
+            "priority": 200,
+            "peak_time": "2026-12-02T08:00:00+08:00",
+            "rule_name": "拔节抽雄期大风中风险",
+            "peak_value": 2.44,
+            "risk_level": "moderate",
+            "matched_end": null,
+            "hazard_label": "大风",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-LODGE-01"
+            ]
+          }
+        ],
+        "missing_elements": [
+          "soil_moisture_pct"
+        ],
+        "metrics_summary": {
+          "row_count": 73,
+          "max_temperature_c": 14.2,
+          "max_wind_speed_ms": 2.44,
+          "min_temperature_c": -1.1,
+          "mean_soil_moisture_pct": null,
+          "total_precipitation_mm": 0,
+          "mean_relative_humidity_pct": 62.02,
+          "max_hourly_precipitation_mm": 0
+        },
+        "evidence": [
+          {
+            "source_id": "P011",
+            "description": "小坝镇示范田11号（代表站 53617）",
+            "source_type": "plot"
+          },
+          {
+            "source_id": "FC-GRID-20261129080000",
+            "description": "53617 站未来 72 小时预报（拼接历史实况 0 条）",
+            "source_type": "forecast"
+          },
+          {
+            "source_id": "RULE-EARLY-FROST-HIGH@v2.0",
+            "description": "灌浆成熟期早霜冻害高风险（high，temperature_c <= 2.0 连续 9 小时（阈值 2 小时））",
+            "source_type": "rule"
+          }
+        ],
+        "parameter_status": "demonstration_unverified",
+        "source_kind": "grid_forecast",
+        "scenario_id": null,
+        "dataset_version": "local-fcst-v2",
+        "trace_id": "trace-mock-p011",
+        "created_by": "system-compat",
+        "created_at": "2026-11-30T13:25:28.723911+00:00",
+        "review": {
+          "review_status": "unreviewed",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "override_level": null,
+          "comment": null,
+          "history": []
+        }
+      },
+      "evidence": [
+        {
+          "source_type": "risk_assessment",
+          "source_id": "RISK-FD265D02B2F0",
+          "description": "不可变风险评估快照（状态 evaluated，等级 high）"
+        }
+      ],
+      "ui_actions": [],
+      "trace_id": "trace-mock-p011",
+      "request_id": "req-104918be1c374306",
+      "error": null,
+      "source_kind": "mock",
+      "scenario_id": null,
+      "dataset_version": "1.2.0"
+    },
+    "P023": {
+      "success": true,
+      "data": {
+        "assessment_id": "RISK-0FE54AD9AEE9",
+        "plot_id": "P023",
+        "station_id": "53617",
+        "growth_record_id": null,
+        "growth_stage": null,
+        "forecast_run_id": "FC-GRID-20261129080000",
+        "window_start": "2026-11-29T00:00:00+00:00",
+        "window_end": "2026-12-02T00:00:00+00:00",
+        "window_hours": 72,
+        "obs_lookback_hours": 24,
+        "hazards_requested": [
+          "heat_stress",
+          "continuous_rain",
+          "high_wind",
+          "heavy_rain",
+          "drought",
+          "early_frost"
+        ],
+        "overall_status": "evaluated",
+        "overall_risk_level": "high",
+        "has_conflict": false,
+        "conflict_details": [],
+        "triggered_rules": [
+          {
+            "detail": "temperature_c <= 2.0 连续 9 小时（阈值 2 小时）",
+            "hazard": "early_frost",
+            "status": "triggered",
+            "rule_id": "RULE-EARLY-FROST-HIGH",
+            "priority": 300,
+            "peak_time": "2026-11-29T08:00:00+08:00",
+            "rule_name": "灌浆成熟期早霜冻害高风险",
+            "peak_value": -1,
+            "risk_level": "high",
+            "matched_end": "2026-12-01T08:00:00+08:00",
+            "hazard_label": "早霜",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 9,
+            "matched_start": "2026-12-01T00:00:00+08:00",
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-COLD-01",
+              "REC-MON-01"
+            ]
+          }
+        ],
+        "all_rule_results": [
+          {
+            "detail": "最长连续满足 0 天，未达 3 天",
+            "hazard": "continuous_rain",
+            "status": "not_triggered",
+            "rule_id": "RULE-CONT-RAIN-MOD",
+            "priority": 200,
+            "peak_time": null,
+            "rule_name": "授粉灌浆期连阴雨中风险",
+            "peak_value": null,
+            "risk_level": "moderate",
+            "matched_end": null,
+            "hazard_label": "连阴雨",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-DRAIN-01",
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "组合条件存在关键要素缺测: soil_moisture_pct",
+            "hazard": "drought",
+            "status": "pending_missing_data",
+            "rule_id": "RULE-DROUGHT-MOD",
+            "priority": 200,
+            "peak_time": null,
+            "rule_name": "关键生育期农田干旱中风险",
+            "peak_value": null,
+            "risk_level": "moderate",
+            "matched_end": null,
+            "hazard_label": "干旱",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [
+              "soil_moisture_pct"
+            ],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-IRR-01"
+            ]
+          },
+          {
+            "detail": "temperature_c <= 2.0 连续 9 小时（阈值 2 小时）",
+            "hazard": "early_frost",
+            "status": "triggered",
+            "rule_id": "RULE-EARLY-FROST-HIGH",
+            "priority": 300,
+            "peak_time": "2026-11-29T08:00:00+08:00",
+            "rule_name": "灌浆成熟期早霜冻害高风险",
+            "peak_value": -1,
+            "risk_level": "high",
+            "matched_end": "2026-12-01T08:00:00+08:00",
+            "hazard_label": "早霜",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 9,
+            "matched_start": "2026-12-01T00:00:00+08:00",
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-COLD-01",
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "temperature_c 最长连续满足 0 小时，未达 3 小时",
+            "hazard": "heat_stress",
+            "status": "not_triggered",
+            "rule_id": "RULE-HEAT-HIGH",
+            "priority": 300,
+            "peak_time": "2026-12-01T14:00:00+08:00",
+            "rule_name": "抽雄吐丝期持续高温高风险",
+            "peak_value": 14,
+            "risk_level": "high",
+            "matched_end": null,
+            "hazard_label": "高温热害",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-IRR-01",
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "temperature_c 最长连续满足 0 小时，未达 3 小时",
+            "hazard": "heat_stress",
+            "status": "not_triggered",
+            "rule_id": "RULE-HEAT-MOD",
+            "priority": 200,
+            "peak_time": "2026-12-01T14:00:00+08:00",
+            "rule_name": "抽雄吐丝期持续高温中风险",
+            "peak_value": 14,
+            "risk_level": "moderate",
+            "matched_end": null,
+            "hazard_label": "高温热害",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "temperature_c 最长连续满足 0 小时，未达 3 小时",
+            "hazard": "heat_stress",
+            "status": "not_triggered",
+            "rule_id": "RULE-HT-01",
+            "priority": 200,
+            "peak_time": "2026-12-01T14:00:00+08:00",
+            "rule_name": "抽雄吐丝期持续高温高风险",
+            "peak_value": 14,
+            "risk_level": "high",
+            "matched_end": null,
+            "hazard_label": "高温热害",
+            "matched_days": 0,
+            "rule_version": "mock-v1",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-IRR-01",
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "temperature_c 最长连续满足 0 小时，未达 3 小时",
+            "hazard": "heat_stress",
+            "status": "not_triggered",
+            "rule_id": "RULE-HT-02",
+            "priority": 100,
+            "peak_time": "2026-12-01T14:00:00+08:00",
+            "rule_name": "抽雄吐丝期持续高温中风险",
+            "peak_value": 14,
+            "risk_level": "moderate",
+            "matched_end": null,
+            "hazard_label": "高温热害",
+            "matched_days": 0,
+            "rule_version": "mock-v1",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "precipitation_mm window_sum=0.00 未达 >= 50.0",
+            "hazard": "heavy_rain",
+            "status": "not_triggered",
+            "rule_id": "RULE-HEAVY-RAIN-HIGH",
+            "priority": 300,
+            "peak_time": "2026-12-02T08:00:00+08:00",
+            "rule_name": "24小时强降水暴雨高风险",
+            "peak_value": 0,
+            "risk_level": "high",
+            "matched_end": null,
+            "hazard_label": "暴雨",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-DRAIN-01",
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "wind_speed_ms window_max=2.39 未达 >= 13.9",
+            "hazard": "high_wind",
+            "status": "not_triggered",
+            "rule_id": "RULE-HIGH-WIND-HIGH",
+            "priority": 300,
+            "peak_time": "2026-12-02T08:00:00+08:00",
+            "rule_name": "拔节抽雄期大风倒伏高风险",
+            "peak_value": 2.39,
+            "risk_level": "high",
+            "matched_end": null,
+            "hazard_label": "大风",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-LODGE-01",
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "wind_speed_ms window_max=2.39 未达 >= 10.8",
+            "hazard": "high_wind",
+            "status": "not_triggered",
+            "rule_id": "RULE-HIGH-WIND-MOD",
+            "priority": 200,
+            "peak_time": "2026-12-02T08:00:00+08:00",
+            "rule_name": "拔节抽雄期大风中风险",
+            "peak_value": 2.39,
+            "risk_level": "moderate",
+            "matched_end": null,
+            "hazard_label": "大风",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-LODGE-01"
+            ]
+          }
+        ],
+        "missing_elements": [
+          "soil_moisture_pct"
+        ],
+        "metrics_summary": {
+          "row_count": 73,
+          "max_temperature_c": 14,
+          "max_wind_speed_ms": 2.39,
+          "min_temperature_c": -1,
+          "mean_soil_moisture_pct": null,
+          "total_precipitation_mm": 0,
+          "mean_relative_humidity_pct": 61.34,
+          "max_hourly_precipitation_mm": 0
+        },
+        "evidence": [
+          {
+            "source_id": "P023",
+            "description": "叶盛镇示范田23号（代表站 53617）",
+            "source_type": "plot"
+          },
+          {
+            "source_id": "FC-GRID-20261129080000",
+            "description": "53617 站未来 72 小时预报（拼接历史实况 0 条）",
+            "source_type": "forecast"
+          },
+          {
+            "source_id": "RULE-EARLY-FROST-HIGH@v2.0",
+            "description": "灌浆成熟期早霜冻害高风险（high，temperature_c <= 2.0 连续 9 小时（阈值 2 小时））",
+            "source_type": "rule"
+          }
+        ],
+        "parameter_status": "demonstration_unverified",
+        "source_kind": "grid_forecast",
+        "scenario_id": null,
+        "dataset_version": "local-fcst-v2",
+        "trace_id": "trace-mock-p023",
+        "created_by": "system-compat",
+        "created_at": "2026-11-30T13:25:29.483762+00:00",
+        "review": {
+          "review_status": "unreviewed",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "override_level": null,
+          "comment": null,
+          "history": []
+        }
+      },
+      "evidence": [
+        {
+          "source_type": "risk_assessment",
+          "source_id": "RISK-0FE54AD9AEE9",
+          "description": "不可变风险评估快照（状态 evaluated，等级 high）"
+        }
+      ],
+      "ui_actions": [],
+      "trace_id": "trace-mock-p023",
+      "request_id": "req-e3f6d9b0629d4460",
+      "error": null,
+      "source_kind": "mock",
+      "scenario_id": null,
+      "dataset_version": "1.2.0"
+    },
+    "P035": {
+      "success": true,
+      "data": {
+        "assessment_id": "RISK-2F9E410DFEF0",
+        "plot_id": "P035",
+        "station_id": "53612",
+        "growth_record_id": null,
+        "growth_stage": null,
+        "forecast_run_id": "FC-GRID-20261129080000",
+        "window_start": "2026-11-29T00:00:00+00:00",
+        "window_end": "2026-12-02T00:00:00+00:00",
+        "window_hours": 72,
+        "obs_lookback_hours": 24,
+        "hazards_requested": [
+          "heat_stress",
+          "continuous_rain",
+          "high_wind",
+          "heavy_rain",
+          "drought",
+          "early_frost"
+        ],
+        "overall_status": "evaluated",
+        "overall_risk_level": "high",
+        "has_conflict": false,
+        "conflict_details": [],
+        "triggered_rules": [
+          {
+            "detail": "temperature_c <= 2.0 连续 10 小时（阈值 2 小时）",
+            "hazard": "early_frost",
+            "status": "triggered",
+            "rule_id": "RULE-EARLY-FROST-HIGH",
+            "priority": 300,
+            "peak_time": "2026-11-29T08:00:00+08:00",
+            "rule_name": "灌浆成熟期早霜冻害高风险",
+            "peak_value": -1.3,
+            "risk_level": "high",
+            "matched_end": "2026-12-01T08:00:00+08:00",
+            "hazard_label": "早霜",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 10,
+            "matched_start": "2026-11-30T23:00:00+08:00",
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-COLD-01",
+              "REC-MON-01"
+            ]
+          }
+        ],
+        "all_rule_results": [
+          {
+            "detail": "最长连续满足 0 天，未达 3 天",
+            "hazard": "continuous_rain",
+            "status": "not_triggered",
+            "rule_id": "RULE-CONT-RAIN-MOD",
+            "priority": 200,
+            "peak_time": null,
+            "rule_name": "授粉灌浆期连阴雨中风险",
+            "peak_value": null,
+            "risk_level": "moderate",
+            "matched_end": null,
+            "hazard_label": "连阴雨",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-DRAIN-01",
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "组合条件存在关键要素缺测: soil_moisture_pct",
+            "hazard": "drought",
+            "status": "pending_missing_data",
+            "rule_id": "RULE-DROUGHT-MOD",
+            "priority": 200,
+            "peak_time": null,
+            "rule_name": "关键生育期农田干旱中风险",
+            "peak_value": null,
+            "risk_level": "moderate",
+            "matched_end": null,
+            "hazard_label": "干旱",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [
+              "soil_moisture_pct"
+            ],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-IRR-01"
+            ]
+          },
+          {
+            "detail": "temperature_c <= 2.0 连续 10 小时（阈值 2 小时）",
+            "hazard": "early_frost",
+            "status": "triggered",
+            "rule_id": "RULE-EARLY-FROST-HIGH",
+            "priority": 300,
+            "peak_time": "2026-11-29T08:00:00+08:00",
+            "rule_name": "灌浆成熟期早霜冻害高风险",
+            "peak_value": -1.3,
+            "risk_level": "high",
+            "matched_end": "2026-12-01T08:00:00+08:00",
+            "hazard_label": "早霜",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 10,
+            "matched_start": "2026-11-30T23:00:00+08:00",
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-COLD-01",
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "temperature_c 最长连续满足 0 小时，未达 3 小时",
+            "hazard": "heat_stress",
+            "status": "not_triggered",
+            "rule_id": "RULE-HEAT-HIGH",
+            "priority": 300,
+            "peak_time": "2026-12-01T15:00:00+08:00",
+            "rule_name": "抽雄吐丝期持续高温高风险",
+            "peak_value": 14.6,
+            "risk_level": "high",
+            "matched_end": null,
+            "hazard_label": "高温热害",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-IRR-01",
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "temperature_c 最长连续满足 0 小时，未达 3 小时",
+            "hazard": "heat_stress",
+            "status": "not_triggered",
+            "rule_id": "RULE-HEAT-MOD",
+            "priority": 200,
+            "peak_time": "2026-12-01T15:00:00+08:00",
+            "rule_name": "抽雄吐丝期持续高温中风险",
+            "peak_value": 14.6,
+            "risk_level": "moderate",
+            "matched_end": null,
+            "hazard_label": "高温热害",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "temperature_c 最长连续满足 0 小时，未达 3 小时",
+            "hazard": "heat_stress",
+            "status": "not_triggered",
+            "rule_id": "RULE-HT-01",
+            "priority": 200,
+            "peak_time": "2026-12-01T15:00:00+08:00",
+            "rule_name": "抽雄吐丝期持续高温高风险",
+            "peak_value": 14.6,
+            "risk_level": "high",
+            "matched_end": null,
+            "hazard_label": "高温热害",
+            "matched_days": 0,
+            "rule_version": "mock-v1",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-IRR-01",
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "temperature_c 最长连续满足 0 小时，未达 3 小时",
+            "hazard": "heat_stress",
+            "status": "not_triggered",
+            "rule_id": "RULE-HT-02",
+            "priority": 100,
+            "peak_time": "2026-12-01T15:00:00+08:00",
+            "rule_name": "抽雄吐丝期持续高温中风险",
+            "peak_value": 14.6,
+            "risk_level": "moderate",
+            "matched_end": null,
+            "hazard_label": "高温热害",
+            "matched_days": 0,
+            "rule_version": "mock-v1",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "precipitation_mm window_sum=0.00 未达 >= 50.0",
+            "hazard": "heavy_rain",
+            "status": "not_triggered",
+            "rule_id": "RULE-HEAVY-RAIN-HIGH",
+            "priority": 300,
+            "peak_time": "2026-12-02T08:00:00+08:00",
+            "rule_name": "24小时强降水暴雨高风险",
+            "peak_value": 0,
+            "risk_level": "high",
+            "matched_end": null,
+            "hazard_label": "暴雨",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-DRAIN-01",
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "wind_speed_ms window_max=3.49 未达 >= 13.9",
+            "hazard": "high_wind",
+            "status": "not_triggered",
+            "rule_id": "RULE-HIGH-WIND-HIGH",
+            "priority": 300,
+            "peak_time": "2026-12-02T08:00:00+08:00",
+            "rule_name": "拔节抽雄期大风倒伏高风险",
+            "peak_value": 3.49,
+            "risk_level": "high",
+            "matched_end": null,
+            "hazard_label": "大风",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-LODGE-01",
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "wind_speed_ms window_max=3.49 未达 >= 10.8",
+            "hazard": "high_wind",
+            "status": "not_triggered",
+            "rule_id": "RULE-HIGH-WIND-MOD",
+            "priority": 200,
+            "peak_time": "2026-12-02T08:00:00+08:00",
+            "rule_name": "拔节抽雄期大风中风险",
+            "peak_value": 3.49,
+            "risk_level": "moderate",
+            "matched_end": null,
+            "hazard_label": "大风",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-LODGE-01"
+            ]
+          }
+        ],
+        "missing_elements": [
+          "soil_moisture_pct"
+        ],
+        "metrics_summary": {
+          "row_count": 73,
+          "max_temperature_c": 14.6,
+          "max_wind_speed_ms": 3.49,
+          "min_temperature_c": -1.3,
+          "mean_soil_moisture_pct": null,
+          "total_precipitation_mm": 0,
+          "mean_relative_humidity_pct": 57.38,
+          "max_hourly_precipitation_mm": 0
+        },
+        "evidence": [
+          {
+            "source_id": "P035",
+            "description": "青铜峡镇示范田35号（代表站 53612）",
+            "source_type": "plot"
+          },
+          {
+            "source_id": "FC-GRID-20261129080000",
+            "description": "53612 站未来 72 小时预报（拼接历史实况 0 条）",
+            "source_type": "forecast"
+          },
+          {
+            "source_id": "RULE-EARLY-FROST-HIGH@v2.0",
+            "description": "灌浆成熟期早霜冻害高风险（high，temperature_c <= 2.0 连续 10 小时（阈值 2 小时））",
+            "source_type": "rule"
+          }
+        ],
+        "parameter_status": "demonstration_unverified",
+        "source_kind": "grid_forecast",
+        "scenario_id": null,
+        "dataset_version": "local-fcst-v2",
+        "trace_id": "trace-mock-p035",
+        "created_by": "system-compat",
+        "created_at": "2026-11-30T13:25:30.244635+00:00",
+        "review": {
+          "review_status": "unreviewed",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "override_level": null,
+          "comment": null,
+          "history": []
+        }
+      },
+      "evidence": [
+        {
+          "source_type": "risk_assessment",
+          "source_id": "RISK-2F9E410DFEF0",
+          "description": "不可变风险评估快照（状态 evaluated，等级 high）"
+        }
+      ],
+      "ui_actions": [],
+      "trace_id": "trace-mock-p035",
+      "request_id": "req-f3d68fcc2d4a43b8",
+      "error": null,
+      "source_kind": "mock",
+      "scenario_id": null,
+      "dataset_version": "1.2.0"
+    },
+    "P042": {
+      "success": true,
+      "data": {
+        "assessment_id": "RISK-8192D32A85F8",
+        "plot_id": "P042",
+        "station_id": "53617",
+        "growth_record_id": null,
+        "growth_stage": null,
+        "forecast_run_id": "FC-GRID-20261129080000",
+        "window_start": "2026-11-29T00:00:00+00:00",
+        "window_end": "2026-12-02T00:00:00+00:00",
+        "window_hours": 72,
+        "obs_lookback_hours": 24,
+        "hazards_requested": [
+          "heat_stress",
+          "continuous_rain",
+          "high_wind",
+          "heavy_rain",
+          "drought",
+          "early_frost"
+        ],
+        "overall_status": "evaluated",
+        "overall_risk_level": "high",
+        "has_conflict": false,
+        "conflict_details": [],
+        "triggered_rules": [
+          {
+            "detail": "temperature_c <= 2.0 连续 9 小时（阈值 2 小时）",
+            "hazard": "early_frost",
+            "status": "triggered",
+            "rule_id": "RULE-EARLY-FROST-HIGH",
+            "priority": 300,
+            "peak_time": "2026-11-29T08:00:00+08:00",
+            "rule_name": "灌浆成熟期早霜冻害高风险",
+            "peak_value": -1.1,
+            "risk_level": "high",
+            "matched_end": "2026-12-01T08:00:00+08:00",
+            "hazard_label": "早霜",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 9,
+            "matched_start": "2026-12-01T00:00:00+08:00",
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-COLD-01",
+              "REC-MON-01"
+            ]
+          }
+        ],
+        "all_rule_results": [
+          {
+            "detail": "最长连续满足 0 天，未达 3 天",
+            "hazard": "continuous_rain",
+            "status": "not_triggered",
+            "rule_id": "RULE-CONT-RAIN-MOD",
+            "priority": 200,
+            "peak_time": null,
+            "rule_name": "授粉灌浆期连阴雨中风险",
+            "peak_value": null,
+            "risk_level": "moderate",
+            "matched_end": null,
+            "hazard_label": "连阴雨",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-DRAIN-01",
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "组合条件存在关键要素缺测: soil_moisture_pct",
+            "hazard": "drought",
+            "status": "pending_missing_data",
+            "rule_id": "RULE-DROUGHT-MOD",
+            "priority": 200,
+            "peak_time": null,
+            "rule_name": "关键生育期农田干旱中风险",
+            "peak_value": null,
+            "risk_level": "moderate",
+            "matched_end": null,
+            "hazard_label": "干旱",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [
+              "soil_moisture_pct"
+            ],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-IRR-01"
+            ]
+          },
+          {
+            "detail": "temperature_c <= 2.0 连续 9 小时（阈值 2 小时）",
+            "hazard": "early_frost",
+            "status": "triggered",
+            "rule_id": "RULE-EARLY-FROST-HIGH",
+            "priority": 300,
+            "peak_time": "2026-11-29T08:00:00+08:00",
+            "rule_name": "灌浆成熟期早霜冻害高风险",
+            "peak_value": -1.1,
+            "risk_level": "high",
+            "matched_end": "2026-12-01T08:00:00+08:00",
+            "hazard_label": "早霜",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 9,
+            "matched_start": "2026-12-01T00:00:00+08:00",
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-COLD-01",
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "temperature_c 最长连续满足 0 小时，未达 3 小时",
+            "hazard": "heat_stress",
+            "status": "not_triggered",
+            "rule_id": "RULE-HEAT-HIGH",
+            "priority": 300,
+            "peak_time": "2026-12-01T15:00:00+08:00",
+            "rule_name": "抽雄吐丝期持续高温高风险",
+            "peak_value": 14.3,
+            "risk_level": "high",
+            "matched_end": null,
+            "hazard_label": "高温热害",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-IRR-01",
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "temperature_c 最长连续满足 0 小时，未达 3 小时",
+            "hazard": "heat_stress",
+            "status": "not_triggered",
+            "rule_id": "RULE-HEAT-MOD",
+            "priority": 200,
+            "peak_time": "2026-12-01T15:00:00+08:00",
+            "rule_name": "抽雄吐丝期持续高温中风险",
+            "peak_value": 14.3,
+            "risk_level": "moderate",
+            "matched_end": null,
+            "hazard_label": "高温热害",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "temperature_c 最长连续满足 0 小时，未达 3 小时",
+            "hazard": "heat_stress",
+            "status": "not_triggered",
+            "rule_id": "RULE-HT-01",
+            "priority": 200,
+            "peak_time": "2026-12-01T15:00:00+08:00",
+            "rule_name": "抽雄吐丝期持续高温高风险",
+            "peak_value": 14.3,
+            "risk_level": "high",
+            "matched_end": null,
+            "hazard_label": "高温热害",
+            "matched_days": 0,
+            "rule_version": "mock-v1",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-IRR-01",
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "temperature_c 最长连续满足 0 小时，未达 3 小时",
+            "hazard": "heat_stress",
+            "status": "not_triggered",
+            "rule_id": "RULE-HT-02",
+            "priority": 100,
+            "peak_time": "2026-12-01T15:00:00+08:00",
+            "rule_name": "抽雄吐丝期持续高温中风险",
+            "peak_value": 14.3,
+            "risk_level": "moderate",
+            "matched_end": null,
+            "hazard_label": "高温热害",
+            "matched_days": 0,
+            "rule_version": "mock-v1",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "precipitation_mm window_sum=0.00 未达 >= 50.0",
+            "hazard": "heavy_rain",
+            "status": "not_triggered",
+            "rule_id": "RULE-HEAVY-RAIN-HIGH",
+            "priority": 300,
+            "peak_time": "2026-12-02T08:00:00+08:00",
+            "rule_name": "24小时强降水暴雨高风险",
+            "peak_value": 0,
+            "risk_level": "high",
+            "matched_end": null,
+            "hazard_label": "暴雨",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-DRAIN-01",
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "wind_speed_ms window_max=2.39 未达 >= 13.9",
+            "hazard": "high_wind",
+            "status": "not_triggered",
+            "rule_id": "RULE-HIGH-WIND-HIGH",
+            "priority": 300,
+            "peak_time": "2026-12-02T08:00:00+08:00",
+            "rule_name": "拔节抽雄期大风倒伏高风险",
+            "peak_value": 2.39,
+            "risk_level": "high",
+            "matched_end": null,
+            "hazard_label": "大风",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-LODGE-01",
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "wind_speed_ms window_max=2.39 未达 >= 10.8",
+            "hazard": "high_wind",
+            "status": "not_triggered",
+            "rule_id": "RULE-HIGH-WIND-MOD",
+            "priority": 200,
+            "peak_time": "2026-12-02T08:00:00+08:00",
+            "rule_name": "拔节抽雄期大风中风险",
+            "peak_value": 2.39,
+            "risk_level": "moderate",
+            "matched_end": null,
+            "hazard_label": "大风",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-LODGE-01"
+            ]
+          }
+        ],
+        "missing_elements": [
+          "soil_moisture_pct"
+        ],
+        "metrics_summary": {
+          "row_count": 73,
+          "max_temperature_c": 14.3,
+          "max_wind_speed_ms": 2.39,
+          "min_temperature_c": -1.1,
+          "mean_soil_moisture_pct": null,
+          "total_precipitation_mm": 0,
+          "mean_relative_humidity_pct": 61.34,
+          "max_hourly_precipitation_mm": 0
+        },
+        "evidence": [
+          {
+            "source_id": "P042",
+            "description": "叶盛镇示范田42号（代表站 53617）",
+            "source_type": "plot"
+          },
+          {
+            "source_id": "FC-GRID-20261129080000",
+            "description": "53617 站未来 72 小时预报（拼接历史实况 0 条）",
+            "source_type": "forecast"
+          },
+          {
+            "source_id": "RULE-EARLY-FROST-HIGH@v2.0",
+            "description": "灌浆成熟期早霜冻害高风险（high，temperature_c <= 2.0 连续 9 小时（阈值 2 小时））",
+            "source_type": "rule"
+          }
+        ],
+        "parameter_status": "demonstration_unverified",
+        "source_kind": "grid_forecast",
+        "scenario_id": null,
+        "dataset_version": "local-fcst-v2",
+        "trace_id": "trace-mock-p042",
+        "created_by": "system-compat",
+        "created_at": "2026-11-30T13:25:31.025310+00:00",
+        "review": {
+          "review_status": "unreviewed",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "override_level": null,
+          "comment": null,
+          "history": []
+        }
+      },
+      "evidence": [
+        {
+          "source_type": "risk_assessment",
+          "source_id": "RISK-8192D32A85F8",
+          "description": "不可变风险评估快照（状态 evaluated，等级 high）"
+        }
+      ],
+      "ui_actions": [],
+      "trace_id": "trace-mock-p042",
+      "request_id": "req-32c14261fffb404f",
+      "error": null,
+      "source_kind": "mock",
+      "scenario_id": null,
+      "dataset_version": "1.2.0"
+    },
+    "P051": {
+      "success": true,
+      "data": {
+        "assessment_id": "RISK-7837ED0E41D8",
+        "plot_id": "P051",
+        "station_id": "53617",
+        "growth_record_id": null,
+        "growth_stage": null,
+        "forecast_run_id": "FC-GRID-20261129080000",
+        "window_start": "2026-11-29T00:00:00+00:00",
+        "window_end": "2026-12-02T00:00:00+00:00",
+        "window_hours": 72,
+        "obs_lookback_hours": 24,
+        "hazards_requested": [
+          "heat_stress",
+          "continuous_rain",
+          "high_wind",
+          "heavy_rain",
+          "drought",
+          "early_frost"
+        ],
+        "overall_status": "evaluated",
+        "overall_risk_level": "high",
+        "has_conflict": false,
+        "conflict_details": [],
+        "triggered_rules": [
+          {
+            "detail": "temperature_c <= 2.0 连续 9 小时（阈值 2 小时）",
+            "hazard": "early_frost",
+            "status": "triggered",
+            "rule_id": "RULE-EARLY-FROST-HIGH",
+            "priority": 300,
+            "peak_time": "2026-11-29T08:00:00+08:00",
+            "rule_name": "灌浆成熟期早霜冻害高风险",
+            "peak_value": -1.3,
+            "risk_level": "high",
+            "matched_end": "2026-12-01T08:00:00+08:00",
+            "hazard_label": "早霜",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 9,
+            "matched_start": "2026-12-01T00:00:00+08:00",
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-COLD-01",
+              "REC-MON-01"
+            ]
+          }
+        ],
+        "all_rule_results": [
+          {
+            "detail": "最长连续满足 0 天，未达 3 天",
+            "hazard": "continuous_rain",
+            "status": "not_triggered",
+            "rule_id": "RULE-CONT-RAIN-MOD",
+            "priority": 200,
+            "peak_time": null,
+            "rule_name": "授粉灌浆期连阴雨中风险",
+            "peak_value": null,
+            "risk_level": "moderate",
+            "matched_end": null,
+            "hazard_label": "连阴雨",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-DRAIN-01",
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "组合条件存在关键要素缺测: soil_moisture_pct",
+            "hazard": "drought",
+            "status": "pending_missing_data",
+            "rule_id": "RULE-DROUGHT-MOD",
+            "priority": 200,
+            "peak_time": null,
+            "rule_name": "关键生育期农田干旱中风险",
+            "peak_value": null,
+            "risk_level": "moderate",
+            "matched_end": null,
+            "hazard_label": "干旱",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [
+              "soil_moisture_pct"
+            ],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-IRR-01"
+            ]
+          },
+          {
+            "detail": "temperature_c <= 2.0 连续 9 小时（阈值 2 小时）",
+            "hazard": "early_frost",
+            "status": "triggered",
+            "rule_id": "RULE-EARLY-FROST-HIGH",
+            "priority": 300,
+            "peak_time": "2026-11-29T08:00:00+08:00",
+            "rule_name": "灌浆成熟期早霜冻害高风险",
+            "peak_value": -1.3,
+            "risk_level": "high",
+            "matched_end": "2026-12-01T08:00:00+08:00",
+            "hazard_label": "早霜",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 9,
+            "matched_start": "2026-12-01T00:00:00+08:00",
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-COLD-01",
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "temperature_c 最长连续满足 0 小时，未达 3 小时",
+            "hazard": "heat_stress",
+            "status": "not_triggered",
+            "rule_id": "RULE-HEAT-HIGH",
+            "priority": 300,
+            "peak_time": "2026-12-01T14:00:00+08:00",
+            "rule_name": "抽雄吐丝期持续高温高风险",
+            "peak_value": 14.4,
+            "risk_level": "high",
+            "matched_end": null,
+            "hazard_label": "高温热害",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-IRR-01",
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "temperature_c 最长连续满足 0 小时，未达 3 小时",
+            "hazard": "heat_stress",
+            "status": "not_triggered",
+            "rule_id": "RULE-HEAT-MOD",
+            "priority": 200,
+            "peak_time": "2026-12-01T14:00:00+08:00",
+            "rule_name": "抽雄吐丝期持续高温中风险",
+            "peak_value": 14.4,
+            "risk_level": "moderate",
+            "matched_end": null,
+            "hazard_label": "高温热害",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "temperature_c 最长连续满足 0 小时，未达 3 小时",
+            "hazard": "heat_stress",
+            "status": "not_triggered",
+            "rule_id": "RULE-HT-01",
+            "priority": 200,
+            "peak_time": "2026-12-01T14:00:00+08:00",
+            "rule_name": "抽雄吐丝期持续高温高风险",
+            "peak_value": 14.4,
+            "risk_level": "high",
+            "matched_end": null,
+            "hazard_label": "高温热害",
+            "matched_days": 0,
+            "rule_version": "mock-v1",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-IRR-01",
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "temperature_c 最长连续满足 0 小时，未达 3 小时",
+            "hazard": "heat_stress",
+            "status": "not_triggered",
+            "rule_id": "RULE-HT-02",
+            "priority": 100,
+            "peak_time": "2026-12-01T14:00:00+08:00",
+            "rule_name": "抽雄吐丝期持续高温中风险",
+            "peak_value": 14.4,
+            "risk_level": "moderate",
+            "matched_end": null,
+            "hazard_label": "高温热害",
+            "matched_days": 0,
+            "rule_version": "mock-v1",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "precipitation_mm window_sum=0.00 未达 >= 50.0",
+            "hazard": "heavy_rain",
+            "status": "not_triggered",
+            "rule_id": "RULE-HEAVY-RAIN-HIGH",
+            "priority": 300,
+            "peak_time": "2026-12-02T08:00:00+08:00",
+            "rule_name": "24小时强降水暴雨高风险",
+            "peak_value": 0,
+            "risk_level": "high",
+            "matched_end": null,
+            "hazard_label": "暴雨",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-DRAIN-01",
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "wind_speed_ms window_max=2.91 未达 >= 13.9",
+            "hazard": "high_wind",
+            "status": "not_triggered",
+            "rule_id": "RULE-HIGH-WIND-HIGH",
+            "priority": 300,
+            "peak_time": "2026-12-02T08:00:00+08:00",
+            "rule_name": "拔节抽雄期大风倒伏高风险",
+            "peak_value": 2.91,
+            "risk_level": "high",
+            "matched_end": null,
+            "hazard_label": "大风",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-LODGE-01",
+              "REC-MON-01"
+            ]
+          },
+          {
+            "detail": "wind_speed_ms window_max=2.91 未达 >= 10.8",
+            "hazard": "high_wind",
+            "status": "not_triggered",
+            "rule_id": "RULE-HIGH-WIND-MOD",
+            "priority": 200,
+            "peak_time": "2026-12-02T08:00:00+08:00",
+            "rule_name": "拔节抽雄期大风中风险",
+            "peak_value": 2.91,
+            "risk_level": "moderate",
+            "matched_end": null,
+            "hazard_label": "大风",
+            "matched_days": 0,
+            "rule_version": "v2.0",
+            "matched_hours": 0,
+            "matched_start": null,
+            "missing_elements": [],
+            "parameter_status": "demonstration_unverified",
+            "recommendation_codes": [
+              "REC-LODGE-01"
+            ]
+          }
+        ],
+        "missing_elements": [
+          "soil_moisture_pct"
+        ],
+        "metrics_summary": {
+          "row_count": 73,
+          "max_temperature_c": 14.4,
+          "max_wind_speed_ms": 2.91,
+          "min_temperature_c": -1.3,
+          "mean_soil_moisture_pct": null,
+          "total_precipitation_mm": 0,
+          "mean_relative_humidity_pct": 57.78,
+          "max_hourly_precipitation_mm": 0
+        },
+        "evidence": [
+          {
+            "source_id": "P051",
+            "description": "小坝镇示范田51号（代表站 53617）",
+            "source_type": "plot"
+          },
+          {
+            "source_id": "FC-GRID-20261129080000",
+            "description": "53617 站未来 72 小时预报（拼接历史实况 0 条）",
+            "source_type": "forecast"
+          },
+          {
+            "source_id": "RULE-EARLY-FROST-HIGH@v2.0",
+            "description": "灌浆成熟期早霜冻害高风险（high，temperature_c <= 2.0 连续 9 小时（阈值 2 小时））",
+            "source_type": "rule"
+          }
+        ],
+        "parameter_status": "demonstration_unverified",
+        "source_kind": "grid_forecast",
+        "scenario_id": null,
+        "dataset_version": "local-fcst-v2",
+        "trace_id": "trace-mock-p051",
+        "created_by": "system-compat",
+        "created_at": "2026-11-30T13:25:31.942241+00:00",
+        "review": {
+          "review_status": "unreviewed",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "override_level": null,
+          "comment": null,
+          "history": []
+        }
+      },
+      "evidence": [
+        {
+          "source_type": "risk_assessment",
+          "source_id": "RISK-7837ED0E41D8",
+          "description": "不可变风险评估快照（状态 evaluated，等级 high）"
+        }
+      ],
+      "ui_actions": [],
+      "trace_id": "trace-mock-p051",
+      "request_id": "req-89d82ac8964f4b00",
+      "error": null,
+      "source_kind": "mock",
+      "scenario_id": null,
+      "dataset_version": "1.2.0"
+    }
+  },
+  "map": {
+    "success": true,
+    "data": {
+      "artifact_id": "MAP-FCF54CA7DFCD",
+      "style": "official_report",
+      "map_type": "regional_risk",
+      "title": "制种玉米地块区域农业气象灾害风险图（72小时）",
+      "element": "tem_ots",
+      "grid_id": null,
+      "assessment_id": null,
+      "assessment_ids": [
+        "RISK-FD265D02B2F0",
+        "RISK-0FE54AD9AEE9",
+        "RISK-2F9E410DFEF0",
+        "RISK-8192D32A85F8",
+        "RISK-7837ED0E41D8"
+      ],
+      "region_plot_ids": [
+        "P011",
+        "P023",
+        "P035",
+        "P042",
+        "P051"
+      ],
+      "unassessed_plot_ids": [],
+      "valid_time": null,
+      "issue_time": "2026-11-30T21:25:00+00:00",
+      "width_px": 2520,
+      "height_px": 1920,
+      "dpi": 300,
+      "boundary_source": "qingtongxia_bbox_placeholder+geojson:ningxia.geojson",
+      "file_sha256": "739de0d60b60051bd9b0e29875ade6e37500153a71e508e0bdf7c2ca4213cf8e",
+      "file_size_bytes": 332603,
+      "image_path": "/api/v1/maps/MAP-FCF54CA7DFCD/image",
+      "bbox": {
+        "east": 106.32,
+        "west": 105.62,
+        "north": 38.22,
+        "south": 37.6
+      },
+      "created_by": "system-compat",
+      "created_at": "2026-11-30T13:25:40.938901+00:00"
+    },
+    "evidence": [],
+    "ui_actions": [],
+    "trace_id": "region-map-fixture",
+    "error": null
+  }
+}

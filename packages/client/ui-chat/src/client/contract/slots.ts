@@ -1,5 +1,5 @@
 /** Chat-owned Slot declarations and composed component props. */
-import type { RefObject } from 'react'
+import type { ReactNode, RefObject } from 'react'
 import type { MessageId } from '@deepseek-ai/dsh-llm/types'
 import type { SessionId, SessionSeq } from '@deepseek-ai/dsh-session/types'
 import type { PendingSubmission } from '@deepseek-ai/dsh-api-session-controller/client'
@@ -158,10 +158,23 @@ export interface ChatFileMentions {
   ): MarkdownFileMentions | undefined
 }
 
+/** Optional inline-text decorator service consumed by Chat Markdown. */
+export interface ChatMarkdownInlineText {
+  /**
+   * Render one plain-text or unmatched inline-code segment in a Session's chat view.
+   * @param text - Authored inline text.
+   * @param sessionId - Viewed Session id.
+   * @returns Decorated React nodes, or the original string when unchanged.
+   */
+  render(text: string, sessionId: SessionId): ReactNode
+}
+
 declare module '@deepseek-ai/cordis' {
   interface Context {
     /** Optional prose file-mention provider. */
     chatFileMentions: ChatFileMentions
+    /** Optional inline-text decorator service. */
+    chatMarkdownInlineText: ChatMarkdownInlineText
   }
 }
 
@@ -355,6 +368,8 @@ export interface ChatViewInjected {
   }
   /** Open one HTTP(S) message link at the selected destination, using an external tab if Sidebar Browser is unavailable. */
   openExternalLink: (url: string) => void
+  /** Optional inline-text decorator applied to plain text and unmatched inline code. */
+  renderInlineText?: ((text: string) => ReactNode) | undefined
   openFile: (path: string, options?: OpenFileOptions) => Promise<void>
   /** Prepare one older page without publishing it. */
   loadOlder: () => void

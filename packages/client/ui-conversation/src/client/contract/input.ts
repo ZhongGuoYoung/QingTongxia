@@ -8,6 +8,7 @@
  */
 import type { Context } from '@deepseek-ai/cordis'
 import type { SessionBinding } from '@deepseek-ai/dsh-api-session-controller/client'
+import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { InboxState } from '@deepseek-ai/dsh-agent/types'
 import type { ObservableSnapshot, SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { Branded } from '@deepseek-ai/dsh-brand'
@@ -34,6 +35,14 @@ export interface DraftAttachmentSerializationResult {
 export interface SubmitOutcome {
   readonly kind: 'success' | 'error'
   readonly text?: string
+}
+
+/** Request payload passed to the `conversation/prepare-prompt` submission waterfall. */
+export interface PreparePromptRequest {
+  readonly sessionId: SessionId
+  readonly text: string
+  readonly mode: InputSubmitMode
+  readonly signal?: AbortSignal
 }
 
 /** Command-mode credential supplied by one input-trigger source. */

@@ -69,6 +69,38 @@ describe('current event admission at EOF', () => {
     }
   })
 
+  it.each([
+    {
+      type: 'agri-workbench/audience-set',
+      data: { kind: 'agri-workbench/audience-set', version: 1, revision: 1, audience: 'grower', updatedAt: 2 },
+    },
+    {
+      type: 'agri-workbench/context-pinned',
+      data: { kind: 'agri-workbench/context-pinned', version: 1, revision: 1, pinned: null, updatedAt: 2 },
+    },
+    {
+      type: 'agri-workbench/proposal-status',
+      data: {
+        kind: 'agri-workbench/proposal-status', version: 1, revision: 1, updatedAt: 2,
+        proposal: {
+          proposalId: 'PROP-1', targetKind: 'product_section', targetId: 'PRD-1',
+          subTargetKey: 'sec_01', baseLockVersion: 1, status: 'pending', updatedAt: 2,
+        },
+      },
+    },
+  ])('reads required workbench event $type without changing the log', async ({ type, data }) => {
+    const event = { type, seq: 1, time: 2, data }
+    const bytes = Buffer.from(prefix + JSON.stringify(event) + '\n')
+    const path = await store(bytes)
+    const reader = await ctx.sessionPersistence.open(id, 'read')
+    try {
+      expect((await reader.read()).events).toEqual([start, event])
+    } finally {
+      await reader.close()
+    }
+    expect(await readFile(path)).toEqual(bytes)
+  })
+
   it.each(obsoleteTypes)('retains ignorable %s through scanning and a provider append', async (type) => {
     const event = obsoleteEvent(type, true)
     const bytes = Buffer.from(prefix + JSON.stringify(event) + '\n')

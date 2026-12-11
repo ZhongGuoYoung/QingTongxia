@@ -6,6 +6,7 @@ import type { TsdownBundle } from 'tsdown'
 import { writeClientBuildRecord } from './client-build-environment.ts'
 import {
   devWebBuildEnvironment,
+  devWebWatchEnvironment,
   discoverLibraryDirs,
   discoverPluginDirs,
   parseDevWebArguments,
@@ -163,6 +164,23 @@ it('renders one entry patch per isolation request', () => {
     '  __unstable_enable_client_isolation: scriptandstyle',
     '',
   ].join('\n'))
+})
+
+describe('devWebWatchEnvironment', () => {
+  it('preserves inherited watcher settings when polling is not selected', () => {
+    const environment = { PATH: '/bin', CHOKIDAR_USEPOLLING: 'false', CHOKIDAR_INTERVAL: '1000' }
+    const result = devWebWatchEnvironment(undefined, environment)
+    expect(result).toEqual(environment)
+    expect(result).not.toBe(environment)
+  })
+
+  it.each([500, 250])('selects %i ms polling for Vite and Host HMR without mutating the parent', (interval) => {
+    const environment = { PATH: '/bin', CHOKIDAR_USEPOLLING: 'false', CHOKIDAR_INTERVAL: '1000' }
+    expect(devWebWatchEnvironment(interval, environment)).toEqual({
+      PATH: '/bin', CHOKIDAR_USEPOLLING: 'true', CHOKIDAR_INTERVAL: String(interval),
+    })
+    expect(environment).toEqual({ PATH: '/bin', CHOKIDAR_USEPOLLING: 'false', CHOKIDAR_INTERVAL: '1000' })
+  })
 })
 
 it('samples one local environment at startup without validating watcher outputs', async () => {

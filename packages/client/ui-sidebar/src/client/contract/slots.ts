@@ -136,6 +136,27 @@ export interface SidebarPanelMetadata {
   order: number
   /** Row title and accessible name: resolved label, or the id when omitted. */
   label: string
+  /** Optional custom active state overriding `activePanelId === id` for non-main launchers. */
+  active?: boolean
+}
+
+/** Custom activation handler for a `sidebar.panellist` launcher that does not target the `main` slot. */
+export interface SidebarPanelLauncher {
+  /** Invoked when the user clicks the sidebar launcher or its entry in More. */
+  readonly onSelect: () => void
+  /** Optional reactive active state rendered as the sidebar row highlight. */
+  readonly active?: ObservableSnapshot<boolean>
+}
+
+/** Service provided by `ui-sidebar` for overriding individual panel launcher navigation. */
+export interface SidebarNavigation {
+  /**
+   * Bind a custom click handler and optional active state to a `sidebar.panellist` id.
+   * @param id - Panel list registration id.
+   * @param launcher - Click callback and optional active-state observable.
+   * @returns Disposer unregistering the custom launcher.
+   */
+  registerLauncher(id: string, launcher: SidebarPanelLauncher): () => void
 }
 
 /** One customizable panel launcher listed in the More menu. */

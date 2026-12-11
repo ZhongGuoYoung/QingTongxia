@@ -5,9 +5,10 @@
 // renderer is a pure function over mdast, so hand-built trees exercise its
 // defensive arms directly.
 import { StrictMode } from 'react'
-import { cleanup, render } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type * as Md from 'mdast'
+import { MarkdownDelegateProvider } from '../src/index.ts'
 import { MarkdownText } from './markdown-test-components.tsx'
 import { markdownLabels } from './labels.client.ts'
 import {
@@ -233,5 +234,32 @@ describe('MarkdownText under StrictMode', () => {
     expect(strict.container.innerHTML).toBe(plain.container.innerHTML)
     strict.unmount()
     plain.unmount()
+  })
+})
+
+describe('MarkdownDelegateProvider renderInlineText', () => {
+  it('decorates plain text and unmatched inline code while leaving links untouched', () => {
+    const onCitation = vi.fn()
+    const renderInlineText = (value: string) => {
+      if (!value.includes('KDOC-1#c0')) return value
+      const [before, after] = value.split('KDOC-1#c0')
+      return (
+        <>
+          {before}
+          <button type="button" onClick={onCitation}>KDOC-1#c0</button>
+          {after}
+        </>
+      )
+    }
+    const { container } = render(
+      <MarkdownDelegateProvider renderInlineText={renderInlineText}>
+        <MarkdownText text={'建议参考（KDOC-1#c0）或 `KDOC-1#c0`，以及 [链接 KDOC-1#c0](https://example.com)'} />
+      </MarkdownDelegateProvider>,
+    )
+    const buttons = screen.getAllByRole('button', { name: 'KDOC-1#c0' })
+    expect(buttons).toHaveLength(2)
+    expect(container.querySelector('a button')).toBeNull()
+    fireEvent.click(buttons[0]!)
+    expect(onCitation).toHaveBeenCalledTimes(1)
   })
 })

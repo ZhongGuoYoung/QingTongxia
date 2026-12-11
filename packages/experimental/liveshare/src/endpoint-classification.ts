@@ -243,6 +243,71 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'agentPresets/read': 'owner-only', // owner agent presets
   'agentPresets/select': 'owner-only', // owner agent presets
   'agentTeams/setEnabled': 'owner-only', // owner Team mode
+  'agriDashboard/assessPlotRisk': 'owner-only', // owner agricultural dashboard query
+  'agriDashboard/fetchCatalog': 'owner-only', // owner agricultural dashboard query
+  'agriDashboard/fetchPlotForecast': 'owner-only', // owner agricultural dashboard query
+  'agriDashboard/fetchStationComparison': 'owner-only', // owner agricultural dashboard query
+  'agriDashboard/fetchStationObservations': 'owner-only', // owner agricultural dashboard query
+  'agriDashboard/fetchWeatherWarnings': 'owner-only', // owner agricultural dashboard official warnings query
+  'agriDashboard/updatePlotStationRelation': 'owner-only', // owner agricultural plot station relation mutation
+  'agriDashboard/loginAgentUser': 'owner-only', // owner agricultural internal workbench sign-in
+  'agriDashboard/fetchCurrentUser': 'owner-only', // owner agricultural internal workbench identity query
+  'agriDashboard/listKnowledgeDocuments': 'owner-only', // owner knowledge management listing
+  'agriDashboard/uploadKnowledgeDocument': 'owner-only', // owner knowledge document upload
+  'agriDashboard/getKnowledgeDocumentDetail': 'owner-only', // owner knowledge document detail
+  'agriDashboard/listKnowledgeChunks': 'owner-only', // owner knowledge parent/child chunk listing
+  'agriDashboard/updateKnowledgeDocument': 'owner-only', // owner knowledge metadata mutation
+  'agriDashboard/reviewKnowledgeDocument': 'owner-only', // owner knowledge review decision
+  'agriDashboard/disableKnowledgeDocument': 'owner-only', // owner knowledge soft-disable and vector purge
+  'agriDashboard/reprocessKnowledgeDocument': 'owner-only', // owner knowledge pipeline reprocess
+  'agriDashboard/purgeExpiredKnowledgeVectors': 'owner-only', // owner knowledge expired vector cleanup
+  'agriDashboard/testKnowledgeRetrieve': 'owner-only', // owner knowledge live retrieval test
+  'agriDashboard/listKnowledgeIndexReleases': 'owner-only', // owner knowledge index release listing
+  'agriDashboard/rebuildKnowledgeIndexRelease': 'owner-only', // owner knowledge index rebuild
+  'agriDashboard/canaryEvalKnowledgeIndexRelease': 'owner-only', // owner knowledge index canary evaluation
+  'agriDashboard/activateKnowledgeIndexRelease': 'owner-only', // owner knowledge index activation
+  'agriDashboard/rollbackKnowledgeIndexRelease': 'owner-only', // owner knowledge index rollback
+  'agriDashboard/listForecastGrids': 'owner-only', // owner forecast grid catalog
+  'agriDashboard/fetchGridOverlay': 'owner-only', // owner forecast grid overlay
+  'agriDashboard/fetchGridSlice': 'owner-only', // owner forecast grid slice
+  'agriDashboard/fetchGridPointSeries': 'owner-only', // owner forecast grid point series
+  'agriDashboard/evaluateRisk': 'owner-only', // owner agricultural risk evaluation
+  'agriDashboard/renderThematicMap': 'owner-only', // owner thematic map rendering
+  'agriDashboard/fetchThematicMapImage': 'owner-only', // owner thematic map image
+  'agriDashboard/fetchKnowledgeAnchor': 'owner-only', // owner authenticated knowledge source
+  'agriDashboard/submitQaFeedback': 'owner-only', // owner QA feedback submission
+  'agriDashboard/createQaManualTicket': 'owner-only', // owner expert review escalation
+  'agriDashboard/listServiceTemplates': 'owner-only', // owner service product templates
+  'agriDashboard/createServiceTemplate': 'owner-only', // owner service template creation
+  'agriDashboard/updateServiceTemplate': 'owner-only', // owner service template editing
+  'agriDashboard/listServiceProducts': 'owner-only', // owner service product listing
+  'agriDashboard/getServiceProduct': 'owner-only', // owner service product detail
+  'agriDashboard/updateServiceProduct': 'owner-only', // owner service product editing
+  'agriDashboard/transitionServiceProduct': 'owner-only', // owner service product review and publishing
+  'agriDashboard/exportServiceProduct': 'owner-only', // owner service product export
+  'agriDashboard/fetchGrowthTopic': 'owner-only', // owner growth stage governance query
+  'agriDashboard/exportArchiveExcel': 'owner-only', // owner agricultural archive export
+  'agriDashboard/importArchiveExcel': 'owner-only', // owner agricultural archive import
+  'agriDashboard/listGovernancePlots': 'owner-only', // owner seed-corn plot governance listing
+  'agriDashboard/upsertGovernancePlot': 'owner-only', // owner seed-corn plot governance mutation
+  'agriDashboard/listGovernanceGrowthStages': 'owner-only', // owner growth stage governance listing
+  'agriDashboard/upsertGovernanceGrowthStage': 'owner-only', // owner growth stage governance mutation
+  'agriDashboard/listRiskRules': 'owner-only', // owner risk rule listing
+  'agriDashboard/createRiskRule': 'owner-only', // owner risk rule creation
+  'agriDashboard/patchRiskRuleEnabled': 'owner-only', // owner risk rule activation
+  'agriDashboard/updateRiskRule': 'owner-only', // owner risk rule threshold editing
+  'agriDashboard/replayRiskRule': 'owner-only', // owner risk rule replay
+  'agriDashboard/get': 'owner-only', // owner agricultural dashboard state
+  'agriDashboard/openView': 'owner-only', // owner agricultural dashboard mutation
+  'agriDashboard/saveView': 'owner-only', // owner agricultural dashboard mutation
+  'agriDashboard/selectPlot': 'owner-only', // owner agricultural dashboard mutation
+  'agriDashboard/selectStation': 'owner-only', // owner agricultural dashboard mutation
+  'agriDashboard/setMetrics': 'owner-only', // owner agricultural dashboard mutation
+  'agriDashboard/undo': 'owner-only', // owner agricultural dashboard mutation
+  'agriDashboard/getWorkbench': 'owner-only', // owner agricultural workbench state
+  'agriDashboard/pinWorkbenchContext': 'owner-only', // owner agricultural workbench mutation
+  'agriDashboard/setWorkbenchAudience': 'owner-only', // owner agricultural workbench mutation
+  'agriDashboard/recordWorkbenchProposal': 'owner-only', // owner agricultural workbench mutation
   'schedule/catalog': 'owner-only', // owner schedules
   'schedule/create': 'owner-only', // owner schedules
   'schedule/deliveryLimits': 'owner-only', // owner schedules

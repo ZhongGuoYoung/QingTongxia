@@ -10,6 +10,7 @@ import { jsonStringBytesUpTo, jsonValueBytesUpTo, truncateJsonStringBytes } from
 import { decodePtcJsonWire, encodePtcJsonWire, snapshotPtcJsonValue, type PtcImageWire } from './json-wire.ts'
 
 const CapturedError = Error
+const CapturedProxy = Proxy
 const { isNativeError, isProxy } = types
 const {
   create: capturedObjectCreate,
@@ -19,6 +20,7 @@ const {
   is: capturedObjectIs,
 } = Object
 const capturedOwnKeys = Reflect.ownKeys
+const capturedReflectGet = Reflect.get
 
 /** Text and the original JSON data associated with one binding result. */
 export interface BindingInspection {
@@ -331,14 +333,24 @@ function bindingFailure(errorClass: BindingErrorConstructor | undefined, memberN
 }
 
 /**
+ * Unknown names that must keep reading as undefined instead of becoming rejecting
+ * tool stubs: promise assimilation (`then`), JSON serialization (`toJSON`),
+ * inspection tags (`constructor`), and primitive conversion (`toString`, `valueOf`).
+ */
+const INTEROP_PROPERTIES: ReadonlySet<string> = new Set(['then', 'toJSON', 'constructor', 'toString', 'valueOf'])
+
+/**
  * Build null-prototype binding globals with namespace-specific rejection classes.
+ * Calling an unbound name rejects with the namespace's rejection class, naming the
+ * requested member and listing the callable names; unknown interop properties and
+ * symbols still read as undefined, and own keys list only the declared names.
  * @param data - Namespace declarations injected into the program.
  * @param host - Evaluation-scoped remote binding calls.
  * @param errorClasses - Constructors shared with program globals, resolved per invocation.
  * @param inspections - Required process-owned inspection text indexed by decoded result identity.
  * @param decodeImage - Optional decoder for host-issued images; image tokens are rejected when absent.
  * @param isImage - Optional recognition of decoded images; omission restricts inspection snapshots to JSON data.
- * @returns One namespace object per declaration.
+ * @returns One proxied namespace object per declaration.
  */
 export function makeNamespaces(
   data: Pick<ProgramBootData, 'namespaces'>,
@@ -383,6 +395,21 @@ export function makeNamespaces(
         },
       })
     }
-    return namespace
+    const available = [...names].sort()
+    return new CapturedProxy(namespace, {
+      get(target, property, receiver) {
+        if (typeof property === 'string'
+          && capturedObjectGetOwnPropertyDescriptor(target, property) === undefined
+          && !INTEROP_PROPERTIES.has(property)) {
+          // oxlint-disable-next-line typescript/require-await -- the rejection is the result; async keeps the intrinsic Promise.
+          return async (): Promise<never> => {
+            throw bindingFailure(errorClasses.get(global), property,
+              `unknown tool ${JSON.stringify(property)}; ${available.length === 0 ? 'no tools are bound in this program' : `callable tools in this program: ${available.join(', ')}`}`)
+          }
+        }
+        const value: unknown = capturedReflectGet(target, property, receiver)
+        return value
+      },
+    })
   })
 }

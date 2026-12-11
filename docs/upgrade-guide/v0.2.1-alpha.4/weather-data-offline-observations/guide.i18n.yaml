@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-alpha.4/weather-data-offline-observations/guide.md
+/:
+  en: ebb867374a5d8731
+  zh: 4f15a28e9f0b3ce1
+/narrow-offline-weather-stations-before-reading-observations:
+  en: f1e785a11e5788e9
+  zh: e636027c0fd89dc3
+/narrow-offline-weather-stations-before-reading-observations/change:
+  en: 8d458e6a9ebd57ea
+  zh: 2589d98a02b404c8
+/narrow-offline-weather-stations-before-reading-observations/migration:
+  en: 6f052e87d7172b0b
+  zh: 561d0f0cceb4e01d

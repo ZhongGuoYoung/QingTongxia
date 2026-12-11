@@ -1,0 +1,11 @@
+version: 1
+scenario: agri-regional-risk
+profile: headless
+composition: agri-regional-risk
+recording: live
+platform: posix
+header:
+  class: agri-regional-risk
+  pin: true
+workspace:
+  final: true

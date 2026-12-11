@@ -1,0 +1,46 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/experimental/tool-rag-search/README.md
+/:
+  en: 455d93a023259a5e
+  zh: 44c151e8ee581186
+/deepseek-ai-dsh-experimental-tool-rag-search:
+  en: 1f22f1ba9b66bf77
+  zh: 750f3a26d3d2aad2
+/deepseek-ai-dsh-experimental-tool-rag-search/summary:
+  en: 4f3c100f07074549
+  zh: b77ea5b9cdeb0101
+/deepseek-ai-dsh-experimental-tool-rag-search/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-experimental-tool-rag-search/use-this-package:
+  en: dc90c436203c65d4
+  zh: ea6ab9d062348f5c
+/deepseek-ai-dsh-experimental-tool-rag-search/understand-the-implementation:
+  en: 808f33263cd3c4c2
+  zh: cff443ab5c0fb2a2
+/deepseek-ai-dsh-experimental-tool-rag-search/further-exploration:
+  en: 6fa700ed3b184ce2
+  zh: dc1c6542368213d2
+/deepseek-ai-dsh-experimental-tool-rag-search/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-experimental-tool-rag-search/model-experience/rag-search:
+  en: 4e53082725dc55dd
+  zh: 4e53082725dc55dd
+/deepseek-ai-dsh-experimental-tool-rag-search/model-experience/rag-search/what-the-model-sees:
+  en: ea81ed8b80fe5bdd
+  zh: de3c1a9c0191643f
+/deepseek-ai-dsh-experimental-tool-rag-search/model-experience/rag-search/token-effect:
+  en: 56c51bcb77efbd66
+  zh: f1d277f55740965a
+/deepseek-ai-dsh-experimental-tool-rag-search/model-experience/rag-search/kv-cache-effect:
+  en: 98b6574aa6cf7431
+  zh: 33e02f098949410b
+/deepseek-ai-dsh-experimental-tool-rag-search/known-limitations-and-deferred-work:
+  en: 6b37b5a5228392c9
+  zh: 998cce3292e154dc
+/deepseek-ai-dsh-experimental-tool-rag-search/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

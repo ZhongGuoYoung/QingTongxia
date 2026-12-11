@@ -604,15 +604,15 @@ describe('RightbarSeat presentation', () => {
     expect(h.view.container.querySelector(`[data-dockkit-tab-close="${guide.id}"]`)).not.toBeNull()
     act(() => { h.controller.close(reseeded.id) })
     expect(h.layout().tabs[reseeded.id]).toBeUndefined()
-    expect(h.view.container.querySelector(`[data-dockkit-tab-close="${guide.id}"]`)).toBeNull()
+    // Closing the final non-guide docked tab also dismisses the remaining guide and collapses the column.
+    expect(h.layout().expanded).toBe(false)
+    expect(Object.keys(h.layout().tabs)).toEqual([])
     const preview = h.open('ordinary.txt')
     expect(h.view.container.querySelector(`[data-dockkit-tab-close="${preview.id}"]`)).not.toBeNull()
     act(() => { h.controller.close(preview.id) })
     expect(h.layout().tabs[preview.id]).toBeUndefined()
-    expect(Object.keys(h.layout().tabs)).toEqual([guide.id])
-    expect(h.view.container.querySelectorAll('[data-dockkit-tab-close]')).toHaveLength(0)
-    act(() => { h.controller.split() })
-    expect(Object.values(h.layout().tabs).map(tab => tab.kind)).toEqual(['guide', 'text'])
+    expect(h.layout().expanded).toBe(false)
+    expect(Object.keys(h.layout().tabs)).toEqual([])
   })
 
   it('offers close for a floating tab while the docked pane keeps its sole tab', async () => {

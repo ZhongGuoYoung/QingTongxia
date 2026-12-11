@@ -1,0 +1,106 @@
+{
+  "query": "制种玉米苗期低温如何管理？",
+  "filters": {
+    "regions": null,
+    "years": null,
+    "stages": null,
+    "disaster_types": null
+  },
+  "evidence": [
+    {
+      "rank": 1,
+      "id": "DOC-1#c0",
+      "crop": "制种玉米",
+      "stage": "苗期",
+      "stage_code": "SEEDLING",
+      "disaster_type": "低温胁迫",
+      "disaster_type_code": "COLD_STRESS",
+      "region": null,
+      "year": null,
+      "content": "及时中耕，提高地温。",
+      "fields": {
+        "parent_id": "DOC-1#p0@v1",
+        "parent_content": "苗期低温管理：\n及时中耕，提高地温。避免低温时大水漫灌。"
+      },
+      "source": {
+        "document_id": "DOC-1",
+        "document_ids": [
+          "DOC-1"
+        ],
+        "document_topic": "material",
+        "source_file": "苗期管理.md",
+        "source_files": [
+          "苗期管理.md"
+        ],
+        "source_path": "knowledge/raw/DOC-1/苗期管理.md",
+        "verification_status": "verified"
+      },
+      "scores": {
+        "dense_score": 0.9,
+        "dense_rank": 1,
+        "sparse_score": 10,
+        "sparse_rank": 1,
+        "rrf_score": 0.03,
+        "rrf_rank": 1,
+        "reranker_score": 0.95,
+        "reranker_raw_score": 3
+      }
+    },
+    {
+      "rank": 2,
+      "id": "DOC-1#c1",
+      "crop": "制种玉米",
+      "stage": "苗期",
+      "stage_code": "SEEDLING",
+      "disaster_type": "低温胁迫",
+      "disaster_type_code": "COLD_STRESS",
+      "region": null,
+      "year": null,
+      "content": "低温过后及时检查苗情。",
+      "fields": {
+        "parent_id": null,
+        "parent_content": null
+      },
+      "source": {
+        "document_id": "DOC-1",
+        "document_ids": [
+          "DOC-1"
+        ],
+        "document_topic": "material",
+        "source_file": "苗期管理.md",
+        "source_files": [
+          "苗期管理.md"
+        ],
+        "source_path": "knowledge/raw/DOC-1/苗期管理.md",
+        "verification_status": "verified"
+      },
+      "scores": {
+        "dense_score": 0.9,
+        "dense_rank": 2,
+        "sparse_score": 10,
+        "sparse_rank": 2,
+        "rrf_score": 0.03,
+        "rrf_rank": 2,
+        "reranker_score": 0.95,
+        "reranker_raw_score": 3
+      }
+    }
+  ],
+  "retrieval_info": {
+    "total_records": 2,
+    "filtered_records": 2,
+    "dense_candidates": 2,
+    "sparse_candidates": 2,
+    "fusion_candidates": 2,
+    "returned": 2,
+    "timings": {
+      "filtering_ms": 0,
+      "dense_ms": 0,
+      "sparse_ms": 0,
+      "fusion_ms": 0,
+      "reranker_ms": 0,
+      "total_ms": 0
+    }
+  },
+  "source_verification_status": "verified"
+}

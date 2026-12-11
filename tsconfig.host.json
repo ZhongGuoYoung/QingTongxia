@@ -8,6 +8,7 @@
     "rewriteRelativeImportExtensions": false
   },
   "include": [
+    "apps/web/tests/prompt-token-budget.e2e.ts",
     "apps/web/tests/device-pairing.e2e.ts",
     "apps/web/tests/pairing-completion.e2e.ts",
     "apps/web/tests/pairing-recovery.e2e.ts",
@@ -46,6 +47,7 @@
     "apps/web/tests/default-product-isolation.e2e.ts",
     "apps/web/tests/diff-context.e2e.ts",
     "apps/web/tests/search-empty-include.e2e.ts",
+    "apps/web/tests/agri-product-handoff.e2e.ts",
     "apps/web/tests/code-card-layout.e2e.ts",
     "apps/web/tests/code-language.snapshot.ts",
     "apps/web/tests/scaffold.ts",
@@ -686,6 +688,9 @@
     { "path": "./packages/team/tool-agent-team" },
     { "path": "./packages/experimental/liveshare/tsconfig.host.json" },
     { "path": "./packages/experimental/office-frame-forwarding-bundle" },
+    { "path": "./packages/session/agri-dashboard" },
+    { "path": "./packages/experimental/tool-agri-service" },
+    { "path": "./packages/experimental/tool-rag-search" },
     { "path": "./packages/workflow/workflow" },
     { "path": "./packages/workflow/workflow-ptc" },
     { "path": "./packages/workflow/tool-workflow" },

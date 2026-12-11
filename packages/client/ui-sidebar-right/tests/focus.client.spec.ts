@@ -150,8 +150,9 @@ describe('sidebar focus targets', () => {
     const captured = h.controller.focusedTarget(h.tabElement(h.controller.active()!.id))!
     h.controller.close(captured.tabId!)
     expect(h.controller.isTargetCurrent(captured)).toBe(false)
+    expect(h.layout().expanded).toBe(false)
     h.controller.openTabFromTarget('terminal', captured)
-    expect(Object.values(h.layout().tabs).map(tab => tab.kind)).toEqual(['guide'])
+    expect(Object.values(h.layout().tabs).map(tab => tab.kind)).toEqual([])
   })
 
   it('invalidates navigation captures and keeps opens scoped to the target pane', () => {

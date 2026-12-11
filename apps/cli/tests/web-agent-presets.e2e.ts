@@ -354,15 +354,29 @@ describe('the shipped Web composition', () => {
       // layer mounts cleanly and simply contributes nothing. `glob`/`grep` are
       // excluded for the reason the TUI composition e2e excludes them — they
       // depend on ripgrep being present on the machine.
-      // Plan, Office, and Team tools are absent until their providers add them for this Agent;
-      // the Web tools are added when its creation finds the route ready.
       expect((await toolNames(ctx, handle.agent)).filter(name => name !== 'glob' && name !== 'grep')).toEqual([
-        'apply_patch', 'ask_user_question', 'bash', 'cordis_inspect', 'create_goal', 'edit',
-        'get_goal', 'job_kill', 'job_list', 'job_output', 'list_agents', 'list_subagent_models', 'plugin_manager', 'present', 'read', 'read_image',
-        'schedule_create', 'schedule_edit', 'schedule_list', 'schedule_view',
-        'send_message', 'skill',
-        'subagent', 'subagent_fork', 'todo_write', 'update_goal', 'wait_agent', 'web_fetch', 'web_search',
-        'workflow', 'write',
+        'apply_patch', 'ask_user_question', 'assess_plot', 'bash', 'compare_station_observations',
+        'compare_station_precipitation_totals', 'control_agri_map', 'cordis_inspect', 'create_goal',
+        'edit', 'evaluate_agri_risk', 'exit_plan_mode', 'find_nearby_stations',
+        'generate_service_product_draft', 'get_agri_case', 'get_agri_case_source',
+        'get_agri_data_availability', 'get_dashboard_state',
+        'get_goal', 'get_growth_stage', 'get_growth_stage_topic', 'get_official_weather_warnings',
+        'get_plot_details', 'get_product_status', 'get_station_observations',
+        'get_station_statistics', 'get_weather_forecast', 'job_kill', 'job_list', 'job_output',
+        'list_agents', 'list_agri_stations', 'list_plots',
+        'list_service_templates', 'list_subagent_models', 'list_weather_grids', 'document_convert',
+        'document_recalculate', 'document_render', 'open_dashboard_view', 'plugin_manager', 'present',
+        'present_agri_analysis', 'rag_search', 'read', 'read_assessment',
+        'read_forecast', 'read_grid_point_forecast',
+        'read_image', 'render_agri_thematic_map',
+        'run_agri_analysis', 'save_dashboard_view', 'schedule_create', 'schedule_edit',
+        'schedule_list', 'schedule_view', 'search_agri_cases',
+        'search_agrometeorological_knowledge',
+        'send_message', 'show_agricultural_overview', 'show_latest_station_weather',
+        'show_seed_base_stations', 'show_station_data_status', 'skill', 'subagent', 'subagent_fork',
+        'team_task_create', 'team_task_get', 'team_task_list', 'team_task_update', 'todo_write',
+        'undo_dashboard_change', 'update_dashboard_state', 'update_goal', 'wait_agent', 'web_fetch',
+        'web_search', 'write',
       ])
       expect(ctx.commands.find(handle.agent, 'goal')).toBeDefined()
       for (const query of [undefined, { platform: 'host', provider: 'Config', method: 'listConfigs', input: { name: '@deepseek-ai/dsh-agent-loop' } }] as const) {

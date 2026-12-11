@@ -1,0 +1,493 @@
+{
+  "formatVersion": 2,
+  "roots": [
+    {
+      "key": "event:agri-dashboard/change",
+      "kind": "event",
+      "event": "agri-dashboard/change",
+      "surface": false,
+      "digest": "41047efad73dbf6dea559d1230089e3171dbb624a5982dec030bf600a990417f",
+      "schema": {
+        "root": 0,
+        "nodes": [
+          {
+            "kind": "object",
+            "properties": [
+              {
+                "name": "data",
+                "type": 1,
+                "optional": false
+              },
+              {
+                "name": "ignorable",
+                "type": 51,
+                "optional": true
+              },
+              {
+                "name": "seq",
+                "type": 32,
+                "optional": false
+              },
+              {
+                "name": "time",
+                "type": 32,
+                "optional": false
+              },
+              {
+                "name": "type",
+                "type": 2,
+                "optional": false
+              }
+            ],
+            "indices": []
+          },
+          {
+            "kind": "object",
+            "properties": [
+              {
+                "name": "kind",
+                "type": 2,
+                "optional": false
+              },
+              {
+                "name": "operation",
+                "type": 3,
+                "optional": false
+              },
+              {
+                "name": "snapshot",
+                "type": 8,
+                "optional": false
+              },
+              {
+                "name": "source",
+                "type": 45,
+                "optional": false
+              },
+              {
+                "name": "undo",
+                "type": 49,
+                "optional": false
+              },
+              {
+                "name": "version",
+                "type": 50,
+                "optional": false
+              }
+            ],
+            "indices": []
+          },
+          {
+            "kind": "literal",
+            "value": "agri-dashboard/change"
+          },
+          {
+            "kind": "union",
+            "types": [
+              4,
+              5,
+              6,
+              7
+            ]
+          },
+          {
+            "kind": "literal",
+            "value": "save-view"
+          },
+          {
+            "kind": "literal",
+            "value": "open-view"
+          },
+          {
+            "kind": "literal",
+            "value": "undo"
+          },
+          {
+            "kind": "literal",
+            "value": "update"
+          },
+          {
+            "kind": "object",
+            "properties": [
+              {
+                "name": "dataKind",
+                "type": 9,
+                "optional": false
+              },
+              {
+                "name": "layout",
+                "type": 12,
+                "optional": false
+              },
+              {
+                "name": "metrics",
+                "type": 15,
+                "optional": false
+              },
+              {
+                "name": "panelOpen",
+                "type": 22,
+                "optional": false
+              },
+              {
+                "name": "presentation",
+                "type": 23,
+                "optional": false
+              },
+              {
+                "name": "refreshMode",
+                "type": 33,
+                "optional": false
+              },
+              {
+                "name": "revision",
+                "type": 32,
+                "optional": false
+              },
+              {
+                "name": "savedViews",
+                "type": 36,
+                "optional": false
+              },
+              {
+                "name": "soilDepthCm",
+                "type": 38,
+                "optional": false
+              },
+              {
+                "name": "stationIds",
+                "type": 39,
+                "optional": false
+              },
+              {
+                "name": "timeRange",
+                "type": 40,
+                "optional": false
+              },
+              {
+                "name": "updatedAt",
+                "type": 32,
+                "optional": false
+              }
+            ],
+            "indices": []
+          },
+          {
+            "kind": "union",
+            "types": [
+              10,
+              11
+            ]
+          },
+          {
+            "kind": "literal",
+            "value": "forecast"
+          },
+          {
+            "kind": "literal",
+            "value": "observation"
+          },
+          {
+            "kind": "union",
+            "types": [
+              13,
+              14
+            ]
+          },
+          {
+            "kind": "literal",
+            "value": "split"
+          },
+          {
+            "kind": "literal",
+            "value": "overlay"
+          },
+          {
+            "kind": "array",
+            "element": 16
+          },
+          {
+            "kind": "union",
+            "types": [
+              17,
+              18,
+              19,
+              20,
+              21
+            ]
+          },
+          {
+            "kind": "literal",
+            "value": "windSpeed"
+          },
+          {
+            "kind": "literal",
+            "value": "soilMoisture"
+          },
+          {
+            "kind": "literal",
+            "value": "humidity"
+          },
+          {
+            "kind": "literal",
+            "value": "temperature"
+          },
+          {
+            "kind": "literal",
+            "value": "precipitation"
+          },
+          {
+            "kind": "primitive",
+            "type": "boolean"
+          },
+          {
+            "kind": "union",
+            "types": [
+              24,
+              31
+            ]
+          },
+          {
+            "kind": "object",
+            "properties": [
+              {
+                "name": "actions",
+                "type": 25,
+                "optional": false
+              },
+              {
+                "name": "datasets",
+                "type": 27,
+                "optional": false
+              },
+              {
+                "name": "message",
+                "type": 28,
+                "optional": false
+              }
+            ],
+            "indices": []
+          },
+          {
+            "kind": "array",
+            "element": 26
+          },
+          {
+            "kind": "object",
+            "properties": [
+              {
+                "name": "payload",
+                "type": 27,
+                "optional": false
+              },
+              {
+                "name": "type",
+                "type": 28,
+                "optional": false
+              }
+            ],
+            "indices": []
+          },
+          {
+            "kind": "object",
+            "properties": [],
+            "indices": [
+              {
+                "key": 28,
+                "value": 29
+              }
+            ]
+          },
+          {
+            "kind": "primitive",
+            "type": "string"
+          },
+          {
+            "kind": "union",
+            "types": [
+              22,
+              27,
+              28,
+              30,
+              31,
+              32
+            ]
+          },
+          {
+            "kind": "array",
+            "element": 29
+          },
+          {
+            "kind": "primitive",
+            "type": "null"
+          },
+          {
+            "kind": "primitive",
+            "type": "number"
+          },
+          {
+            "kind": "union",
+            "types": [
+              34,
+              35
+            ]
+          },
+          {
+            "kind": "literal",
+            "value": "hourly"
+          },
+          {
+            "kind": "literal",
+            "value": "manual"
+          },
+          {
+            "kind": "object",
+            "properties": [],
+            "indices": [
+              {
+                "key": 28,
+                "value": 37
+              }
+            ]
+          },
+          {
+            "kind": "object",
+            "properties": [
+              {
+                "name": "dataKind",
+                "type": 9,
+                "optional": false
+              },
+              {
+                "name": "layout",
+                "type": 12,
+                "optional": false
+              },
+              {
+                "name": "metrics",
+                "type": 15,
+                "optional": false
+              },
+              {
+                "name": "panelOpen",
+                "type": 22,
+                "optional": false
+              },
+              {
+                "name": "presentation",
+                "type": 23,
+                "optional": false
+              },
+              {
+                "name": "refreshMode",
+                "type": 33,
+                "optional": false
+              },
+              {
+                "name": "soilDepthCm",
+                "type": 38,
+                "optional": false
+              },
+              {
+                "name": "stationIds",
+                "type": 39,
+                "optional": false
+              },
+              {
+                "name": "timeRange",
+                "type": 40,
+                "optional": false
+              }
+            ],
+            "indices": []
+          },
+          {
+            "kind": "union",
+            "types": [
+              31,
+              32
+            ]
+          },
+          {
+            "kind": "array",
+            "element": 28
+          },
+          {
+            "kind": "object",
+            "properties": [
+              {
+                "name": "endTime",
+                "type": 28,
+                "optional": false
+              },
+              {
+                "name": "preset",
+                "type": 41,
+                "optional": false
+              },
+              {
+                "name": "startTime",
+                "type": 28,
+                "optional": false
+              }
+            ],
+            "indices": []
+          },
+          {
+            "kind": "union",
+            "types": [
+              42,
+              43,
+              44
+            ]
+          },
+          {
+            "kind": "literal",
+            "value": "24h"
+          },
+          {
+            "kind": "literal",
+            "value": "custom"
+          },
+          {
+            "kind": "literal",
+            "value": "7d"
+          },
+          {
+            "kind": "union",
+            "types": [
+              46,
+              47,
+              48
+            ]
+          },
+          {
+            "kind": "literal",
+            "value": "mouse"
+          },
+          {
+            "kind": "literal",
+            "value": "model"
+          },
+          {
+            "kind": "literal",
+            "value": "toolbar"
+          },
+          {
+            "kind": "array",
+            "element": 37
+          },
+          {
+            "kind": "literal",
+            "value": 1
+          },
+          {
+            "kind": "literal",
+            "value": true
+          }
+        ]
+      }
+    }
+  ],
+  "types": []
+}

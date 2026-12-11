@@ -10,7 +10,10 @@
  */
 import type { BoundActions, HostObservable } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { Branded } from '@deepseek-ai/dsh-brand'
+import type { RightbarPosition } from '../types.ts'
 import type { createLayoutStore } from './stores.ts'
+
+export type { RightbarPosition } from '../types.ts'
 
 /** Identity shared by a sidebar panel entry and its main-slot occupant. */
 export type MainPanelId = Branded<'MainPanelId'>
@@ -51,6 +54,21 @@ export interface ILayout {
   openRightbar(track: boolean, fullscreen: boolean): void
   /** Report the right panel as hidden: no track, no handle. */
   closeRightbar(): void
+  /** Current column placement of the secondary panel ('right' or 'center'). */
+  readonly rightbarPosition: HostObservable<RightbarPosition>
+  /**
+   * Place the secondary panel on the right or in the center (pushing the
+   * conversation to the right).
+   * @param position - target column placement.
+   */
+  setRightbarPosition(position: RightbarPosition): void
+  /** Switch the secondary panel between right and center placement. */
+  toggleRightbarPosition(): void
+}
+
+const DEFAULT_RIGHTBAR_POSITION: HostObservable<RightbarPosition> = {
+  getSnapshot: () => 'right',
+  subscribe: () => () => {},
 }
 
 /** Cross-plugin panel-action face (ctx.layout). */
@@ -61,11 +79,15 @@ export class LayoutController implements ILayout {
    * @param panels - actions of the instance shared with the root entry.
    * @param hasMainPanel - checks the live main-slot registry for a panel id.
    * @param panelInfo - root store's shared central-panel selection source.
+   * @param rightbarPosition - root store's secondary panel placement source.
+   * @param onRightbarPositionChange - optional persistence hook invoked on user updates.
    */
   constructor(
     private readonly panels: PanelActions,
     private readonly hasMainPanel: (id: MainPanelId) => boolean,
     readonly panelInfo: HostObservable<PanelInfo>,
+    readonly rightbarPosition: HostObservable<RightbarPosition> = DEFAULT_RIGHTBAR_POSITION,
+    private readonly onRightbarPositionChange?: (position: RightbarPosition) => void,
   ) {}
 
   /** Select a global panel or return to the Conversation. */
@@ -102,5 +124,19 @@ export class LayoutController implements ILayout {
   /** Report the right panel as hidden: no track, no handle. */
   closeRightbar(): void {
     this.panels.closeRightbar()
+  }
+
+  /**
+   * Place the secondary panel on the right or in the center.
+   * @param position - target column placement.
+   */
+  setRightbarPosition(position: RightbarPosition): void {
+    this.panels.setRightbarPosition(position)
+    this.onRightbarPositionChange?.(position)
+  }
+
+  /** Switch the secondary panel between right and center placement. */
+  toggleRightbarPosition(): void {
+    this.setRightbarPosition(this.rightbarPosition.getSnapshot() === 'center' ? 'right' : 'center')
   }
 }

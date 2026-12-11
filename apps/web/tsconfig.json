@@ -23,6 +23,7 @@
   // this client-registered project must not also hold them (one program
   // cannot see both sides of the cordis Context merges).
   "exclude": [
+    "tests/prompt-token-budget.e2e.ts",
     "tests/device-pairing.e2e.ts",
     "tests/pairing-completion.e2e.ts",
     "tests/pairing-recovery.e2e.ts",
@@ -60,6 +61,7 @@
     "tests/default-product-isolation.e2e.ts",
     "tests/diff-context.e2e.ts",
     "tests/search-empty-include.e2e.ts",
+    "tests/agri-product-handoff.e2e.ts",
     "tests/code-card-layout.e2e.ts",
     "tests/code-language.snapshot.ts",
     "tests/scaffold.ts",

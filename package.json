@@ -263,6 +263,8 @@
     "@deepseek-ai/dsh-dingtalk": "workspace:*",
     "@deepseek-ai/dsh-experimental-claude-code-mods": "workspace:*",
     "@deepseek-ai/dsh-feishu": "workspace:*",
+    "@deepseek-ai/dsh-experimental-tool-agri-service": "workspace:*",
+    "@deepseek-ai/dsh-agri-dashboard": "workspace:*",
     "@deepseek-ai/dsh-llm-replay": "workspace:*",
     "@deepseek-ai/dsh-subagent-dsh-sdk": "workspace:*",
     "@deepseek-ai/dsh-llm": "workspace:*",

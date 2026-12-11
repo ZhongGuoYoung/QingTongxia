@@ -3,6 +3,7 @@
  * The registration supplies a fresh store and binds its actions to ctx.layout.
  */
 import { defineStore, type EngineStoreHandle } from '@deepseek-ai/dsh-client-store'
+import type { RightbarPosition } from '../types.ts'
 import type { MainPanelId } from './service.ts'
 import {
   clampWidth, RIGHTBAR_DEFAULT_RATIO, RIGHTBAR_MAX_RATIO, RIGHTBAR_MIN,
@@ -49,6 +50,8 @@ type LayoutInfo = {
   rightbarFullscreen: boolean
   /** Suppress transitions for a fullscreen exit until another geometry action. */
   rightbarInstant: boolean
+  /** Column placement of the secondary panel ('right' or 'center'). */
+  rightbarPosition: RightbarPosition
 }
 
 /**
@@ -64,6 +67,7 @@ type LayoutActions = {
   setRightbar: (draft: LayoutState, px: number) => void
   openRightbar: (draft: LayoutState, track: boolean, fullscreen: boolean) => void
   closeRightbar: (draft: LayoutState) => void
+  setRightbarPosition: (draft: LayoutState, position: RightbarPosition) => void
 }
 
 /**
@@ -73,9 +77,10 @@ type LayoutActions = {
  * and keeps that px preference across resizes and close. Drag writes clamp to
  * the current frame's range. Narrow sidebar toggles change only the expansion
  * override; opening the right panel clears that override.
+ * @param initialRightbarPosition - initial column placement for the secondary panel.
  * @returns the store handle (spec + type + identity + factory in one).
  */
-export function createLayoutStore(): EngineStoreHandle<LayoutState, LayoutActions>  {
+export function createLayoutStore(initialRightbarPosition: RightbarPosition = 'right'): EngineStoreHandle<LayoutState, LayoutActions>  {
   const handle = defineStore({
     init: (): LayoutState => ({
       panelInfo: { activePanelId: null },
@@ -88,6 +93,7 @@ export function createLayoutStore(): EngineStoreHandle<LayoutState, LayoutAction
         rightbarTrack: false,
         rightbarFullscreen: false,
         rightbarInstant: false,
+        rightbarPosition: initialRightbarPosition,
       },
     }),
     actions: {
@@ -141,6 +147,11 @@ export function createLayoutStore(): EngineStoreHandle<LayoutState, LayoutAction
         d.layoutInfo.rightbarShown = false
         d.layoutInfo.rightbarTrack = false
         d.layoutInfo.rightbarFullscreen = false
+      },
+      setRightbarPosition: (d, position: RightbarPosition) => {
+        if (d.layoutInfo.rightbarPosition === position) return
+        d.layoutInfo.rightbarInstant = true
+        d.layoutInfo.rightbarPosition = position
       },
     },
   })

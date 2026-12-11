@@ -122,6 +122,26 @@ describe.each(modes)('Node program process in $executionMode with scoped REPL $r
     expect(result.value).toEqual({ value: { n: 42 }, rejected: [true, 'ToolCallError', 'fail', 'denied'] })
   })
 
+  it('rejects an unbound tool name with the callable list and keeps the failure catchable', async () => {
+    const { run } = await setup()
+    const result = await run({
+      program: `let rejected; try { await tools.missing({}) } catch (e) { rejected = [e instanceof ToolCallError, e.name, e.toolName, e.message]; } ${completion('{rejected}')};`,
+      bindings: bindings({ echo: async () => 'ok' }),
+    })
+    expect(result.error).toBeUndefined()
+    expect(result.value).toEqual({ rejected: [true, 'ToolCallError', 'missing', 'unknown tool "missing"; callable tools in this program: echo'] })
+  })
+
+  it('surfaces an uncaught unbound-name call as an actionable program failure', async () => {
+    const { run } = await setup()
+    const result = await run({
+      program: `await tools.missing({}); ${completion('1')};`,
+      bindings: bindings({ echo: async () => 'ok' }),
+    })
+    expect(result.error?.kind).toBe('exception')
+    expect(result.error?.message).toContain('unknown tool "missing"; callable tools in this program: echo')
+  })
+
   it('executes TypeScript binding names and own error members without cross-language exclusions', async () => {
     const { run } = await setup()
     const result = await run({

@@ -449,10 +449,26 @@ export function createSidebarRightStore(
       closeTab: (d, sessionId: string, tabId: TabId) => {
         d.bySession = seat(d, sessionId, s => advance(s, (state) => {
           if (!canCloseTab(s, tabId)) return []
-          if (!soleDockedTab(state, tabId)) return [{ type: 'closeTab', tabId }]
-          // The collapse also leaves fullscreen: the reopened column shows only
-          // the reseeded default page, which never earns the whole window.
-          return [{ type: 'closeTab', tabId }, ...planSetMode(state, 'push'), ...planSetExpanded(state, false)]
+          if (soleDockedTab(state, tabId)) {
+            // The collapse also leaves fullscreen: the reopened column shows only
+            // the reseeded default page, which never earns the whole window.
+            return [{ type: 'closeTab', tabId }, ...planSetMode(state, 'push'), ...planSetExpanded(state, false)]
+          }
+          const pane = findTabPane(state, tabId)
+          if (pane.host === 'dock' && state.tabs[tabId]?.kind !== GUIDE_KIND) {
+            const remainingDocked = dockPaneIds(state)
+              .flatMap(id => getPane(state, id).tabs)
+              .filter(id => id !== tabId)
+            if (remainingDocked.length > 0 && remainingDocked.every(id => state.tabs[id]?.kind === GUIDE_KIND)) {
+              return [
+                { type: 'closeTab', tabId },
+                ...remainingDocked.map(id => ({ type: 'closeTab' as const, tabId: id })),
+                ...planSetMode(state, 'push'),
+                ...planSetExpanded(state, false),
+              ]
+            }
+          }
+          return [{ type: 'closeTab', tabId }]
         }, seed))
       },
       focusTab: (d, sessionId: string, tabId: TabId) => {

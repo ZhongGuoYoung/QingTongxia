@@ -285,6 +285,21 @@ describe('createSidebarRightStore — the last docked tab', () => {
     expect(layout().expanded).toBe(true)
     expect(layout().tabs[guide()]).toBeDefined()
   })
+
+  it('collapses the column automatically when closing the last non-guide docked tab beside a guide tab', () => {
+    const { actions, layout, expand } = harness()
+    expand()
+    actions.openContent(SESSION, { kind: 'text', contentId: 'dsh-resource://file/session/s-test/a.txt', title: 'a' }, () => {})
+    const text = Object.values(layout().tabs).find(tab => tab.kind === 'text')
+    if (text === undefined) throw new Error('expected text tab beside guide')
+    expect(Object.values(layout().tabs)).toHaveLength(2)
+
+    actions.closeTab(SESSION, text.id)
+
+    expect(layout().expanded).toBe(false)
+    expect(layout().mode).toBe('push')
+    expect(Object.values(layout().tabs)).toHaveLength(0)
+  })
 })
 
 describe('createSidebarRightStore — floating panels and dividers', () => {

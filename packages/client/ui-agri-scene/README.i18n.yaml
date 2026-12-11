@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/client/ui-agri-scene/README.md
+/:
+  en: c3308c4ca74d02ab
+  zh: 5159d7bea1ad25b2
+/deepseek-ai-dsh-client-ui-agri-scene:
+  en: cb69c5e7404e99cd
+  zh: cdfb49558c614f3b
+/deepseek-ai-dsh-client-ui-agri-scene/summary:
+  en: efd8d27dadc7a0e1
+  zh: 679babdf58d2ae78
+/deepseek-ai-dsh-client-ui-agri-scene/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-client-ui-agri-scene/use-this-package:
+  en: 5d50a8a6db74f0b1
+  zh: 53b3fca87ccf4b76
+/deepseek-ai-dsh-client-ui-agri-scene/use-this-package/when-to-choose-it:
+  en: b7ee9f05f1f5e015
+  zh: 5f6705e83c361e04
+/deepseek-ai-dsh-client-ui-agri-scene/use-this-package/minimal-configuration:
+  en: 654e17c9e47e8cc0
+  zh: a05947eb4cbd6703
+/deepseek-ai-dsh-client-ui-agri-scene/understand-the-implementation:
+  en: 2db239cce524eccb
+  zh: d968f934264e761a
+/deepseek-ai-dsh-client-ui-agri-scene/further-exploration:
+  en: b770a8a55897efa4
+  zh: 7421f48cedf11715
+/deepseek-ai-dsh-client-ui-agri-scene/model-experience:
+  en: b3bbaf8842c7f5dd
+  zh: 691c994a2b48e575
+/deepseek-ai-dsh-client-ui-agri-scene/model-experience/kv-cache-effect:
+  en: cc53dc022cd16da8
+  zh: 54caa652f9dfc523
+/deepseek-ai-dsh-client-ui-agri-scene/known-limitations-and-deferred-work:
+  en: b2f74fdd36a86554
+  zh: 9b02733aac1acfe2
+/deepseek-ai-dsh-client-ui-agri-scene/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

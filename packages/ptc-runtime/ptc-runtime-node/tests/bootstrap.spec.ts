@@ -516,4 +516,54 @@ describe('makeNamespaces', () => {
     await expect(helpers.x?.({})).rejects.toMatchObject({ name: 'Error', message: 'helper denied' })
     await expect(helpers.x?.(() => 1)).rejects.toThrow('binding arguments must be lossless JSON')
   })
+
+  it('rejects an unbound name with the callable list instead of reaching the host', async () => {
+    const remote = host()
+    const classes = new Map([['tools', makeBindingErrorClass(TOOL_ERROR_CLASS)]])
+    const [tools] = makeNamespaces({ namespaces: [toolNamespace(['read_forecast', 'assess_plot'])] }, remote, classes, new WeakMap()) as [Record<string, (args: unknown) => Promise<unknown>>]
+    const failure = tools.get_plot_details?.({ plot_id: 'P023' })
+    await expect(failure).rejects.toBeInstanceOf(classes.get('tools'))
+    await expect(failure).rejects.toMatchObject({
+      name: 'ToolCallError', toolName: 'get_plot_details',
+      message: 'unknown tool "get_plot_details"; callable tools in this program: assess_plot, read_forecast',
+    })
+    expect(remote.invoke).not.toHaveBeenCalled()
+  })
+
+  it('rejects an unbound name with ordinary Error when no rejection class is declared', async () => {
+    const [helpers] = makeNamespaces({ namespaces: [{ global: 'helpers', names: ['x'] }] }, host(), new Map<string, BindingErrorConstructor>(), new WeakMap()) as [Record<string, (args: unknown) => Promise<unknown>>]
+    await expect(helpers.missing?.({})).rejects.toMatchObject({ name: 'Error', message: 'unknown tool "missing"; callable tools in this program: x' })
+  })
+
+  it('reports an empty namespace without a callable list', async () => {
+    const remote = host()
+    const classes = new Map<string, BindingErrorConstructor>()
+    const data = { namespaces: [toolNamespace([])] }
+    const [tools] = makeNamespaces(data, remote, classes, new WeakMap()) as [Record<string, (args: unknown) => Promise<unknown>>]
+    await expect(tools.any?.({})).rejects.toThrow('unknown tool "any"; no tools are bound in this program')
+  })
+
+  it('keeps interop properties, symbols, and enumeration on the declared names', async () => {
+    const [tools] = makeNamespaces({ namespaces: [toolNamespace(['x'])] }, host(), new Map<string, BindingErrorConstructor>(), new WeakMap()) as [Record<string | symbol, unknown>]
+    for (const name of ['then', 'toJSON', 'constructor', 'toString', 'valueOf']) expect(tools[name]).toBeUndefined()
+    expect(tools[Symbol.iterator]).toBeUndefined()
+    expect(Object.keys(tools)).toEqual(['x'])
+    expect(Object.getPrototypeOf(tools)).toBeNull()
+    await expect(Promise.resolve(tools)).resolves.toBe(tools)
+    expect(JSON.stringify(tools)).toBe('{}')
+  })
+
+  it('keeps declared names callable even when they match interop properties', async () => {
+    const remote = host()
+    remote.invoke = vi.fn(async (_global, name) => ({ value: encodePtcJsonWire(`${name}-ok`) }))
+    const [tools] = makeNamespaces({ namespaces: [toolNamespace(['then', 'toJSON'])] }, remote, new Map<string, BindingErrorConstructor>(), new WeakMap()) as [Record<string, (args: unknown) => Promise<unknown>>]
+    await expect(tools.then?.({})).resolves.toBe('then-ok')
+    await expect(tools.toJSON?.({})).resolves.toBe('toJSON-ok')
+  })
+
+  it('preserves program-defined members on the namespace', async () => {
+    const [tools] = makeNamespaces({ namespaces: [toolNamespace(['x'])] }, host(), new Map<string, BindingErrorConstructor>(), new WeakMap()) as [Record<string, unknown>]
+    tools.custom = 42
+    expect(tools.custom).toBe(42)
+  })
 })

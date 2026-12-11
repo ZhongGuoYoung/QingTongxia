@@ -312,10 +312,15 @@ function renderChildren(
   return nodes.map((node, index) => renderNode(node, index, context))
 }
 
+function MarkdownInlineText({ text }: { readonly text: string }): ReactNode {
+  const { renderInlineText } = useMarkdownDelegate()
+  return renderInlineText === undefined ? text : renderInlineText(text)
+}
+
 function renderNode(node: Md.RootContent, key: Key, context: MarkdownRenderContext): ReactNode {
   switch (node.type) {
     case 'text':
-      return node.value
+      return context.inLink === true ? node.value : <MarkdownInlineText key={key} text={node.value} />
     case 'paragraph':
       return <p key={key}>{renderChildren(node.children, context)}</p>
     case 'heading':
@@ -371,7 +376,11 @@ function renderNode(node: Md.RootContent, key: Key, context: MarkdownRenderConte
           </code>
         )
       }
-      return <code key={key}>{value}</code>
+      return (
+        <code key={key}>
+          {context.inLink === true ? value : <MarkdownInlineText text={value} />}
+        </code>
+      )
     }
     case 'html':
       // No HTML parser enters the pipeline: raw HTML is literal text, or nothing where the owner omits it.

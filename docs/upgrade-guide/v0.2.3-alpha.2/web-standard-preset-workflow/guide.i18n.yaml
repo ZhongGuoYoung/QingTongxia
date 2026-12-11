@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.3-alpha.2/web-standard-preset-workflow/guide.md
+/:
+  en: 24dc6ac2bc063f05
+  zh: c737d03f24fae21b
+/web-standard-preset-drops-the-workflow-tool:
+  en: 77f5d61f12f13987
+  zh: c4cc2b3d969a1aaf
+/web-standard-preset-drops-the-workflow-tool/change:
+  en: 59b7400dd3b397d9
+  zh: 4c90233f9315f411
+/web-standard-preset-drops-the-workflow-tool/migration:
+  en: debae85159cb798a
+  zh: 27ed14cb88984619

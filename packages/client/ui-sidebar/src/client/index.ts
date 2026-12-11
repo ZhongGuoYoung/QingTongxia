@@ -10,7 +10,7 @@ import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 // Type-only: pulls the Session root standard-props merge.
 import type {} from '@deepseek-ai/dsh-client-ui-session/client'
-import type { SidebarPanelMetadata, SidebarRootInjected, SidebarSectionInjected } from './contract/slots.ts'
+import type { SidebarNavigation, SidebarPanelLauncher, SidebarPanelMetadata, SidebarRootInjected, SidebarSectionInjected } from './contract/slots.ts'
 import { createPanelPins } from './panel-pins.ts'
 import { HeaderLeadingControls } from './HeaderLeadingControls.tsx'
 import { SidebarRoot } from './SidebarRoot.tsx'
@@ -18,16 +18,24 @@ import { PanelIcon, PanelTrailing } from './PanelIcon.tsx'
 import { en, ja, es, fr, de, ru, pt, zh, type SidebarKey } from './locales.ts'
 
 export type {
-  SidebarBrandMarkOwnerProps, SidebarBrandNameOwnerProps, SidebarFooterActionOwnerProps,
-  SidebarPanelActionEntry, SidebarPanelActionsOwnerProps, SidebarPanelIconOwnerProps, SidebarPanelMetadata,
-  SidebarRootComponentProps, SidebarRootInjected, SidebarSectionOwnerProps, SidebarSessionActionOwnerProps,
-  SidebarSettingsOwnerProps, SectionScroller, SidebarSectionHookContext, SidebarSectionInjected, UseSectionScroller,
+  SidebarBrandMarkOwnerProps, SidebarBrandNameOwnerProps, SidebarFooterActionOwnerProps, SidebarNavigation,
+  SidebarPanelActionEntry, SidebarPanelActionsOwnerProps, SidebarPanelIconOwnerProps, SidebarPanelLauncher,
+  SidebarPanelMetadata, SidebarRootComponentProps, SidebarRootInjected, SidebarSectionOwnerProps,
+  SidebarSessionActionOwnerProps, SidebarSettingsOwnerProps, SectionScroller, SidebarSectionHookContext,
+  SidebarSectionInjected, UseSectionScroller,
 } from './contract/slots.ts'
 export type { SidebarKey } from './locales.ts'
 
 /** The section occupant receives the scroller hook from each render's hookContext. */
 const SIDEBAR_SECTION_INJECT: SidebarSectionInjected = {
   hooks: { sectionScroller: (_standard, { useSectionScroller }) => useSectionScroller },
+}
+
+declare module '@deepseek-ai/cordis' {
+  interface Context {
+    /** Sidebar panel launcher navigation registry. */
+    uiSidebar: SidebarNavigation
+  }
 }
 
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {
@@ -54,19 +62,50 @@ export function apply(ctx: ClientContext): void {
   const workspaceNavigation = ctx.get('uiWorkspace') as unknown as WorkspaceNavigation
   ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'ui-sidebar: dictionaries')
   const panels = createSnapshotStore<readonly SidebarPanelMetadata[]>([])
+  const launchers = new Map<string, { readonly launcher: SidebarPanelLauncher; readonly unsubscribe?: () => void }>()
   const syncPanels = (): void => {
     const next = ctx.slots.entriesOfSlot('sidebar.panellist').map(({ options }) => {
       // The list registration requires an id; StoredEntry erases the slot kind.
       const id = options.id as MainPanelId
-      return { id, order: options.order ?? 0, label: resolveSlotLabel(options.label) ?? id }
+      const custom = launchers.get(id)?.launcher
+      const active = custom?.active?.getSnapshot()
+      return {
+        id,
+        order: options.order ?? 0,
+        label: resolveSlotLabel(options.label) ?? id,
+        ...(active === undefined ? {} : { active }),
+      }
     }).sort((a, b) => a.order - b.order)
     const previous = panels.getSnapshot()
     if (previous.length === next.length && previous.every((panel, index) => {
       const candidate = next[index] as SidebarPanelMetadata
-      return panel.id === candidate.id && panel.order === candidate.order && panel.label === candidate.label
+      return panel.id === candidate.id
+        && panel.order === candidate.order
+        && panel.label === candidate.label
+        && panel.active === candidate.active
     })) return
     panels.set(next)
   }
+  const navigation: SidebarNavigation = {
+    registerLauncher(id, launcher) {
+      launchers.get(id)?.unsubscribe?.()
+      const unsubscribe = launcher.active?.subscribe(syncPanels)
+      const entry = unsubscribe === undefined ? { launcher } : { launcher, unsubscribe }
+      launchers.set(id, entry)
+      syncPanels()
+      return () => {
+        if (launchers.get(id) !== entry) return
+        entry.unsubscribe?.()
+        launchers.delete(id)
+        syncPanels()
+      }
+    },
+  }
+  ctx.provide('uiSidebar', navigation)
+  ctx.effect(() => () => {
+    for (const entry of launchers.values()) entry.unsubscribe?.()
+    launchers.clear()
+  }, 'ui-sidebar: panel launchers')
   ctx.effect(() => ctx.slots.subscribe('sidebar.panellist', syncPanels), 'ui-sidebar: panel entries')
   ctx.effect(() => ctx.locale.subscribe(syncPanels), 'ui-sidebar: panel labels')
   const panelPins = createPanelPins()
@@ -80,7 +119,14 @@ export function apply(ctx: ClientContext): void {
     // (current Session Workspace, then recent Workspace).
     startSession: (workspaceId) => { workspaceNavigation.startSession(workspaceId) },
     toggleSidebar: () => { ctx.layout.toggleSidebar() },
-    selectPanel: (id) => { ctx.layout.selectPanel(id) },
+    selectPanel: (id) => {
+      const custom = launchers.get(id)?.launcher
+      if (custom !== undefined) {
+        custom.onSelect()
+        return
+      }
+      ctx.layout.selectPanel(id)
+    },
     setPinned: panelPins.setPinned,
     trackEntryClick: (attributes) => { ctx.get('productAnalytics')?.track('sidebar_menu_click', attributes) },
     hooks: { panels, shortcuts: ctx.shortcuts.catalog, entryPins: panelPins.unpinned, entryActions },

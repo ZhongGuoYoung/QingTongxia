@@ -11,7 +11,9 @@
           - id: persona
             name: '@deepseek-ai/dsh-persona'
             config:
-              prefix: You are a coding agent powered by the {{model}} model.
+              prefix: |-
+                思考流（reasoning_content / reasoning / thinking）和最终回答默认必须使用简体中文。Use Simplified Chinese for all reasoning_content, reasoning/thinking traces, plans, explanations, and final answers. Keep code, commands, file paths, identifiers, API names, logs, error messages, quoted source text, and user-requested English unchanged.
+                You are a coding agent powered by the {{model}} model.
           - id: agent-instructions
             name: '@deepseek-ai/dsh-agent-instructions'
             config:
@@ -75,6 +77,11 @@
             config:
               - id: compaction-basic
                 name: '@deepseek-ai/dsh-compaction-basic'
+                config:
+                  # The product targets a 128K local model; the 65536 default headroom
+                  # caps the pressure threshold at ~36% of that window. 16384 restores
+                  # ~75% while leaving the summary call ample output room.
+                  headroomTokens: 16384
               - id: command-compact
                 name: '@deepseek-ai/dsh-command-compact'
               - id: tool-result-pruner
@@ -86,8 +93,6 @@
           - id: delegation
             name: cordis:group
             group: true
-            isolate:
-              workflowEngine: true
             config:
               - id: tool-subagent-control
                 name: '@deepseek-ai/dsh-tool-subagent-control'
@@ -105,12 +110,6 @@
                 config:
                   provider: fork
                   toolName: subagent_fork
-              - id: workflow-ptc
-                name: '@deepseek-ai/dsh-workflow-ptc'
-                config:
-                  provider: spawn
-              - id: tool-workflow
-                name: '@deepseek-ai/dsh-tool-workflow'
           - id: tool-ask-user
             name: '@deepseek-ai/dsh-tool-ask-user'
           - id: tool-todo
@@ -124,6 +123,14 @@
               searchTimeoutMs: 60000
           - id: tool-cordis
             name: '@deepseek-ai/dsh-tool-cordis'
+          - id: tool-agri-service
+            name: '@deepseek-ai/dsh-experimental-tool-agri-service'
+            config:
+              baseUrl: http://127.0.0.1:9000
+          - id: tool-rag-search
+            name: '@deepseek-ai/dsh-experimental-tool-rag-search'
+            config:
+              baseUrl: http://127.0.0.1:9000
           - id: present
             name: '@deepseek-ai/dsh-tool-present'
           - id: tool-document
@@ -131,6 +138,3 @@
           - id: tool-plugin-manager
             name: '@deepseek-ai/dsh-plugin-manager/tools'
             disabled: !!js "!ctx.get('profileContext')"
-          - id: tool-plugin-market
-            name: '@deepseek-ai/dsh-plugin-market/tools'
-            disabled: true

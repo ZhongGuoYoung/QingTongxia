@@ -102,7 +102,7 @@ export type {
 export type {
   BeginCommandRequest, CommandClaim, ConsumeTokenRequest, DraftAttachmentId, DraftInitializationOptions,
   DraftInitializationResult, InputActions,
-  InputState, InsertReferenceRequest, InsertTextRequest, PickOutcome, SessionInput,
+  InputState, InsertReferenceRequest, InsertTextRequest, PickOutcome, PreparePromptRequest, SessionInput,
   SessionInputResolver, SubmitAttachment, SubmitOutcome,
 } from './contract/input.ts'
 export type { ArbitrateKey, ArbitrateOutcome, DraftInput, DraftQuote, DraftReference, DraftSnapshot, ReferenceInsert, TokenSpan } from './contract/draft-editor.ts'
@@ -114,6 +114,20 @@ declare module '@deepseek-ai/cordis' {
     conversation: import('./service.ts').IConversation
     /** Target-neutral Conversation registries and per-Session assembly. */
     uiConversation: import('./conversation/assembly.ts').UiConversation
+  }
+  interface Events {
+    /**
+     * Prepare serialized composer text right before a session submission begins,
+     * allowing business plugins to freeze and prepend session context at submit time.
+     * @param request - Target session, serialized text, delivery mode, and optional abort signal.
+     * @param next - Delegate to remaining prompt preparers.
+     * @returns Final prompt text sent to the Host and recorded in the submission echo.
+     * @mode waterfall
+     */
+    'conversation/prepare-prompt'(
+      request: import('./contract/input.ts').PreparePromptRequest,
+      next: () => Promise<string> | string,
+    ): Promise<string> | string
   }
 }
 

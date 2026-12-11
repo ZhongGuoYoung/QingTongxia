@@ -1,0 +1,9 @@
+version: 1
+scenario: rag-parent-context
+profile: headless
+composition: rag-parent-context
+recording: authored
+header:
+  class: rag-parent-context
+  pin: true
+  systemPromptSource: text-turn

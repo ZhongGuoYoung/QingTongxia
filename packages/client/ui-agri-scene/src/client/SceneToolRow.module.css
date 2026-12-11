@@ -1,0 +1,29 @@
+.row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    font-size: 13px;
+}
+
+.leading {
+    display: flex;
+    align-items: center;
+}
+
+.title {
+    font-weight: 500;
+}
+
+.separator {
+    color: var(--dsh-color-border);
+}
+
+.action {
+    color: var(--dsh-color-text-secondary);
+}
+
+.target {
+    font-family: var(--dsh-font-mono);
+    color: var(--dsh-color-text);
+}

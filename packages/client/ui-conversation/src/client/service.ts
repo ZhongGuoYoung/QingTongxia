@@ -282,12 +282,24 @@ export class ConversationController extends Service implements IConversation {
           : { type: 'file' as const, receiptId }
       }),
     )
+    // Allow business plugins to freeze submit-time context before registering the submission echo.
+    const prepared = this.ctx.waterfall(
+      'conversation/prepare-prompt',
+      {
+        sessionId: session.sessionId,
+        text,
+        mode,
+        ...(signal === undefined ? {} : { signal }),
+      },
+      () => text,
+    )
+    const finalText = typeof prepared === 'string' ? prepared : await prepared
     // The composer owns the attachments until the Host accepts the prompt.
     const ownership = { accepted: false, retiredUnobserved: false }
     const acceptance = Promise.withResolvers<undefined>()
     const submission = session.beginSubmission({
       mode,
-      text,
+      text: finalText,
       attachments: pendingAttachments,
       onAccept: () => {
         ownership.accepted = true
@@ -304,7 +316,7 @@ export class ConversationController extends Service implements IConversation {
     try {
       await nextPaint()
       const uploaded = await serializeAttachments()
-      content = [...uploaded, ...(text === '' ? [] : [{ type: 'text' as const, text }])]
+      content = [...uploaded, ...(finalText === '' ? [] : [{ type: 'text' as const, text: finalText }])]
     } catch (error) {
       submission.abandon()
       throw error

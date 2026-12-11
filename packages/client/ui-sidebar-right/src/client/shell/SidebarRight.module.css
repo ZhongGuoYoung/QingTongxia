@@ -112,6 +112,48 @@
   max-width: calc(100vw - var(--dsh-windows-sidebar-width));
 }
 
+/* Center-placed secondary panel: anchor to the middle column's left edge and
+   slide from/to that edge instead of the frame's right edge. Fullscreen shifts
+   left by the sidebar column width to cover the entire frame. */
+:global([data-rightbar-position='center']) .panel {
+  left: 0;
+  right: auto;
+}
+
+:global([data-rightbar-position='center']) .panel[data-sidebar-right-panel='fullscreen'] {
+  left: calc(-1 * var(--dsh-frame-sidebar-width, 0px));
+}
+
+:global([data-windows-titlebar]) :global([data-rightbar-position='center']) .panel[data-sidebar-right-panel='fullscreen'] {
+  left: 0;
+}
+
+:global([data-rightbar-position='center']) .panel :global([data-dockkit-host='dock']),
+:global([data-rightbar-position='center']) .panel :global([data-dockkit-empty]),
+:global([data-rightbar-position='center']) .panel :global([data-dockkit-divider]) {
+  transform: translateX(calc(-1 * var(--dsh-sidebar-width)));
+}
+
+:global([data-rightbar-position='center']) .panel[data-sidebar-right-open] :global([data-dockkit-host='dock']),
+:global([data-rightbar-position='center']) .panel[data-sidebar-right-open] :global([data-dockkit-empty]),
+:global([data-rightbar-position='center']) .panel[data-sidebar-right-open] :global([data-dockkit-divider]) {
+  transform: none;
+}
+
+@starting-style {
+  :global([data-rightbar-position='center']) .panel[data-sidebar-right-opening] :global([data-dockkit-host='dock']),
+  :global([data-rightbar-position='center']) .panel[data-sidebar-right-opening] :global([data-dockkit-empty]),
+  :global([data-rightbar-position='center']) .panel[data-sidebar-right-opening] :global([data-dockkit-divider]) {
+    transform: translateX(calc(-1 * var(--dsh-sidebar-width)));
+  }
+}
+
+/* The left sidebar draws its right border; the conversation column draws the
+   right separator when the panel sits in the middle column. */
+:global([data-rightbar-position='center']) .panel:not([data-sidebar-right-panel='fullscreen']) :global([data-dockkit-host='dock'][data-dockkit-column='0'] > [data-dockkit-pane]) {
+  border-left: none;
+}
+
 :global([data-windows-titlebar]) .panel[data-sidebar-right-panel='fullscreen'] :global([data-dockkit-column='0'][data-dockkit-pane]) {
   border-radius: var(--dsh-windows-content-radius) 0 0 0;
   corner-shape: round;

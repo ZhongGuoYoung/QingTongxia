@@ -1,0 +1,39 @@
+.list {
+  display: grid;
+  gap: 8px;
+  padding: 4px 8px;
+  font-size: 13px;
+}
+
+.card {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--dsh-color-border);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
+.title {
+  font-weight: 500;
+}
+
+.evidence {
+  padding-top: 8px;
+}
+
+.evidence p {
+  margin: 4px 0 0;
+}
+
+.card pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.status {
+  padding: 4px 8px;
+  font-size: 13px;
+}

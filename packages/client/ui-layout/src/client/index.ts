@@ -8,18 +8,28 @@
  * presenter, which projects ctx.theme snapshots onto document.body.
  */
 import type { Context as ClientContext } from '@deepseek-ai/cordis'
+import type { SyncedConfig } from '@deepseek-ai/dsh-client-config/types'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-session/client'
+import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 import type {} from '@deepseek-ai/dsh-client-ui-theme/client'
 import type { HostObservable, SnapshotSelectorHook } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { LayoutConfig, RightbarPosition } from '../types.ts'
 import type { PanelInfo } from './service.ts'
 import { AppFrame } from './AppFrame.tsx'
 import type { AppFrameInjected } from './AppFrame.tsx'
+import { readRightbarPosition, writeRightbarPosition } from './persistence.ts'
+import { RightbarPositionRow, type RightbarPositionRowInjected } from './RightbarPositionRow.tsx'
 import { createLayoutStore } from './stores.ts'
 import { LayoutController } from './service.ts'
 import type { ShortcutCommandId } from '@deepseek-ai/dsh-client-shortcuts/client'
 import { en, ja, es, fr, de, ru, pt, zh } from './shortcut-locales.ts'
+import {
+  en as settingsEn, ja as settingsJa, es as settingsEs, fr as settingsFr,
+  de as settingsDe, ru as settingsRu, pt as settingsPt, zh as settingsZh,
+  type LayoutSettingsKey,
+} from './settings-locales.ts'
 import { ThemePresenter } from './theme-presenter.ts'
 
 // Contract exports only (export-convergence rule: cross-package consumers
@@ -28,7 +38,8 @@ import { ThemePresenter } from './theme-presenter.ts'
 // OwnerShare contracts below are the render-side halves registrants compose
 // against; the frame components and the store factory are package-internal.
 export { LayoutController } from './service.ts'
-export type { ILayout, MainPanelId, PanelInfo } from './service.ts'
+export type { ILayout, MainPanelId, PanelInfo, RightbarPosition } from './service.ts'
+export type { LayoutConfig } from '../types.ts'
 
 /** Selector hook over root-scoped panel selection. */
 export type UsePanelInfo = SnapshotSelectorHook<PanelInfo>
@@ -44,6 +55,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Layout keyboard command labels. */
     'shortcuts.layout': keyof typeof zh
+    /** Layout General Settings row copy. */
+    'settings.layout': LayoutSettingsKey
   }
 
   interface GlobalStandardProps {
@@ -163,9 +176,14 @@ export const inject = ['slots', 'theme', 'locale', 'shortcuts']
  * into 'root' with its child-slot declarations, the layout store seat,
  * and the shared root instance supplying commands and the panel-info source.
  * @param ctx - client root context.
+ * @param config - optional synced Host configuration providing layout defaults.
  */
-export function apply(ctx: ClientContext): void {
+export function apply(ctx: ClientContext, config?: SyncedConfig<LayoutConfig>): void {
   ctx.effect(() => ctx.locale.register('shortcuts.layout', { zh, en, ja, es, fr, de, ru, pt }), 'layout: command labels')
+  ctx.effect(() => ctx.locale.register('settings.layout', {
+    zh: settingsZh, en: settingsEn, ja: settingsJa, es: settingsEs,
+    fr: settingsFr, de: settingsDe, ru: settingsRu, pt: settingsPt,
+  }), 'layout: settings labels')
   const t = ctx.locale.bind('shortcuts.layout')
 
   ctx.effect(() => {
@@ -179,7 +197,9 @@ export function apply(ctx: ClientContext): void {
         return () => { query?.removeEventListener('change', listener) }
       },
     }
-    const handle = createLayoutStore()
+    const configuredPosition = config?.rightbarPosition?.get()
+    const initialRightbarPosition: RightbarPosition = readRightbarPosition() ?? configuredPosition ?? 'right'
+    const handle = createLayoutStore(initialRightbarPosition)
     const instance = handle.create()
     const store: typeof handle = { ...handle, create: () => instance }
     const retainMainPanels = (): void => {
@@ -194,8 +214,23 @@ export function apply(ctx: ClientContext): void {
       getSnapshot: () => ctx.slots.entries('sidebar').length > 0,
       subscribe: listener => ctx.slots.subscribe('sidebar', listener),
     }
-    const layout = new LayoutController(instance.actions, id =>
-      ctx.slots.entries('main').some(entry => entry.options.key === id), panelInfo)
+    const rightbarPosition: HostObservable<RightbarPosition> = {
+      getSnapshot: () => instance.getSnapshot().layoutInfo.rightbarPosition,
+      subscribe: listener => instance.subscribe(listener),
+    }
+    const layout = new LayoutController(
+      instance.actions,
+      id => ctx.slots.entries('main').some(entry => entry.options.key === id),
+      panelInfo,
+      rightbarPosition,
+      writeRightbarPosition,
+    )
+    const stopConfigPosition = config?.rightbarPosition?.subscribe(() => {
+      const next = config.rightbarPosition.get()
+      if (readRightbarPosition() === undefined && (next === 'right' || next === 'center')) {
+        instance.actions.setRightbarPosition(next)
+      }
+    })
     const disposePanelInfo = ctx.slots.provideRoot({ hooks: { panelInfo: layout.panelInfo } })
     const disposeService = ctx.reflect.provide('layout', layout)
     const disposeRegistration = ctx.slots.register({
@@ -212,6 +247,16 @@ export function apply(ctx: ClientContext): void {
       store,
       inject: (): AppFrameInjected => ({ hooks: { foldedLandscape, sidebarOccupied } }),
     }, AppFrame)
+    const disposeSettingsRow = ctx.slots.inject('settings.general.item', () => ctx.slots.register({
+      name: 'settings.general.item',
+      id: 'rightbar-position',
+      order: 12,
+      locale: 'settings.layout',
+      inject: (): RightbarPositionRowInjected => ({
+        hooks: { rightbarPosition: layout.rightbarPosition },
+        setRightbarPosition: (position) => { layout.setRightbarPosition(position) },
+      }),
+    }, RightbarPositionRow))
     const disposeShortcut = ctx.shortcuts.register({
       id: 'sidebar.left.toggle' as ShortcutCommandId, label: () => t('toggle'), aliases: ['sidebar', 'toggle left sidebar'],
       defaults: {
@@ -230,6 +275,8 @@ export function apply(ctx: ClientContext): void {
     retainMainPanels()
     return () => {
       disposeShortcut()
+      disposeSettingsRow()
+      stopConfigPosition?.()
       layout.dispose()
       disposePanels()
       disposeRegistration()

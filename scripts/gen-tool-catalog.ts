@@ -22,6 +22,7 @@ import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import SqliteSessionQueryEngine from '@deepseek-ai/dsh-session-query-sqlite'
 import GoalService from '@deepseek-ai/dsh-goal'
+import AgriDashboardService from '@deepseek-ai/dsh-agri-dashboard'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import ToolRuntime, { projectToolSchema, RUN_CODE_NAME } from '@deepseek-ai/dsh-tools'
 import { NativeToolRegistry } from '@deepseek-ai/dsh-tool-registry-native'
@@ -84,6 +85,8 @@ import BrowserUseRegistry from '@deepseek-ai/dsh-browser-use'
 import * as StagehandBrowserTools from '@deepseek-ai/dsh-experimental-browser-use-stagehand-native'
 import TeamService from '@deepseek-ai/dsh-agent-team'
 import * as ToolTeam from '@deepseek-ai/dsh-tool-agent-team'
+import * as ToolRagSearch from '@deepseek-ai/dsh-experimental-tool-rag-search'
+import * as ToolAgriService from '@deepseek-ai/dsh-experimental-tool-agri-service'
 import * as ToolTodo from '@deepseek-ai/dsh-tool-todo'
 import type PluginManager from '@deepseek-ai/dsh-plugin-manager'
 import * as PluginManagerTools from '@deepseek-ai/dsh-plugin-manager/tools'
@@ -758,6 +761,32 @@ const TOOL_PACKAGES: ToolPackage[] = [
     scope: ctx => catalogChildScopes.get(ctx) as Agent,
     note:
       'Four task-board tools share the subagent tree’s root Session. Enabling Team mode on the root Session adds task-board guidance alongside standard subagent delegation and control tools. Standard subagent controls provide required identity independently of Team mode; their result report instruction appears only while Team mode is off.',
+  },
+  {
+    pkg: '@deepseek-ai/dsh-experimental-tool-agri-service',
+    dir: 'tool-agri-service',
+    source: 'packages/experimental/tool-agri-service/src/index.ts',
+    requires: ['ctx.tools', 'ctx.agriDashboard', 'the configured agricultural-weather FastAPI service at execution time'],
+    writes: ['tool/call', 'agri-dashboard/change for query, layout, undo, or saved-view mutations', 'tool/result with cited evidence and Client UI actions'],
+    async mount(ctx) {
+      await ctx.plugin(AgentRegistry)
+      await ctx.plugin(AgriDashboardService)
+      await ctx.plugin(ToolAgriService)
+    },
+    note:
+      'FastAPI query tools share one durable dashboard state with Web gestures. General state, undo, and Session-local saved-view tools preserve concrete times and controlled presentation data. assess_heat_risk consumes explicit forecast and growth references, and generate_weather_service_report returns service-authored sections with traceable sources and required Mock-data and human-review markers.',
+  },
+  {
+    pkg: '@deepseek-ai/dsh-experimental-tool-rag-search',
+    dir: 'tool-rag-search',
+    source: 'packages/experimental/tool-rag-search/src/index.ts',
+    requires: ['ctx.tools', 'the configured RAG HTTP service at execution time'],
+    writes: ['tool/call', 'tool/result'],
+    async mount(ctx) {
+      await ctx.plugin(ToolRagSearch)
+    },
+    note:
+      'rag_search validates the complete external response and renders cited seed-corn evidence without ranking diagnostics or server paths.',
   },
   {
     pkg: '@deepseek-ai/dsh-tool-todo',

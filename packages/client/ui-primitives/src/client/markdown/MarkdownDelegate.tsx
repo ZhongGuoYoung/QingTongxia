@@ -61,6 +61,13 @@ export interface MarkdownDelegate {
    * @returns the rendered block.
    */
   readonly renderCode?: ((fence: MarkdownDelegateFenceInfo) => ReactNode) | undefined
+  /**
+   * Optionally decorate plain-text and unmatched inline-code segments outside links.
+   * Absent, text renders literally with zero extra markup.
+   * @param text - Authored inline text.
+   * @returns Decorated React nodes, or the original text string.
+   */
+  readonly renderInlineText?: ((text: string) => ReactNode) | undefined
 }
 
 const MarkdownDelegateContext = createContext<MarkdownDelegate>({})
@@ -83,9 +90,12 @@ export function MarkdownDelegateProvider({
   fileImages,
   getTriggerProps,
   renderCode,
+  renderInlineText,
 }: MarkdownDelegateProviderProps): ReactNode {
-  const delegate = useMemo(() => ({ openExternalLink, openFile, fileImages, getTriggerProps, renderCode }),
-    [openExternalLink, openFile, fileImages, getTriggerProps, renderCode])
+  const delegate = useMemo(
+    () => ({ openExternalLink, openFile, fileImages, getTriggerProps, renderCode, renderInlineText }),
+    [openExternalLink, openFile, fileImages, getTriggerProps, renderCode, renderInlineText],
+  )
   return (
     <MarkdownDelegateContext.Provider value={delegate}>
       {children}

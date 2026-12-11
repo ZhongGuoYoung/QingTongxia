@@ -1,0 +1,3 @@
+- insert:
+    - id: rag-parent-context-fixture
+      name: './rag-parent-context-fixture.mjs'

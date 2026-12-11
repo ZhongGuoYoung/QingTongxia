@@ -305,6 +305,10 @@ export function apply(ctx: Context): void {
               window.open(url, '_blank', 'noopener,noreferrer')
             }
           },
+          renderInlineText: (text) => {
+            const decorator = ctx.get('chatMarkdownInlineText')
+            return decorator === undefined ? text : decorator.render(text, sessionId)
+          },
           loadOlder: () => { void session.loadOlder({ deferConsumption: true }) },
           consumeOlder: () => session.consumeOlder(),
           loadThrough: seq => session.loadThrough(seq),

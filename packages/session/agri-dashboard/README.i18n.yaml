@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/session/agri-dashboard/README.md
+/:
+  en: 1f178f138b0bab26
+  zh: 3c981325b3e05768
+/deepseek-ai-dsh-agri-dashboard:
+  en: cbd2bf6fed78b77d
+  zh: 133fb2e8fb87f9c1
+/deepseek-ai-dsh-agri-dashboard/summary:
+  en: e2413e124217c27c
+  zh: 5ed222f6b124a3b4
+/deepseek-ai-dsh-agri-dashboard/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-agri-dashboard/use-this-package:
+  en: 72e4ed8994b426b2
+  zh: 01ca4d4935f7e06a
+/deepseek-ai-dsh-agri-dashboard/use-this-package/when-to-choose-it:
+  en: 163933e9b4a0325f
+  zh: 2d08847738ada4c9
+/deepseek-ai-dsh-agri-dashboard/use-this-package/minimal-configuration:
+  en: 0e9f46cb8d0e0d52
+  zh: eaa4b3556ff0d363
+/deepseek-ai-dsh-agri-dashboard/understand-the-implementation:
+  en: f55f85aca53835fa
+  zh: 96335476993d9bee
+/deepseek-ai-dsh-agri-dashboard/further-exploration:
+  en: 1173e45cb11f96c6
+  zh: d4ee0ca19c3a4d0b
+/deepseek-ai-dsh-agri-dashboard/model-experience:
+  en: 88a4a112d2776e3c
+  zh: f786def032adbf45
+/deepseek-ai-dsh-agri-dashboard/model-experience/kv-cache-effect:
+  en: ce9742f08886346b
+  zh: bcde10b25c2b9519
+/deepseek-ai-dsh-agri-dashboard/known-limitations-and-deferred-work:
+  en: 4d0408594ddc7b43
+  zh: 650e7c10a6b6f463
+/deepseek-ai-dsh-agri-dashboard/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

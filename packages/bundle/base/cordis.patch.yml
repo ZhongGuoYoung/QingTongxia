@@ -345,6 +345,12 @@
     - id: goal
       name: '@deepseek-ai/dsh-goal'
 
+    - id: agri-dashboard
+      name: '@deepseek-ai/dsh-agri-dashboard'
+      config:
+        maxUndoDepth: 20
+        serviceBaseUrl: http://127.0.0.1:9000
+
     - id: goal-round-driver
       name: '@deepseek-ai/dsh-goal-round-driver'
 

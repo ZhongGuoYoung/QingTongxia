@@ -469,6 +469,14 @@ const SERVICE_ROLES: ServiceRole[] = [
     note: 'Owns append-only Session instances and emits the durable session event feed.',
   },
   {
+    key: 'agriDashboard',
+    pkg: 'agri-dashboard',
+    title: 'Agricultural dashboard state',
+    mode: 'core',
+    consumers: ['client-ui-agri-scene', 'experimental-tool-agri-service'],
+    note: 'Projects plot, station, query, layout, presentation, undo, and named-view state from Session events, and applies revision-checked browser mutations.',
+  },
+  {
     key: 'speechController',
     pkg: 'experimental-api-speech-to-text',
     title: 'Experimental transcription Remote',

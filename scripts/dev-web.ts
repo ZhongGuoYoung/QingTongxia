@@ -36,6 +36,7 @@
  * `lib/types`, which strands the other two stages on stale input. It reaches a
  * compiler that has polling watch options; the native compilers have none and
  * keep watching natively.
+ * Vite and Host HMR inherit polling through Chokidar environment overrides.
  *
  * Shutdown: Ctrl+C reaches every stage through the terminal's process group, so
  * the script only waits for them and escalates survivors; SIGTERM is addressed
@@ -88,6 +89,25 @@ export function devWebBuildEnvironment(
   environment: NodeJS.ProcessEnv = process.env,
 ): NodeJS.ProcessEnv {
   return clientBuildProcessEnvironment(environment, repositoryClientBuildEnvironment(root, environment))
+}
+
+/**
+ * Select polling for the Chokidar watchers in Vite and Host HMR child processes.
+ * @param pollInterval - Polling interval in milliseconds; undefined preserves inherited watcher settings.
+ * @param environment - Parent environment copied without mutation.
+ * @returns Child environment with explicit polling overrides when an interval is selected.
+ */
+export function devWebWatchEnvironment(
+  pollInterval: number | undefined,
+  environment: NodeJS.ProcessEnv = process.env,
+): NodeJS.ProcessEnv {
+  return {
+    ...environment,
+    ...pollInterval === undefined ? {} : {
+      CHOKIDAR_USEPOLLING: 'true',
+      CHOKIDAR_INTERVAL: String(pollInterval),
+    },
+  }
 }
 
 /** Resolved `dev-web` command line: the script's own flags plus the arguments forwarded to `dsh web`. */
@@ -261,7 +281,9 @@ export async function watchClientPlugins(
   const bundles = await build({
     cwd: root,
     workspace: [...pluginDirs],
-    configLoader: 'native',
+    // Reuse the process's tsx loader instead of registering a second
+    // process-global Node hook for config reloads.
+    configLoader: 'tsx',
     watch: true,
     // Workspace hooks override inline hooks; onSuccess runs after each package's build:done work.
     onSuccess: (options) => {
@@ -370,6 +392,7 @@ const STOP_GRACE_MS = 6_000
  * @param command - executable, resolved from the workspace bins when `local` is set.
  * @param args - command arguments.
  * @param local - whether to resolve `command` from the workspace's installed bins.
+ * @param environment - Child environment including the selected watcher settings.
  */
 function spawnStage(
   supervisor: StageSupervisor,
@@ -377,11 +400,13 @@ function spawnStage(
   command: string,
   args: readonly string[],
   local: boolean,
+  environment: NodeJS.ProcessEnv,
 ): void {
   const child = execa(command, [...args], {
     cwd: repoRoot,
     stdio: 'inherit',
     preferLocal: local,
+    env: environment,
     reject: false,
   })
   supervisor.add({
@@ -456,6 +481,7 @@ if (isMain) {
   for (const [name, value] of Object.entries(buildEnvironment)) {
     if (name.startsWith('DSH_CLIENT_') && value !== undefined) process.env[name] = value
   }
+  const watchEnvironment = devWebWatchEnvironment(options.pollInterval)
 
   const pluginDirs = discoverPluginDirs()
   const libraryDirs = discoverLibraryDirs()
@@ -474,7 +500,7 @@ if (isMain) {
   // re-emitting lib/types, and the two later stages then rebuild forever from
   // stale input without printing anything.
   const typeArguments = typeStageArguments(compiler, options.pollInterval !== undefined)
-  spawnStage(supervisor, `${typeProgram} --watch`, process.execPath, implementationArgs(compiler, typeArguments), false)
+  spawnStage(supervisor, `${typeProgram} --watch`, process.execPath, implementationArgs(compiler, typeArguments), false, watchEnvironment)
 
   // tsdown's initial builds are awaited before the dist watcher starts so vite's
   // first build reads current lib bundles rather than whatever the last full
@@ -485,7 +511,7 @@ if (isMain) {
     // Through the shell's own `watch` script rather than vite's API: vite is not a
     // repository-root dependency, and the vite root is its working directory,
     // from which it resolves `public/` and `dist/`.
-    spawnStage(supervisor, 'vite build --watch', 'pnpm', ['--filter', SHELL_PACKAGE, 'run', 'watch'], false)
+    spawnStage(supervisor, 'vite build --watch', 'pnpm', ['--filter', SHELL_PACKAGE, 'run', 'watch'], false, watchEnvironment)
     // The same launch vector as the root `dsh` script, so the served Host runs
     // from source exactly as `pnpm dsh web` would.
     if (options.serve) {
@@ -501,7 +527,7 @@ if (isMain) {
       spawnStage(supervisor, 'dsh web', process.execPath, [
         '--heapsnapshot-near-heap-limit=1', '--report-on-fatalerror',
         '--import', 'tsx/esm', 'apps/cli/src/bin.ts', 'web', ...options.appArgs, ...isolationArgs,
-      ], false)
+      ], false, watchEnvironment)
     }
     console.log(
       `dev-web: watching ${String(pluginDirs.length)} dsh.client plugin packages`

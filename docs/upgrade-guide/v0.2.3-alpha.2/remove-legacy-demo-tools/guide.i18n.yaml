@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.3-alpha.2/remove-legacy-demo-tools/guide.md
+/:
+  en: 4a3da38193c572f5
+  zh: 1c54ff171170e5fe
+/legacy-agri-scene-demo-packages-removed:
+  en: d1ffef7be6d10201
+  zh: b716bf3da64eb4a3
+/legacy-agri-scene-demo-packages-removed/change:
+  en: 7df34e074ba67ef0
+  zh: 1854afcdfc370a3b
+/legacy-agri-scene-demo-packages-removed/migration:
+  en: 268162399ecde07e
+  zh: 5b24678551499e10

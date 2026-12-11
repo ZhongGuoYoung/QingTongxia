@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.3-alpha.2/agri-tool-catalog-trimmed/guide.md
+/:
+  en: 0034d358af7caae9
+  zh: d9966a8602eb4536
+/agricultural-tool-catalog-trimmed:
+  en: 2f6245ff07e22a2b
+  zh: 255978e7a39b4172
+/agricultural-tool-catalog-trimmed/change:
+  en: ffcdbab6779b59f9
+  zh: f1940f9a08241879
+/agricultural-tool-catalog-trimmed/migration:
+  en: 4150dcabd753bf42
+  zh: 470e6061e9c24690

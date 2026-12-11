@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.3-alpha.2/agri-grid-forecast-series/guide.md
+/:
+  en: ac953680482fed3c
+  zh: 9f5b095495c2256d
+/agricultural-grid-forecast-series:
+  en: c31699e99f682fa6
+  zh: 5bf252f5d6095ed6
+/agricultural-grid-forecast-series/change:
+  en: 1eeb8e4a4d42d23f
+  zh: 7c1a949ac7736bb9
+/agricultural-grid-forecast-series/migration:
+  en: c29f35157e931a0f
+  zh: 0fa612054c782b22

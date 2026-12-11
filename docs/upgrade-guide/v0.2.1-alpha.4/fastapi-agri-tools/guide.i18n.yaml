@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-alpha.4/fastapi-agri-tools/guide.md
+/:
+  en: 02dac91d77aa8117
+  zh: 57dc46785ef361de
+/fastapi-backed-agricultural-demonstration-tools:
+  en: 23ee2e6bd9cf158b
+  zh: 883c42f0e683852a
+/fastapi-backed-agricultural-demonstration-tools/change:
+  en: 0ff9ad99abce637c
+  zh: 1f1843fddb8fa1f7
+/fastapi-backed-agricultural-demonstration-tools/migration:
+  en: 47f6933b9f5a5c51
+  zh: 328be2a8eed39c2e

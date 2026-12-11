@@ -1,0 +1,33 @@
+- id: llm-deepseek
+  disabled: true
+
+- id: agent-default-model
+  config:
+    provider: qwen38
+    model: qwen38
+    reasoningEffort: medium
+
+- id: session-persistence-jsonl
+  config:
+    root: !!js dshHomePath('sessions')
+    compression: none
+
+- insert:
+    - id: llm-replay
+      name: '@deepseek-ai/dsh-llm-replay'
+      config:
+        providers:
+          - id: qwen38
+            name: Qwen
+            models:
+              - id: qwen38
+                contextWindow: 128000
+                defaultMaxTokens: 16000
+                reasoningEfforts: ['off', 'low', 'medium', 'high']
+                defaultReasoningEffort: medium
+    - id: agri-risk-fixture
+      name: './agri-risk-fixture.mjs'
+    - id: tool-agri-service
+      name: '@deepseek-ai/dsh-experimental-tool-agri-service'
+    - id: present
+      name: '@deepseek-ai/dsh-tool-present'
