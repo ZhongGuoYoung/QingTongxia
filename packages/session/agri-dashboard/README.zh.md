@@ -25,7 +25,17 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
+所有者通过 `fetchGrowthMonitor` 读取指定日期的生育期数据。`saveGrowthMonitor` 每次写入都携带页面显示的版本号。遇到版本冲突时，请刷新并核对最新观测后再提交。农业服务保存修订历史。区间档案可指定亲本，未指定时按地块记录。监测接口同时返回通用和组合专用日历。
+
+监测使用 `with_weather=false&with_statistics=true`：同一快照返回阶段、转换待办及客观站点日值统计，不附带灾害研判。`statistics_source` 标明模拟或正式来源、关联站、生产日及不可用原因；日值缺测保留部分覆盖。`fetchGrowthWeatherSeries` 按明确范围和分析基准日返回分开的日值档案、逐时实况及预报轨道。`fetchGrowthFloweringAnalysis` 仍供灾害评估调用方使用，生育期工作台不调用它。分析查询携带监测版本，版本冲突时失败。转换处理携带 `stage_code` 和 `onset`；日期或依据变化后重新核对。这些业务服务查询和修订不创建 Session 事件。
+
 随附的 base bundle 会在 agent preset 和 Web 客户端使用该服务前挂载它。自定义 composition 还必须提供 `agents` 和 `sessionProjections`。
+
+只读查询 `fetchClimateComparison` 携带当前凭据，将站点、时段与基准选项传给 QTX_server。结果包含来源及基准信息，缺测时不提供合计值。查询不修改看板状态。
+
+`fetchClimateAvailability` 携带当前凭据，从 QTX_server 读取指定站点的逐日档案起止日期；无档案时两个日期均为空。范围不含当天尚未结束的日值及未来记录，内部仍可能缺测。对比查询保留调用方明确传入的站点和日期，不替换为推测的生育阶段或逐时资料。两种读取均不记录 Session 事件。
+
+风险扫描读取同时保留触发行的有效等级 `riskLevel` 与不可变的原规则等级 `originalRiskLevel`。区域专题图选择可携带 `hazard`，业务服务按该灾种应用人工复核，并在成图元数据中记录筛选条件。地块摘要包含冻结档案中的失败地块，全部失败时评估编号列表为空。这些 RPC 响应不追加会话事件。
 
 ### 何时选择
 
@@ -85,8 +95,9 @@ kind: "package-reference"
 
 无直接影响；本包不组装提供方请求。
 
-<a id="known-limitations-and-deferred-work"></a>
 ## 已知限制与延期工作
+
+<a id="known-limitations-and-deferred-work"></a>
 
 以下限制界定当前的持久化和集成范围。
 

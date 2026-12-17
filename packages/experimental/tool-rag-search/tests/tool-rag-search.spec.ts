@@ -513,6 +513,7 @@ describe('dsh-experimental-tool-rag-search', () => {
     await context.plugin(SessionProjectionRegistry)
     await context.plugin(SystemPrompt)
     await context.plugin(ToolRuntime)
+    await context.plugin(NativeToolExecutor)
     const fiber = await context.plugin(toolRagSearch, { baseUrl: 'http://127.0.0.1:8000' })
     expect(context.tools.get('rag_search')).toBeDefined()
     expect(context.tools.get('rag_search')?.isConcurrencySafe?.({ query: 'x' })).toBe(true)

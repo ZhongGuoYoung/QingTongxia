@@ -415,6 +415,463 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
+    key: 'agriDashboard',
+    summary: 'Session-owned agricultural dashboard service and standalone FastAPI query bridge.',
+    description: 'Session-owned agricultural dashboard service and standalone FastAPI query bridge.',
+    methods: [
+      {
+        signature: '@Remote(\'loginAgentUser\') async loginAgentUser(username: string, password: string): Promise<AgriAuthLoginResult>',
+        description: 'Authenticate an internal DSH workbench operator (`system_admin` or `business_operator`). Rejects non-internal roles at the backend with `PORTAL_ACCESS_DENIED`.',
+        parameters: [{ name: 'username', description: 'Account username.' }, { name: 'password', description: 'Account password.' }],
+        returns: 'Access token, expiry timestamp, and resolved user profile.',
+      },
+      {
+        signature: '@Remote(\'fetchCurrentUser\') async fetchCurrentUser(): Promise<AgriAuthUser>',
+        description: 'Fetch the currently authenticated user profile and RBAC data scope.',
+        parameters: [],
+        returns: 'Authenticated user profile and portal access metadata.',
+      },
+      {
+        signature: 'businessAuthorization(baseUrl: string): string | undefined',
+        description: 'Get Host-only authorization for calls to the configured business service.',
+        parameters: [{ name: 'baseUrl', description: 'Base URL of the service that will receive the request.' }],
+        returns: 'Bearer authorization for that service, when configured.',
+      },
+      {
+        signature: '@Remote(\'fetchCatalog\') async fetchCatalog(): Promise<AgriCatalogData>',
+        description: 'Fetch all plots and weather stations directly from the business service.',
+        parameters: [],
+        returns: 'Combined plot and station catalog with source metadata.',
+      },
+      {
+        signature: '@Remote(\'fetchStationObservations\') async fetchStationObservations( stationId: string, windowHours?: number, startTime?: string, endTime?: string, ): Promise<AgriObservationQueryResult>',
+        description: 'Fetch hourly observations and statistics for one station without invoking an LLM.',
+        parameters: [{ name: 'stationId', description: 'Station identifier.' }, { name: 'windowHours', description: 'Optional trailing window length in hours.' }, { name: 'startTime', description: 'Optional explicit ISO-8601 start timestamp with timezone.' }, { name: 'endTime', description: 'Optional explicit ISO-8601 end timestamp with timezone.' }],
+        returns: 'Observations and normal-quality statistics.',
+      },
+      {
+        signature: '@Remote(\'fetchStationComparison\') async fetchStationComparison(stationIds: readonly string[], windowHours?: number): Promise<AgriComparisonQueryResult>',
+        description: 'Compare hourly observations across multiple stations over one shared interval.',
+        parameters: [{ name: 'stationIds', description: 'Two or more station identifiers.' }, { name: 'windowHours', description: 'Optional trailing window length in hours.' }],
+        returns: 'Shared time range and per-station observation series.',
+      },
+      {
+        signature: '@Remote(\'fetchPlotForecast\') async fetchPlotForecast( plotId: string, hours?: number, sourcePreference?: AgriForecastSourcePreference, ): Promise<AgriForecastQueryResult>',
+        description: 'Fetch growth stage and forecast time series for one plot directly from the business service.',
+        parameters: [{ name: 'plotId', description: 'Plot identifier.' }, { name: 'hours', description: 'Forecast horizon in hours (1–240 for grid forecasts).' }, { name: 'sourcePreference', description: 'Optional preferred source (`auto`, `grid_forecast`, or `mock`).' }],
+        returns: 'Forecast series paired with current growth stage metadata.',
+      },
+      {
+        signature: '@Remote(\'fetchClimateAvailability\') async fetchClimateAvailability(stationId: string): Promise<AgriClimateAvailability>',
+        description: 'Read a station\'s archived complete daily range; dates inside it may still be missing.',
+        parameters: [{ name: 'stationId', description: 'Station identifier from the agricultural catalog.' }],
+        returns: 'Date endpoints and source, or null endpoints when no archive exists.',
+      },
+      {
+        signature: '@Remote(\'fetchClimateComparison\') async fetchClimateComparison(query: AgriClimateQuery): Promise<AgriClimateResult>',
+        description: 'Compare daily station indicators with selected climate references.',
+        parameters: [{ name: 'query', description: 'Station, dates and selected reference series.' }],
+        returns: 'Aligned daily values, source metadata and missing dates.',
+      },
+      {
+        signature: '@Remote(\'fetchWeatherWarnings\') async fetchWeatherWarnings(areaCode?: string): Promise<AgriWarningsResult>',
+        description: 'Fetch active official meteorological disaster warning signals.',
+        parameters: [{ name: 'areaCode', description: 'Optional administrative area code filter.' }],
+        returns: 'Active official warnings list.',
+      },
+      {
+        signature: '@Remote(\'updatePlotStationRelation\') async updatePlotStationRelation( plotId: string, primaryStationId: string, stationRelationStatus?: \'confirmed\' | \'pending\', ): Promise<AgriPlotSummary>',
+        description: 'Update a plot\'s representative weather station relation and confirmation state.',
+        parameters: [{ name: 'plotId', description: 'Plot identifier.' }, { name: 'primaryStationId', description: 'Representative station identifier.' }, { name: 'stationRelationStatus', description: 'Confirmation state (`confirmed` or `pending`).' }],
+        returns: 'Updated plot summary.',
+      },
+      {
+        signature: '@Remote(\'assessPlotRisk\') async assessPlotRisk(plotId: string, hours?: number, riskType?: AgriRiskType): Promise<AgriRiskAssessmentResult>',
+        description: 'Execute deterministic agrometeorological risk assessment directly against the rule engine.',
+        parameters: [{ name: 'plotId', description: 'Plot identifier.' }, { name: 'hours', description: 'Forecast window in hours (1–72).' }, { name: 'riskType', description: 'Optional explicit disaster type; omit to select by active growth stage.' }],
+        returns: 'Deterministic risk assessment paired with its exact forecast series and evidence.',
+      },
+      {
+        signature: '@Remote(\'listKnowledgeDocuments\') async listKnowledgeDocuments(query?: AgriKnowledgeListQuery): Promise<AgriKnowledgeListResult>',
+        description: 'List knowledge base documents with optional filters and aggregate dashboard statistics.',
+        parameters: [{ name: 'query', description: 'Optional filter and pagination criteria.' }],
+        returns: 'Paginated documents and summary metrics.',
+      },
+      {
+        signature: '@Remote(\'uploadKnowledgeDocument\') async uploadKnowledgeDocument(request: AgriKnowledgeUploadRequest): Promise<AgriKnowledgeDocumentDetail>',
+        description: 'Upload a knowledge file and enqueue the observable parse-chunk-embed pipeline.',
+        parameters: [{ name: 'request', description: 'Base64-encoded file bytes and document metadata.' }],
+        returns: 'Created document detail with initial pipeline job state.',
+      },
+      {
+        signature: '@Remote(\'getKnowledgeDocumentDetail\') async getKnowledgeDocumentDetail(documentId: string): Promise<AgriKnowledgeDocumentDetail>',
+        description: 'Fetch detailed metadata, pipeline job stage logs, and review audit history for one document.',
+        parameters: [{ name: 'documentId', description: 'Knowledge document identifier.' }],
+        returns: 'Document detail payload.',
+      },
+      {
+        signature: '@Remote(\'listKnowledgeChunks\') async listKnowledgeChunks( documentId: string, level?: \'child\' | \'parent\', page?: number, pageSize?: number, ): Promise<AgriKnowledgeChunksResult>',
+        description: 'List parent or child chunks generated for a knowledge document.',
+        parameters: [{ name: 'documentId', description: 'Knowledge document identifier.' }, { name: 'level', description: 'Chunk level (`child` or `parent`).' }, { name: 'page', description: '1-based page number.' }, { name: 'pageSize', description: 'Maximum chunks per page.' }],
+        returns: 'Paginated chunk rows with anchors and vector status.',
+      },
+      {
+        signature: '@Remote(\'updateKnowledgeDocument\') async updateKnowledgeDocument( documentId: string, patch: AgriKnowledgeUpdateRequest, ): Promise<AgriKnowledgeDocumentDetail>',
+        description: 'Update metadata, tags, or validity window for a knowledge document.',
+        parameters: [{ name: 'documentId', description: 'Knowledge document identifier.' }, { name: 'patch', description: 'Fields to update.' }],
+        returns: 'Updated document detail.',
+      },
+      {
+        signature: '@Remote(\'reviewKnowledgeDocument\') async reviewKnowledgeDocument( documentId: string, action: \'approve\' | \'reject\', comment?: string, ): Promise<AgriKnowledgeDocumentDetail>',
+        description: 'Approve or reject a knowledge document so it enters or remains excluded from retrieval.',
+        parameters: [{ name: 'documentId', description: 'Knowledge document identifier.' }, { name: 'action', description: 'Review decision (`approve` or `reject`).' }, { name: 'comment', description: 'Optional reviewer remark.' }],
+        returns: 'Updated document detail.',
+      },
+      {
+        signature: '@Remote(\'disableKnowledgeDocument\') async disableKnowledgeDocument( documentId: string, mode?: \'disabled\' | \'deleted\', reason?: string, ): Promise<AgriKnowledgeDocumentDetail>',
+        description: 'Soft-disable or soft-delete a knowledge document and atomically purge its pgvector embeddings.',
+        parameters: [{ name: 'documentId', description: 'Knowledge document identifier.' }, { name: 'mode', description: 'Lifecycle mode (`disabled` or `deleted`).' }, { name: 'reason', description: 'Optional reason recorded in the review audit log.' }],
+        returns: 'Updated document detail with purge counts.',
+      },
+      {
+        signature: '@Remote(\'reprocessKnowledgeDocument\') async reprocessKnowledgeDocument( documentId: string, chunkSize?: number, chunkOverlap?: number, ): Promise<AgriKnowledgeDocumentDetail>',
+        description: 'Re-run the parse-chunk-embed pipeline for a document (retry failure, rechunk, or restore).',
+        parameters: [{ name: 'documentId', description: 'Knowledge document identifier.' }, { name: 'chunkSize', description: 'Target child chunk size in characters.' }, { name: 'chunkOverlap', description: 'Overlap between adjacent child chunks.' }],
+        returns: 'Updated document detail with new queued job.',
+      },
+      {
+        signature: '@Remote(\'purgeExpiredKnowledgeVectors\') async purgeExpiredKnowledgeVectors(): Promise<AgriKnowledgePurgeExpiredResult>',
+        description: 'Purge active pgvector rows for all expired knowledge documents.',
+        parameters: [],
+        returns: 'Affected document IDs and count of deleted vectors.',
+      },
+      {
+        signature: '@Remote(\'testKnowledgeRetrieve\') async testKnowledgeRetrieve( query: string, topK?: number, filters?: { readonly stages?: readonly string[] readonly disasterTypes?: readonly string[] readonly regions?: readonly string[] }, indexVersion?: string, ): Promise<AgriKnowledgeTestRetrieveResult>',
+        description: 'Execute a live pgvector + BM25 + reranker retrieval query for administrator verification.',
+        parameters: [{ name: 'query', description: 'Search query text.' }, { name: 'topK', description: 'Number of ranked hits to return.' }, { name: 'filters', description: 'Optional scope filters.' }, { name: 'indexVersion', description: 'Optional target index version identifier for canary testing.' }],
+        returns: 'Ranked child hits with parent context and score breakdown.',
+      },
+      {
+        signature: '@Remote(\'listKnowledgeIndexReleases\') async listKnowledgeIndexReleases(): Promise<AgriKnowledgeIndexReleaseListResult>',
+        description: 'List pgvector index releases and active embedding worker quota metrics.',
+        parameters: [],
+        returns: 'Active index version, release list, and worker quota statistics.',
+      },
+      {
+        signature: '@Remote(\'rebuildKnowledgeIndexRelease\') async rebuildKnowledgeIndexRelease(targetVersion: string, notes?: string): Promise<AgriKnowledgeIndexRelease>',
+        description: 'Rebuild a new independent pgvector index version without switching the active release.',
+        parameters: [{ name: 'targetVersion', description: 'Target index version identifier.' }, { name: 'notes', description: 'Optional release notes.' }],
+        returns: 'Newly created index release record.',
+      },
+      {
+        signature: '@Remote(\'canaryEvalKnowledgeIndexRelease\') async canaryEvalKnowledgeIndexRelease( indexVersion: string, queries: readonly string[], topK?: number, ): Promise<AgriKnowledgeIndexCanaryResult>',
+        description: 'Run canary retrieval evaluation for a candidate index release against the active version.',
+        parameters: [{ name: 'indexVersion', description: 'Candidate index version identifier.' }, { name: 'queries', description: 'Evaluation queries.' }, { name: 'topK', description: 'Optional hits per query (1–10).' }],
+        returns: 'Evaluation summary and comparison breakdown.',
+      },
+      {
+        signature: '@Remote(\'activateKnowledgeIndexRelease\') async activateKnowledgeIndexRelease(indexVersion: string): Promise<AgriKnowledgeIndexRelease>',
+        description: 'Activate a candidate pgvector index release as the live version.',
+        parameters: [{ name: 'indexVersion', description: 'Target index version identifier.' }],
+        returns: 'Newly activated index release record.',
+      },
+      {
+        signature: '@Remote(\'rollbackKnowledgeIndexRelease\') async rollbackKnowledgeIndexRelease(targetVersion?: string): Promise<AgriKnowledgeIndexRelease>',
+        description: 'Roll back the active pgvector index version to its parent or a specified release.',
+        parameters: [{ name: 'targetVersion', description: 'Optional explicit rollback target version.' }],
+        returns: 'Reactivated index release record.',
+      },
+      {
+        signature: '@Remote(\'listForecastGrids\') listForecastGrids(productCode?: string): Promise<AgriForecastGridItem[]>',
+        description: 'List archived forecast grids.',
+        parameters: [{ name: 'productCode', description: 'Optional forecast product code filter.' }],
+        returns: 'Archived grids matching the product filter.',
+      },
+      {
+        signature: '@Remote(\'fetchGridOverlay\') fetchGridOverlay(gridId: string, validTime?: string, timeIndex?: number): Promise<AgriGridOverlayResult>',
+        description: 'Fetch Leaflet EPSG:3857 grid overlay bounds and signed image URL.',
+        parameters: [{ name: 'gridId', description: 'Archived forecast grid id.' }, { name: 'validTime', description: 'Optional ISO valid timestamp.' }, { name: 'timeIndex', description: 'Fallback time index.' }],
+        returns: 'Overlay bounds and short-lived signed image URL.',
+      },
+      {
+        signature: '@Remote(\'fetchGridSlice\') fetchGridSlice(gridId: string, validTime?: string, timeIndex?: number): Promise<AgriGridSliceResult>',
+        description: 'Fetch one raw 2D GRIB-parsed forecast grid slice for client Canvas grid/wind rendering.',
+        parameters: [{ name: 'gridId', description: 'Archived forecast grid id.' }, { name: 'validTime', description: 'Optional ISO valid timestamp.' }, { name: 'timeIndex', description: 'Fallback time index.' }],
+        returns: '2D matrix slice with coordinates and optional U/V wind components.',
+      },
+      {
+        signature: '@Remote(\'fetchGridPointSeries\') fetchGridPointSeries(lon: number, lat: number, issueTime?: string): Promise<AgriGridPointSeriesResult>',
+        description: 'Sample multi-element forecast timeseries at one clicked grid coordinate.',
+        parameters: [{ name: 'lon', description: 'Clicked longitude.' }, { name: 'lat', description: 'Clicked latitude.' }, { name: 'issueTime', description: 'Optional anchor forecast issue timestamp.' }],
+        returns: 'Multi-element forecast series for the nearest grid cell.',
+      },
+      {
+        signature: '@Remote(\'evaluateRisk\') evaluateRisk(plotId: string, hours?: number, hazards?: readonly AgriHazardType[]): Promise<AgriRiskEvaluationResult>',
+        description: 'Evaluate six-hazard agricultural risks via the Phase-2 rules engine.',
+        parameters: [{ name: 'plotId', description: 'Plot identifier.' }, { name: 'hours', description: 'Forecast window in hours.' }, { name: 'hazards', description: 'Optional hazard subset.' }],
+        returns: 'Immutable risk evaluation snapshot.',
+      },
+      {
+        signature: '@Remote(\'renderThematicMap\') renderThematicMap( style?: \'official_report\' | \'enterprise_brief\', assessmentId?: string, title?: string, element?: string, region?: AgriRegionalMapSelection, mapType?: string, plotId?: string, hours?: number, ): Promise<AgriThematicMapArtifact>',
+        description: 'Render a dual-style 300dpi thematic map artifact.',
+        parameters: [{ name: 'style', description: 'Map style (\'official_report\' or \'enterprise_brief\').' }, { name: 'assessmentId', description: 'Optional linked risk assessment id.' }, { name: 'title', description: 'Optional custom title.' }, { name: 'element', description: 'Optional meteorological element.' }, { name: 'region', description: 'Optional saved selection for a regional risk map.' }, { name: 'mapType', description: 'Optional thematic map kind.' }, { name: 'plotId', description: 'Optional plot identifier.' }, { name: 'hours', description: 'Optional forecast window in hours.' }],
+        returns: 'Session-log-safe artifact metadata.',
+      },
+      {
+        signature: '@Remote(\'fetchThematicMapImage\') fetchThematicMapImage(artifactId: string): Promise<AgriThematicMapImageResult>',
+        description: 'Proxy an authenticated thematic map PNG through the DSH Host as a data URL.',
+        parameters: [{ name: 'artifactId', description: 'Map artifact identifier.' }],
+        returns: 'Base64 PNG data URL and filename for browser preview/download.',
+      },
+      {
+        signature: '@Remote(\'fetchKnowledgeAnchor\') fetchKnowledgeAnchor(documentId: string, chunkId: string): Promise<AgriKnowledgeAnchorResult>',
+        description: 'Fetch a secondary-authenticated knowledge source anchor for chat verification.',
+        parameters: [{ name: 'documentId', description: 'Document id.' }, { name: 'chunkId', description: 'Chunk id.' }],
+        returns: 'Verified source chunk payload.',
+      },
+      {
+        signature: '@Remote(\'submitQaFeedback\') submitQaFeedback( taskId: string, rating: \'helpful\' | \'inaccurate\' | \'missing_evidence\' | \'outdated\', comment?: string, ): Promise<AgriQaFeedbackResult>',
+        description: 'Record user feedback on a QA response.',
+        parameters: [{ name: 'taskId', description: 'QA task id.' }, { name: 'rating', description: 'Feedback classification.' }, { name: 'comment', description: 'Optional note.' }],
+        returns: 'Saved feedback metadata.',
+      },
+      {
+        signature: '@Remote(\'createQaManualTicket\') createQaManualTicket(query: string, riskCategory?: string, taskId?: string): Promise<AgriQaManualTicketResult>',
+        description: 'Escalate a high-risk or low-confidence query to manual expert review.',
+        parameters: [{ name: 'query', description: 'Query or risk summary.' }, { name: 'riskCategory', description: 'Escalation category.' }, { name: 'taskId', description: 'Optional linked QA task id.' }],
+        returns: 'Manual ticket receipt number and status.',
+      },
+      {
+        signature: '@Remote(\'listServiceTemplates\') listServiceTemplates(): Promise<AgriServiceTemplateItem[]>',
+        description: 'List the agricultural-weather service product templates.',
+        parameters: [],
+        returns: 'All configured service product templates.',
+      },
+      {
+        signature: '@Remote(\'createServiceTemplate\') createServiceTemplate(payload: AgriServiceTemplateCreateRequest): Promise<AgriServiceTemplateItem>',
+        description: 'Create a new service product template via POST /api/v1/templates.',
+        parameters: [{ name: 'payload', description: 'Template creation payload.' }],
+        returns: 'Newly created service product template.',
+      },
+      {
+        signature: '@Remote(\'updateServiceTemplate\') updateServiceTemplate(templateId: string, patch: AgriServiceTemplatePatchRequest): Promise<AgriServiceTemplateItem>',
+        description: 'Update an existing service product template via PATCH /api/v1/templates/{templateId}.',
+        parameters: [{ name: 'templateId', description: 'Target template identifier.' }, { name: 'patch', description: 'Mutable template fields to update.' }],
+        returns: 'Updated service product template.',
+      },
+      {
+        signature: '@Remote(\'listServiceProducts\') listServiceProducts(status?: string, audience?: string, bundleGroupId?: string): Promise<AgriServiceProduct[]>',
+        description: 'List service products across the 6-state review/publish workflow.',
+        parameters: [{ name: 'status', description: 'Optional product lifecycle status filter.' }, { name: 'audience', description: 'Target service audience; omitted to include every audience.' }, { name: 'bundleGroupId', description: 'Optional production batch identifier.' }],
+        returns: 'Products matching the supplied filters.',
+      },
+      {
+        signature: '@Remote(\'getServiceProduct\') getServiceProduct(productId: string): Promise<AgriServiceProduct>',
+        description: 'Fetch one service product with current version, diff, citations, and review logs.',
+        parameters: [{ name: 'productId', description: 'Service product identifier.' }],
+        returns: 'Current product with its version, citations, and review history.',
+      },
+      {
+        signature: '@Remote(\'updateServiceProduct\') updateServiceProduct( productId: string, expectedLockVersion: number, sections: readonly AgriProductSection[], title?: string, ): Promise<AgriServiceProduct>',
+        description: 'Save human edits on a draft or returned product with optimistic locking.',
+        parameters: [{ name: 'productId', description: 'Service product identifier.' }, { name: 'expectedLockVersion', description: 'Server lock version the edit is based on.' }, { name: 'sections', description: 'Replacement product sections.' }, { name: 'title', description: 'Optional replacement product title.' }],
+        returns: 'Saved product with its new lock version.',
+      },
+      {
+        signature: '@Remote(\'transitionServiceProduct\') transitionServiceProduct( productId: string, action: \'submit_review\' | \'return\' | \'approve\' | \'publish\' | \'void\', expectedLockVersion: number, expectedContentSha256: string, comment?: string, channel?: string, ): Promise<AgriServiceProduct>',
+        description: 'Execute a human-only 6-state product lifecycle transition.',
+        parameters: [{ name: 'productId', description: 'Service product identifier.' }, { name: 'action', description: 'Human review or publication transition to request.' }, { name: 'expectedLockVersion', description: 'Server lock version the edit is based on.' }, { name: 'expectedContentSha256', description: 'Content hash the lifecycle transition must match.' }, { name: 'comment', description: 'Optional human review comment.' }, { name: 'channel', description: 'Optional publication channel.' }],
+        returns: 'Product after the requested lifecycle transition.',
+      },
+      {
+        signature: '@Remote(\'exportServiceProduct\') exportServiceProduct(productId: string, format: \'docx\' | \'pdf\'): Promise<AgriProductExportResult>',
+        description: 'Export a service product as Word (.docx) or PDF (.pdf) via Host proxy.',
+        parameters: [{ name: 'productId', description: 'Service product identifier.' }, { name: 'format', description: 'Requested document export format.' }],
+        returns: 'Export filename, media type, and encoded file content.',
+      },
+      {
+        signature: '@Remote(\'fetchGrowthMonitor\') fetchGrowthMonitor(day: string, template: boolean): Promise<GrowthMonitor>',
+        description: 'Read a production day with both parent lines.',
+        parameters: [{ name: 'day', description: 'Local date.' }, { name: 'template', description: 'Include the Excel template.' }],
+        returns: 'Versioned stages, transition tasks and attributed daily archive subtotals; no disaster assessment.',
+      },
+      {
+        signature: '@Remote(\'fetchGrowthWeatherSeries\') fetchGrowthWeatherSeries(query: GrowthWeatherSeriesQuery): Promise<GrowthWeatherSeriesResult>',
+        description: 'Read separate station or plot weather tracks on demand.',
+        parameters: [{ name: 'query', description: 'Source target, range, forecast baseline, and monitor revision.' }],
+        returns: 'Source tracks and explicit missing-element coverage.',
+      },
+      {
+        signature: '@Remote(\'fetchGrowthFloweringAnalysis\') fetchGrowthFloweringAnalysis(query: GrowthFloweringQuery): Promise<GrowthFloweringResult>',
+        description: 'Read scoped daily flowering checks at a fixed forecast baseline.',
+        parameters: [{ name: 'query', description: 'Plot scope, baseline, and monitor revision.' }],
+        returns: 'Daily checks and independently counted risk, non-risk, and unknown days.',
+      },
+      {
+        signature: '@Remote(\'saveGrowthMonitor\') saveGrowthMonitor(version: number, action: GrowthAction): Promise<number>',
+        description: 'Commit a monitor edit with optimistic concurrency control.',
+        parameters: [{ name: 'version', description: 'Revision last seen by the operator.' }, { name: 'action', description: 'Observation, decision, reminder, report, workbook or rules.' }],
+        returns: 'Committed revision.',
+      },
+      {
+        signature: '@Remote(\'fetchGrowthTopic\') fetchGrowthTopic(dateValue?: string): Promise<AgriGrowthTopicResult>',
+        description: 'Fetch seed-corn growth-stage governance topic and recent revisions.',
+        parameters: [{ name: 'dateValue', description: 'Optional date used to select the growth stage.' }],
+        returns: 'Growth stage topic and its revision history.',
+      },
+      {
+        signature: '@Remote(\'exportArchiveExcel\') exportArchiveExcel(isTemplate?: boolean): Promise<AgriArchiveExcelExportResult>',
+        description: 'Download seed-corn archive Excel template or full export via Host proxy.',
+        parameters: [{ name: 'isTemplate', description: 'True to download the blank import template; otherwise export stored archives.' }],
+        returns: 'Excel file metadata and encoded workbook.',
+      },
+      {
+        signature: '@Remote(\'importArchiveExcel\') importArchiveExcel(filename: string, base64Content: string): Promise<AgriArchiveExcelImportResult>',
+        description: 'Upload base64-encoded Excel workbook for validated batch import.',
+        parameters: [{ name: 'filename', description: 'Original Excel workbook filename.' }, { name: 'base64Content', description: 'Base64-encoded Excel workbook bytes.' }],
+        returns: 'Import counts and validation details.',
+      },
+      {
+        signature: '@Remote(\'listGovernancePlots\') listGovernancePlots(): Promise<AgriGovernancePlot[]>',
+        description: 'List full seed-corn plot archives from GET /api/v1/governance/plots.',
+        parameters: [],
+        returns: 'All governed plot archive records.',
+      },
+      {
+        signature: '@Remote(\'upsertGovernancePlot\') upsertGovernancePlot(payload: AgriGovernancePlotUpsertRequest): Promise<AgriGovernancePlot>',
+        description: 'Create or update a seed-corn plot archive via POST /api/v1/governance/plots.',
+        parameters: [{ name: 'payload', description: 'Plot archive fields accepted by PlotUpsertRequest.' }],
+        returns: 'Saved plot archive record.',
+      },
+      {
+        signature: '@Remote(\'listGovernanceGrowthStages\') listGovernanceGrowthStages(plotId?: string): Promise<AgriGovernanceGrowthStagesResult>',
+        description: 'List growth stage schedules and revision audit logs via GET /api/v1/governance/growth-stages.',
+        parameters: [{ name: 'plotId', description: 'Optional plot identifier filter.' }],
+        returns: 'Growth stage schedules and revision audit logs.',
+      },
+      {
+        signature: '@Remote(\'upsertGovernanceGrowthStage\') upsertGovernanceGrowthStage(payload: AgriGovernanceGrowthStageUpsertRequest): Promise<AgriGovernanceGrowthStage>',
+        description: 'Create or update a growth stage record via POST /api/v1/governance/growth-stages.',
+        parameters: [{ name: 'payload', description: 'Growth stage fields accepted by GrowthStageUpsertRequest.' }],
+        returns: 'Saved growth stage record.',
+      },
+      {
+        signature: '@Remote(\'listRiskRules\') listRiskRules(hazard?: string): Promise<AgriRiskRuleItem[]>',
+        description: 'List six-hazard JSON/DSL risk rules.',
+        parameters: [{ name: 'hazard', description: 'Optional hazard filter.' }],
+        returns: 'Risk rules matching the hazard filter.',
+      },
+      {
+        signature: '@Remote(\'createRiskRule\') createRiskRule(payload: AgriRiskRuleCreateRequest): Promise<AgriRiskRuleItem>',
+        description: 'Create a new six-hazard risk rule via POST /api/v1/rules.',
+        parameters: [{ name: 'payload', description: 'Rule creation payload.' }],
+        returns: 'Newly created rule record.',
+      },
+      {
+        signature: '@Remote(\'patchRiskRuleEnabled\') patchRiskRuleEnabled(ruleId: string, enabled: boolean): Promise<AgriRiskRuleItem>',
+        description: 'Toggle a risk rule enabled flag without code changes.',
+        parameters: [{ name: 'ruleId', description: 'Risk rule identifier.' }, { name: 'enabled', description: 'Whether the rule participates in evaluations.' }],
+        returns: 'Rule after updating its enabled state.',
+      },
+      {
+        signature: '@Remote(\'updateRiskRule\') updateRiskRule(ruleId: string, patch: AgriRiskRulePatch): Promise<AgriRiskRuleItem>',
+        description: 'Update mutable risk rule fields (threshold DSL, parameter status, level) without code changes.',
+        parameters: [{ name: 'ruleId', description: 'Risk rule identifier.' }, { name: 'patch', description: 'Fields to update; omitted fields retain their current values.' }],
+        returns: 'Rule after applying the requested fields.',
+      },
+      {
+        signature: '@Remote(\'replayRiskRule\') replayRiskRule( ruleId: string, rows: readonly Readonly<Record<string, JsonValue>>[], overrideConditions?: Readonly<Record<string, JsonValue>>, ): Promise<AgriRuleReplayResult>',
+        description: 'Replay a risk rule deterministically against weather rows. When `overrideConditions` is given, the proposed DSL is evaluated without persisting it, for before/after threshold comparison.',
+        parameters: [{ name: 'ruleId', description: 'Risk rule identifier.' }, { name: 'rows', description: 'Weather rows to evaluate without persisting an assessment.' }, { name: 'overrideConditions', description: 'Optional conditions used instead of the saved rule conditions.' }],
+        returns: 'Evaluation results for the supplied weather rows.',
+      },
+      {
+        signature: '@Remote(\'get\') get(agent: Agent): AgriDashboardSnapshot',
+        description: 'Read the current durable dashboard.',
+        parameters: [{ name: 'agent', description: 'Live agent whose Session owns the dashboard.' }],
+        returns: 'A detached copy of the current snapshot.',
+      },
+      {
+        signature: '@Remote(\'selectStation\') selectStation(agent: Agent, ref: AgriDashboardRef, stationId: string): AgriDashboardSnapshot',
+        description: 'Select exactly one station from a map gesture and clear the current plot.',
+        parameters: [{ name: 'agent', description: 'Live agent whose Session owns the dashboard.' }, { name: 'ref', description: 'Expected dashboard revision.' }, { name: 'stationId', description: 'Station selected on the map.' }],
+        returns: 'The committed dashboard snapshot.',
+      },
+      {
+        signature: '@Remote(\'selectPlot\') selectPlot(agent: Agent, ref: AgriDashboardRef, plotId: string, stationId: string): AgriDashboardSnapshot',
+        description: 'Select one plot and its primary station from a map gesture.',
+        parameters: [{ name: 'agent', description: 'Live agent whose Session owns the dashboard.' }, { name: 'ref', description: 'Expected dashboard revision.' }, { name: 'plotId', description: 'Plot selected on the map.' }, { name: 'stationId', description: 'Plot\'s primary weather station.' }],
+        returns: 'The committed dashboard snapshot.',
+      },
+      {
+        signature: '@Remote(\'setMetrics\') setMetrics(agent: Agent, ref: AgriDashboardRef, metrics: NonNullable<AgriDashboardUpdate[\'metrics\']>, soilDepthCm?: number): AgriDashboardSnapshot',
+        description: 'Change the visible metrics from a toolbar gesture.',
+        parameters: [{ name: 'agent', description: 'Live agent whose Session owns the dashboard.' }, { name: 'ref', description: 'Expected dashboard revision.' }, { name: 'metrics', description: 'Non-empty metrics to display.' }, { name: 'soilDepthCm', description: 'Sensor depth used when soil moisture is selected.' }],
+        returns: 'The committed dashboard snapshot.',
+      },
+      {
+        signature: '@Remote(\'undo\') undo(agent: Agent, ref: AgriDashboardRef): AgriDashboardSnapshot',
+        description: 'Restore the prior query and layout state.',
+        parameters: [{ name: 'agent', description: 'Live agent whose Session owns the dashboard.' }, { name: 'ref', description: 'Expected dashboard revision.' }],
+        returns: 'The restored dashboard snapshot.',
+      },
+      {
+        signature: '@Remote(\'saveView\') saveView(agent: Agent, ref: AgriDashboardRef, name: string): AgriDashboardSnapshot',
+        description: 'Save the current query, layout, presentation, and refresh mode by name.',
+        parameters: [{ name: 'agent', description: 'Live agent whose Session owns the dashboard.' }, { name: 'ref', description: 'Expected dashboard revision.' }, { name: 'name', description: 'Non-empty Session-local view name.' }],
+        returns: 'The dashboard snapshot containing the saved view.',
+      },
+      {
+        signature: '@Remote(\'openView\') openView(agent: Agent, ref: AgriDashboardRef, name: string): AgriDashboardSnapshot',
+        description: 'Open one named Session view.',
+        parameters: [{ name: 'agent', description: 'Live agent whose Session owns the dashboard.' }, { name: 'ref', description: 'Expected dashboard revision.' }, { name: 'name', description: 'Existing Session-local view name.' }],
+        returns: 'The restored dashboard snapshot.',
+      },
+      {
+        signature: 'updateFromModel(agent: Agent, request: AgriDashboardUpdate): AgriDashboardSnapshot',
+        description: 'Apply one model-requested partial replacement.',
+        parameters: [{ name: 'agent', description: 'Live agent whose Session owns the dashboard.' }, { name: 'request', description: 'Validated fields to replace.' }],
+        returns: 'The committed dashboard snapshot.',
+      },
+      {
+        signature: 'presentFromModel(agent: Agent, request: AgriDashboardUpdate, presentation: AgriDashboardPresentation): AgriDashboardSnapshot',
+        description: 'Apply the exact controlled presentation produced by a model tool.',
+        parameters: [{ name: 'agent', description: 'Live agent whose Session owns the dashboard.' }, { name: 'request', description: 'Query and layout fields paired with the presentation.' }, { name: 'presentation', description: 'Controlled actions and datasets to persist.' }],
+        returns: 'The committed dashboard snapshot with its panel open.',
+      },
+      {
+        signature: '@Remote(\'getWorkbench\') getWorkbench(agent: Agent): AgriWorkbenchSnapshot',
+        description: 'Read the current independent workbench collaboration state.',
+        parameters: [{ name: 'agent', description: 'Live agent whose Session owns the workbench projection.' }],
+        returns: 'Detached copy of the current workbench snapshot.',
+      },
+      {
+        signature: '@Remote(\'pinWorkbenchContext\') pinWorkbenchContext(agent: Agent, ref: AgriWorkbenchRef, pinned: AgriPinnedTaskContext | null): AgriWorkbenchSnapshot',
+        description: 'Pin or clear the active Session\'s default task context pointer.',
+        parameters: [{ name: 'agent', description: 'Live agent whose Session owns the workbench projection.' }, { name: 'ref', description: 'Expected workbench revision for compare-and-set.' }, { name: 'pinned', description: 'Pinned task context pointer, or null to unbind.' }],
+        returns: 'Committed workbench snapshot.',
+      },
+      {
+        signature: '@Remote(\'setWorkbenchAudience\') setWorkbenchAudience(agent: Agent, ref: AgriWorkbenchRef, audience: AgriAudience): AgriWorkbenchSnapshot',
+        description: 'Persist the active Session\'s target service audience.',
+        parameters: [{ name: 'agent', description: 'Live agent whose Session owns the workbench projection.' }, { name: 'ref', description: 'Expected workbench revision for compare-and-set.' }, { name: 'audience', description: 'Target audience (`meteorology`, `agriculture`, or `grower`).' }],
+        returns: 'Committed workbench snapshot.',
+      },
+      {
+        signature: '@Remote(\'recordWorkbenchProposal\') recordWorkbenchProposal(agent: Agent, ref: AgriWorkbenchRef, proposal: AgriWorkbenchProposalInput): AgriWorkbenchSnapshot',
+        description: 'Record or transition an AI patch proposal lifecycle state (`pending`, `staged`, `saved`, `rejected`, `stale`).',
+        parameters: [{ name: 'agent', description: 'Live agent whose Session owns the workbench projection.' }, { name: 'ref', description: 'Expected workbench revision for compare-and-set.' }, { name: 'proposal', description: 'Lightweight proposal status record without server timestamp.' }],
+        returns: 'Committed workbench snapshot.',
+      },
+      {
+        signature: 'recordProposalFromModel(agent: Agent, proposal: AgriWorkbenchProposalInput): AgriWorkbenchSnapshot',
+        description: 'Record an initial or updated proposal status directly from a Host model tool.',
+        parameters: [{ name: 'agent', description: 'Live agent whose Session owns the workbench projection.' }, { name: 'proposal', description: 'Lightweight proposal status record without server timestamp.' }],
+        returns: 'Committed workbench snapshot.',
+      },
+    ],
+  },
+  {
     key: 'approval',
     summary: 'Approval service that applies session policy before answerers and logs every ask/outcome pair to the requesting session.',
     description: 'Approval service that applies session policy before answerers and logs every ask/outcome pair to the requesting session. It exposes deterministic policy changes to the model through the runtime-context snapshot and switch notices.',
@@ -7402,6 +7859,474 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface AgentTerminalRequest {\n    readonly title: string;\n    readonly cwd?: string;\n    readonly cols: number;\n    readonly rows: number;\n    readonly policy: SandboxExecutionPolicy;\n    readonly preferredShells: readonly string[];\n    readonly env?: Readonly<Record<string, string>>;\n}',
   },
   {
+    name: 'AgriArchiveExcelError',
+    declaration: 'export interface AgriArchiveExcelError {\n    readonly sheet: string;\n    readonly row: number;\n    readonly field: string;\n    readonly message: string;\n}',
+  },
+  {
+    name: 'AgriArchiveExcelExportResult',
+    declaration: 'export interface AgriArchiveExcelExportResult {\n    readonly filename: string;\n    readonly dataUrl: string;\n}',
+  },
+  {
+    name: 'AgriArchiveExcelImportResult',
+    declaration: 'export interface AgriArchiveExcelImportResult {\n    readonly imported: boolean;\n    readonly plotsUpserted: number;\n    readonly stagesUpserted: number;\n    readonly errors: readonly AgriArchiveExcelError[];\n}',
+  },
+  {
+    name: 'AgriAudience',
+    declaration: 'export type AgriAudience = \'meteorology\' | \'agriculture\' | \'grower\';',
+  },
+  {
+    name: 'AgriAuthLoginResult',
+    declaration: 'export interface AgriAuthLoginResult {\n    readonly accessToken: string;\n    readonly expiresAt: number;\n    readonly user: AgriAuthUser;\n}',
+  },
+  {
+    name: 'AgriAuthUser',
+    declaration: 'export interface AgriAuthUser {\n    readonly userId: string;\n    readonly username: string;\n    readonly displayName: string;\n    readonly orgId: string | null;\n    readonly roleCodes: string[];\n    readonly permissions: string[];\n    readonly allowedPortals: string[];\n    readonly dataScope: {\n        readonly isGlobal: boolean;\n        readonly towns: string[];\n        readonly targetIds: string[];\n        readonly plotIds: string[];\n    };\n}',
+  },
+  {
+    name: 'AgriCatalogData',
+    declaration: 'export interface AgriCatalogData {\n    readonly plots: AgriPlotSummary[];\n    readonly stations: AgriStationSummary[];\n    readonly plotsGeoJson?: AgriPlotGeoJsonCollection;\n    readonly sourceKind: \'mock\' | \'real\';\n    readonly datasetVersion: string | null;\n    readonly traceId: string;\n}',
+  },
+  {
+    name: 'AgriChartLayout',
+    declaration: 'export type AgriChartLayout = \'overlay\' | \'split\';',
+  },
+  {
+    name: 'AgriClimateAvailability',
+    declaration: 'export interface AgriClimateAvailability {\n    stationId: string;\n    sourceKind: \'mock\' | \'real\';\n    start: string | null;\n    end: string | null;\n    traceId: string;\n}',
+  },
+  {
+    name: 'AgriClimateDay',
+    declaration: 'export interface AgriClimateDay {\n    date: string;\n    current: AgriClimateValues;\n    normal: AgriClimateValues | null;\n    previous: AgriClimateValues | null;\n}',
+  },
+  {
+    name: 'AgriClimateQuery',
+    declaration: 'export interface AgriClimateQuery {\n    stationId: string;\n    start: string;\n    end: string;\n    normal: boolean;\n    comparisonYear: number | null;\n}',
+  },
+  {
+    name: 'AgriClimateResult',
+    declaration: 'export interface AgriClimateResult {\n    sourceKind: \'mock\' | \'real\';\n    baselineStationId: string | null;\n    baselineVersion: string | null;\n    baselinePeriod: string | null;\n    expectedDays: number;\n    missingDates: {\n        current: string[];\n        normal: string[];\n        previous: string[];\n    };\n    days: AgriClimateDay[];\n    traceId: string;\n}',
+  },
+  {
+    name: 'AgriClimateValues',
+    declaration: 'export interface AgriClimateValues {\n    heat: number;\n    rain: number;\n    hot: number;\n    cold: number;\n}',
+  },
+  {
+    name: 'AgriComparisonQueryResult',
+    declaration: 'export interface AgriComparisonQueryResult {\n    readonly startTime: string;\n    readonly endTime: string;\n    readonly series: AgriComparisonStationSeries[];\n    readonly sourceKind: \'mock\' | \'real\';\n    readonly datasetVersion: string | null;\n    readonly traceId: string;\n}',
+  },
+  {
+    name: 'AgriComparisonStationSeries',
+    declaration: 'export interface AgriComparisonStationSeries {\n    readonly stationId: string;\n    readonly rows: AgriObservationPoint[];\n}',
+  },
+  {
+    name: 'AgriDashboardAction',
+    declaration: 'export interface AgriDashboardAction {\n    readonly type: string;\n    readonly payload: Readonly<Record<string, JsonValue>>;\n}',
+  },
+  {
+    name: 'AgriDashboardPresentation',
+    declaration: 'export interface AgriDashboardPresentation {\n    readonly message: string;\n    readonly actions: AgriDashboardAction[];\n    readonly datasets: Readonly<Record<string, JsonValue>>;\n}',
+  },
+  {
+    name: 'AgriDashboardRef',
+    declaration: 'export interface AgriDashboardRef {\n    readonly revision: number;\n}',
+  },
+  {
+    name: 'AgriDashboardSnapshot',
+    declaration: 'export interface AgriDashboardSnapshot extends AgriDashboardViewSpec {\n    readonly revision: number;\n    readonly updatedAt: number;\n    readonly savedViews: Readonly<Record<string, AgriDashboardViewSpec>>;\n}',
+  },
+  {
+    name: 'AgriDashboardUpdate',
+    declaration: 'export interface AgriDashboardUpdate {\n    readonly selectedPlotId?: AgriPlotId | null;\n    readonly stationIds?: readonly AgriStationId[];\n    readonly metrics?: readonly AgriMetric[];\n    readonly dataKind?: AgriDataKind;\n    readonly timeRange?: AgriTimeRange;\n    readonly soilDepthCm?: number | null;\n    readonly layout?: AgriChartLayout;\n    readonly refreshMode?: AgriRefreshMode;\n    readonly panelOpen?: boolean;\n    readonly presentation?: AgriDashboardPresentation | null;\n}',
+  },
+  {
+    name: 'AgriDashboardViewSpec',
+    declaration: 'export interface AgriDashboardViewSpec {\n    readonly selectedPlotId?: AgriPlotId | undefined;\n    readonly stationIds: AgriStationId[];\n    readonly metrics: AgriMetric[];\n    readonly dataKind: AgriDataKind;\n    readonly timeRange: AgriTimeRange;\n    readonly soilDepthCm: number | null;\n    readonly layout: AgriChartLayout;\n    readonly refreshMode: AgriRefreshMode;\n    readonly panelOpen: boolean;\n    readonly presentation: AgriDashboardPresentation | null;\n}',
+  },
+  {
+    name: 'AgriDataFreshness',
+    declaration: 'export interface AgriDataFreshness {\n    readonly latestTime: string | null;\n    readonly delayMinutes: number | null;\n    readonly isStale: boolean;\n    readonly freshnessLevel: \'fresh\' | \'delayed\' | \'expired\';\n}',
+  },
+  {
+    name: 'AgriDataKind',
+    declaration: 'export type AgriDataKind = \'observation\' | \'forecast\';',
+  },
+  {
+    name: 'AgriEvidenceItem',
+    declaration: 'export interface AgriEvidenceItem {\n    readonly sourceType: string;\n    readonly sourceId: string;\n    readonly description: string;\n}',
+  },
+  {
+    name: 'AgriForecastGridItem',
+    declaration: 'export interface AgriForecastGridItem {\n    readonly gridId: string;\n    readonly forecastRunId: string;\n    readonly productCode: string;\n    readonly issueTime: string;\n    readonly validTimes: readonly string[];\n    readonly validTimeCount: number;\n    readonly stepHours: number | null;\n    readonly stepIntervalsHours?: readonly number[];\n}',
+  },
+  {
+    name: 'AgriForecastPoint',
+    declaration: 'export interface AgriForecastPoint {\n    readonly time: string;\n    readonly leadHours: number;\n    readonly temperature: number | null;\n    readonly humidity: number | null;\n    readonly windSpeed: number | null;\n    readonly precipitation: number | null;\n    readonly soilMoisture: number | null;\n    readonly status: \'ok\' | \'missing\' | \'suspect\';\n}',
+  },
+  {
+    name: 'AgriForecastQueryResult',
+    declaration: 'export interface AgriForecastQueryResult {\n    readonly plotId: string;\n    readonly stationId: string;\n    readonly forecastRunId: string;\n    readonly issueTime: string;\n    readonly validFrom: string;\n    readonly validTo: string;\n    readonly hours: number;\n    readonly stepHours?: number | null;\n    readonly productRuns?: Readonly<Record<string, {\n        readonly issueTime: string;\n        readonly stepHours: readonly number[];\n    }>>;\n    readonly missingProducts?: readonly string[];\n    readonly precipitationProduct?: \'pre_ots\' | \'pre_ots_12\';\n    readonly extractionMethod?: string | null;\n    readonly growthStage: AgriGrowthStageInfo;\n    readonly rows: AgriForecastPoint[];\n    readonly sourceKind: \'mock\' | \'real\';\n    readonly datasetVersion: string | null;\n    readonly traceId: string;\n}',
+  },
+  {
+    name: 'AgriForecastSourcePreference',
+    declaration: 'export type AgriForecastSourcePreference = \'auto\' | \'grid_forecast\' | \'mock\';',
+  },
+  {
+    name: 'AgriGovernanceGrowthStage',
+    declaration: 'export interface AgriGovernanceGrowthStage {\n    readonly parentRole?: \'female\' | \'male\' | undefined;\n    readonly growthRecordId: string;\n    readonly plotId: string;\n    readonly cropType: string;\n    readonly stageCode: string;\n    readonly stageName: string;\n    readonly startDate: string;\n    readonly endDate: string;\n    readonly sourceType: string;\n    readonly confirmedBy: string | null;\n}',
+  },
+  {
+    name: 'AgriGovernanceGrowthStagesResult',
+    declaration: 'export interface AgriGovernanceGrowthStagesResult {\n    readonly stages: readonly AgriGovernanceGrowthStage[];\n    readonly revisions: readonly AgriGrowthStageRevision[];\n    readonly returned: number;\n}',
+  },
+  {
+    name: 'AgriGovernanceGrowthStageUpsertRequest',
+    declaration: 'export interface AgriGovernanceGrowthStageUpsertRequest {\n    readonly parentRole?: \'female\' | \'male\' | undefined;\n    readonly growthRecordId?: string;\n    readonly plotId: string;\n    readonly stageCode: string;\n    readonly stageName: string;\n    readonly startDate: string;\n    readonly endDate: string;\n    readonly sourceType?: string;\n    readonly reason?: string;\n}',
+  },
+  {
+    name: 'AgriGovernancePlot',
+    declaration: 'export interface AgriGovernancePlot {\n    readonly plotId: string;\n    readonly plotName: string;\n    readonly town: string;\n    readonly village: string;\n    readonly areaMu: number | null;\n    readonly cropType: string;\n    readonly variety: string | null;\n    readonly enterpriseName: string | null;\n    readonly sowingDate: string | null;\n    readonly expectedHarvestDate: string | null;\n    readonly primaryStationId: string | null;\n    readonly stationRelationStatus: string | null;\n    readonly sowingRatio: string | null;\n    readonly parentLines: Readonly<Record<string, JsonValue>>;\n    readonly status: string;\n}',
+  },
+  {
+    name: 'AgriGovernancePlotUpsertRequest',
+    declaration: 'export interface AgriGovernancePlotUpsertRequest {\n    readonly plotId: string;\n    readonly plotName: string;\n    readonly town?: string;\n    readonly village?: string;\n    readonly areaMu?: number | null;\n    readonly variety?: string | null;\n    readonly enterpriseName?: string | null;\n    readonly sowingDate?: string | null;\n    readonly expectedHarvestDate?: string | null;\n    readonly primaryStationId?: string | null;\n    readonly sowingRatio?: string | null;\n    readonly parentLines?: Readonly<Record<string, JsonValue>>;\n}',
+  },
+  {
+    name: 'AgriGridOverlayResult',
+    declaration: 'export interface AgriGridOverlayResult {\n    readonly gridId: string;\n    readonly productCode: string;\n    readonly validTime: string;\n    readonly timeIndex: number;\n    readonly style: string;\n    readonly cached: boolean;\n    readonly crs: string;\n    readonly bbox: readonly [\n        readonly [\n            number,\n            number\n        ],\n        readonly [\n            number,\n            number\n        ]\n    ];\n    readonly overlayUrl: string;\n    readonly expiresAt: string;\n    readonly legend: Readonly<Record<string, JsonValue>>;\n}',
+  },
+  {
+    name: 'AgriGridPointRow',
+    declaration: 'export interface AgriGridPointRow {\n    readonly time: string;\n    readonly temperature: number | null;\n    readonly precipitation: number | null;\n    readonly humidity: number | null;\n    readonly windSpeed: number | null;\n    readonly visibility: number | null;\n}',
+  },
+  {
+    name: 'AgriGridPointSeriesResult',
+    declaration: 'export interface AgriGridPointSeriesResult {\n    readonly lon: number;\n    readonly lat: number;\n    readonly gridLon: number;\n    readonly gridLat: number;\n    readonly issueTime: string;\n    readonly series: Readonly<Record<string, readonly {\n        readonly time: string;\n        readonly value: number | null;\n    }[]>>;\n    readonly productRuns: Readonly<Record<string, {\n        readonly grid_id: string;\n        readonly forecast_run_id: string;\n        readonly issue_time: string;\n        readonly valid_times: readonly string[];\n        readonly step_hours: readonly number[];\n        readonly value_type: string;\n    }>>;\n    readonly missingProducts: readonly string[];\n    readonly rows: readonly AgriGridPointRow[];\n}',
+  },
+  {
+    name: 'AgriGridSliceResult',
+    declaration: 'export interface AgriGridSliceResult {\n    readonly gridId: string;\n    readonly forecastRunId: string;\n    readonly productCode: string;\n    readonly issueTime: string;\n    readonly timeIndex: number;\n    readonly validTime: string;\n    readonly totalTimes: number;\n    readonly startLon: number;\n    readonly startLat: number;\n    readonly lonStep: number;\n    readonly latStep: number;\n    readonly lonCount: number;\n    readonly latCount: number;\n    readonly lons: readonly number[];\n    readonly lats: readonly number[];\n    readonly valueKind: string;\n    readonly values: readonly (readonly (number | null)[])[];\n    readonly u?: readonly (readonly (number | null)[])[];\n    readonly v?: readonly (readonly (number | null)[])[];\n}',
+  },
+  {
+    name: 'AgriGrowthStageInfo',
+    declaration: 'export interface AgriGrowthStageInfo {\n    readonly growthRecordId: string;\n    readonly plotId: string;\n    readonly stageCode: string;\n    readonly stageName: string;\n    readonly startDate: string;\n    readonly endDate: string;\n    readonly effectiveDate: string;\n}',
+  },
+  {
+    name: 'AgriGrowthStageRevision',
+    declaration: 'export interface AgriGrowthStageRevision {\n    readonly revisionId: string;\n    readonly growthRecordId: string;\n    readonly plotId: string;\n    readonly action: string;\n    readonly beforeSnapshot: Readonly<Record<string, JsonValue>> | null;\n    readonly afterSnapshot: Readonly<Record<string, JsonValue>> | null;\n    readonly reason: string | null;\n    readonly actorId: string | null;\n    readonly createdAt: string | null;\n}',
+  },
+  {
+    name: 'AgriGrowthTopicItem',
+    declaration: 'export interface AgriGrowthTopicItem {\n    readonly plotId: string;\n    readonly plotName: string;\n    readonly town: string;\n    readonly variety: string | null;\n    readonly enterpriseName: string | null;\n    readonly sowingDate: string | null;\n    readonly sowingRatio: string | null;\n    readonly parentLines: Readonly<Record<string, JsonValue>>;\n    readonly currentStage: Readonly<Record<string, JsonValue>> | null;\n    readonly landStatus?: string | null;\n    readonly stageCount: number;\n}',
+  },
+  {
+    name: 'AgriGrowthTopicResult',
+    declaration: 'export interface AgriGrowthTopicResult {\n    readonly queryDate: string;\n    readonly plotCount: number;\n    readonly items: readonly AgriGrowthTopicItem[];\n    readonly recentRevisions: readonly Readonly<Record<string, JsonValue>>[];\n}',
+  },
+  {
+    name: 'AgriHazardType',
+    declaration: 'export type AgriHazardType = \'heat_stress\' | \'continuous_rain\' | \'high_wind\' | \'heavy_rain\' | \'drought\' | \'early_frost\';',
+  },
+  {
+    name: 'AgriKnowledgeAnchorResult',
+    declaration: 'export interface AgriKnowledgeAnchorResult {\n    readonly documentId: string;\n    readonly documentTitle: string;\n    readonly documentVersion: string;\n    readonly sourceOrg: string;\n    readonly isAuthoritative: boolean;\n    readonly chunkId: string;\n    readonly titlePath: string | null;\n    readonly content: string;\n    readonly verifiedForActor: string;\n}',
+  },
+  {
+    name: 'AgriKnowledgeCategory',
+    declaration: 'export type AgriKnowledgeCategory = \'material\' | \'rule\' | \'growth_advice\' | \'case\' | \'expert_exp\' | \'template\' | \'indicator\';',
+  },
+  {
+    name: 'AgriKnowledgeChunk',
+    declaration: 'export interface AgriKnowledgeChunk {\n    readonly id: string;\n    readonly knowledgeId: string;\n    readonly version: string;\n    readonly documentId: string;\n    readonly parentId: string | null;\n    readonly parentTitlePath: string | null;\n    readonly parentCharCount: number | null;\n    readonly chunkIndex: number;\n    readonly chunkType: string;\n    readonly titlePath: string | null;\n    readonly content: string;\n    readonly charCount: number;\n    readonly tokenCount: number;\n    readonly anchor: Readonly<Record<string, JsonValue>>;\n    readonly reviewStatus: string;\n    readonly hasVector: boolean;\n    readonly validFrom: string | null;\n    readonly validTo: string | null;\n}',
+  },
+  {
+    name: 'AgriKnowledgeChunksResult',
+    declaration: 'export interface AgriKnowledgeChunksResult {\n    readonly documentId: string;\n    readonly level: \'child\' | \'parent\';\n    readonly parentCount: number;\n    readonly total: number;\n    readonly page: number;\n    readonly pageSize: number;\n    readonly items: AgriKnowledgeChunk[];\n}',
+  },
+  {
+    name: 'AgriKnowledgeDocument',
+    declaration: 'export interface AgriKnowledgeDocument {\n    readonly documentId: string;\n    readonly documentVersion: string;\n    readonly category: AgriKnowledgeCategory | string;\n    readonly title: string;\n    readonly originalFilename: string | null;\n    readonly mimeType: string | null;\n    readonly fileSizeBytes: number | null;\n    readonly sourceOrg: string;\n    readonly authorityNote: string | null;\n    readonly fileHash: string | null;\n    readonly areaScope: string[];\n    readonly growthScope: string[];\n    readonly hazardType: string[];\n    readonly validFrom: string | null;\n    readonly validTo: string | null;\n    readonly isAuthoritative: boolean;\n    readonly isMock: boolean;\n    readonly lifecycleStatus: AgriKnowledgeLifecycleStatus | string;\n    readonly reviewStatus: AgriKnowledgeReviewStatus | string;\n    readonly pipelineStatus: AgriKnowledgePipelineStatus | string;\n    readonly pipelineError: string | null;\n    readonly chunkCount: number;\n    readonly activeVectorCount: number;\n    readonly embeddingModel: string | null;\n    readonly indexVersion: string;\n    readonly createdBy: string | null;\n    readonly createdAt: string | null;\n    readonly updatedAt: string | null;\n    readonly disabledAt: string | null;\n    readonly disabledBy: string | null;\n    readonly disabledReason: string | null;\n    readonly duplicateOf: string | null;\n    readonly sourceKind?: string | null;\n    readonly extractVerificationStatus?: string | null;\n    readonly isExpired: boolean;\n    reado /* …truncated — full shape in source */',
+  },
+  {
+    name: 'AgriKnowledgeDocumentDetail',
+    declaration: 'export interface AgriKnowledgeDocumentDetail {\n    readonly document: AgriKnowledgeDocument;\n    readonly latestJob: AgriKnowledgeIngestionJob | null;\n    readonly jobs: AgriKnowledgeIngestionJob[];\n    readonly reviewLogs: AgriKnowledgeReviewLog[];\n    readonly purgeSummary?: {\n        readonly purgedVectorCount: number;\n        readonly preservedChunkCount: number;\n    };\n}',
+  },
+  {
+    name: 'AgriKnowledgeIndexCanaryResult',
+    declaration: 'export interface AgriKnowledgeIndexCanaryResult {\n    readonly indexVersion: string;\n    readonly baselineVersion: string;\n    readonly metrics: Readonly<Record<string, JsonValue>>;\n    readonly raw: Readonly<Record<string, JsonValue>>;\n}',
+  },
+  {
+    name: 'AgriKnowledgeIndexRelease',
+    declaration: 'export interface AgriKnowledgeIndexRelease {\n    readonly indexVersion: string;\n    readonly embeddingModel: string;\n    readonly embeddingProfile: string;\n    readonly dimension: number;\n    readonly status: string;\n    readonly isActive: boolean;\n    readonly parentIndexVersion: string | null;\n    readonly vectorCount: number;\n    readonly documentCount: number;\n    readonly evalMetrics: Readonly<Record<string, JsonValue>>;\n    readonly notes: string | null;\n    readonly createdBy: string | null;\n    readonly activatedBy: string | null;\n    readonly activatedAt: string | null;\n    readonly createdAt: string | null;\n}',
+  },
+  {
+    name: 'AgriKnowledgeIndexReleaseListResult',
+    declaration: 'export interface AgriKnowledgeIndexReleaseListResult {\n    readonly activeIndexVersion: string;\n    readonly releases: readonly AgriKnowledgeIndexRelease[];\n    readonly workerQuota: Readonly<Record<string, JsonValue>> | null;\n}',
+  },
+  {
+    name: 'AgriKnowledgeIngestionJob',
+    declaration: 'export interface AgriKnowledgeIngestionJob {\n    readonly jobId: string;\n    readonly documentId: string;\n    readonly jobType: string;\n    readonly status: string;\n    readonly currentStage: string;\n    readonly progressPct: number;\n    readonly chunkSize: number;\n    readonly chunkOverlap: number;\n    readonly stageLogs: AgriKnowledgeStageLog[];\n    readonly errorStage: string | null;\n    readonly errorMessage: string | null;\n    readonly triggeredBy: string | null;\n    readonly startedAt: string | null;\n    readonly finishedAt: string | null;\n    readonly createdAt: string | null;\n}',
+  },
+  {
+    name: 'AgriKnowledgeLifecycleStatus',
+    declaration: 'export type AgriKnowledgeLifecycleStatus = \'active\' | \'disabled\' | \'deleted\';',
+  },
+  {
+    name: 'AgriKnowledgeListQuery',
+    declaration: 'export interface AgriKnowledgeListQuery {\n    readonly category?: string;\n    readonly lifecycleStatus?: string;\n    readonly reviewStatus?: string;\n    readonly pipelineStatus?: string;\n    readonly expiredOnly?: boolean;\n    readonly includeMock?: boolean;\n    readonly search?: string;\n    readonly page?: number;\n    readonly pageSize?: number;\n}',
+  },
+  {
+    name: 'AgriKnowledgeListResult',
+    declaration: 'export interface AgriKnowledgeListResult {\n    readonly items: AgriKnowledgeDocument[];\n    readonly total: number;\n    readonly page: number;\n    readonly pageSize: number;\n    readonly stats: AgriKnowledgeStats;\n}',
+  },
+  {
+    name: 'AgriKnowledgePipelineStatus',
+    declaration: 'export type AgriKnowledgePipelineStatus = \'queued\' | \'parsing\' | \'chunking\' | \'embedding\' | \'completed\' | \'failed\';',
+  },
+  {
+    name: 'AgriKnowledgePurgeExpiredResult',
+    declaration: 'export interface AgriKnowledgePurgeExpiredResult {\n    readonly purgedDocumentIds: string[];\n    readonly purgedVectorCount: number;\n}',
+  },
+  {
+    name: 'AgriKnowledgeRelatedContext',
+    declaration: 'export interface AgriKnowledgeRelatedContext {\n    readonly relation: string;\n    readonly parentId: string;\n    readonly content: string;\n    readonly anchor: Readonly<Record<string, JsonValue>>;\n}',
+  },
+  {
+    name: 'AgriKnowledgeRetrieveHit',
+    declaration: 'export interface AgriKnowledgeRetrieveHit {\n    readonly rank: number;\n    readonly id: string;\n    readonly content: string;\n    readonly documentId: string | null;\n    readonly documentTitle: string | null;\n    readonly sourceFile: string | null;\n    readonly category: string | null;\n    readonly sourceOrg: string | null;\n    readonly titlePath: string | null;\n    readonly chunkType: string | null;\n    readonly anchor: Readonly<Record<string, JsonValue>>;\n    readonly parentId: string | null;\n    readonly parentContent: string | null;\n    readonly relatedContext?: readonly AgriKnowledgeRelatedContext[];\n    readonly sourceKind?: string | null;\n    readonly extractVerificationStatus?: string | null;\n    readonly verificationStatus: \'verified\' | \'unverified\';\n    readonly denseScore: number | null;\n    readonly sparseScore: number | null;\n    readonly rrfScore: number;\n    readonly rerankerScore: number;\n}',
+  },
+  {
+    name: 'AgriKnowledgeReviewLog',
+    declaration: 'export interface AgriKnowledgeReviewLog {\n    readonly reviewId: string;\n    readonly documentId: string;\n    readonly documentVersion: string;\n    readonly action: string;\n    readonly actorId: string;\n    readonly actorRole: string | null;\n    readonly comment: string | null;\n    readonly createdAt: string | null;\n}',
+  },
+  {
+    name: 'AgriKnowledgeReviewStatus',
+    declaration: 'export type AgriKnowledgeReviewStatus = \'pending_review\' | \'approved\' | \'rejected\';',
+  },
+  {
+    name: 'AgriKnowledgeStageLog',
+    declaration: 'export interface AgriKnowledgeStageLog {\n    readonly stage: string;\n    readonly status: string;\n    readonly timestamp?: string;\n    readonly durationMs?: number;\n    readonly warnings?: string[];\n    readonly error?: string;\n    readonly stats?: Readonly<Record<string, JsonValue>>;\n    readonly parentCount?: number;\n    readonly childCount?: number;\n    readonly vectorCount?: number;\n    readonly embeddingModel?: string;\n    readonly dimension?: number;\n}',
+  },
+  {
+    name: 'AgriKnowledgeStats',
+    declaration: 'export interface AgriKnowledgeStats {\n    readonly totalDocuments: number;\n    readonly searchableDocuments: number;\n    readonly pendingReviewDocuments: number;\n    readonly processingDocuments: number;\n    readonly disabledDocuments: number;\n    readonly expiredDocuments: number;\n    readonly totalActiveVectors: number;\n}',
+  },
+  {
+    name: 'AgriKnowledgeTestRetrieveResult',
+    declaration: 'export interface AgriKnowledgeTestRetrieveResult {\n    readonly query: string;\n    readonly evidence: AgriKnowledgeRetrieveHit[];\n    readonly totalRecords: number;\n    readonly filteredRecords: number;\n    readonly returned: number;\n    readonly totalMs: number;\n    readonly sourceVerificationStatus: \'verified\' | \'unverified\';\n}',
+  },
+  {
+    name: 'AgriKnowledgeUpdateRequest',
+    declaration: 'export interface AgriKnowledgeUpdateRequest {\n    readonly title?: string;\n    readonly category?: AgriKnowledgeCategory;\n    readonly sourceOrg?: string;\n    readonly authorityNote?: string;\n    readonly validFrom?: string;\n    readonly validTo?: string;\n    readonly clearValidFrom?: boolean;\n    readonly clearValidTo?: boolean;\n    readonly areaScope?: readonly string[];\n    readonly growthScope?: readonly string[];\n    readonly hazardType?: readonly string[];\n    readonly isAuthoritative?: boolean;\n}',
+  },
+  {
+    name: 'AgriKnowledgeUploadRequest',
+    declaration: 'export interface AgriKnowledgeUploadRequest {\n    readonly filename: string;\n    readonly contentBase64: string;\n    readonly mimeType?: string;\n    readonly title?: string;\n    readonly category?: AgriKnowledgeCategory;\n    readonly sourceOrg?: string;\n    readonly authorityNote?: string;\n    readonly validFrom?: string;\n    readonly validTo?: string;\n    readonly areaScope?: readonly string[];\n    readonly growthScope?: readonly string[];\n    readonly hazardType?: readonly string[];\n    readonly isAuthoritative?: boolean;\n    readonly chunkSize?: number;\n    readonly chunkOverlap?: number;\n}',
+  },
+  {
+    name: 'AgriMetric',
+    declaration: 'export type AgriMetric = \'temperature\' | \'humidity\' | \'windSpeed\' | \'precipitation\' | \'soilMoisture\';',
+  },
+  {
+    name: 'AgriMetricExtreme',
+    declaration: 'export interface AgriMetricExtreme {\n    readonly minimum: number;\n    readonly minimumTime: string;\n    readonly maximum: number;\n    readonly maximumTime: string;\n}',
+  },
+  {
+    name: 'AgriMetricReadings',
+    declaration: 'export interface AgriMetricReadings {\n    readonly temperature: number | null;\n    readonly humidity: number | null;\n    readonly windSpeed: number | null;\n    readonly precipitation: number | null;\n    readonly soilMoisture: number | null;\n}',
+  },
+  {
+    name: 'AgriModuleId',
+    declaration: 'export type AgriModuleId = \'weather\' | \'growth\' | \'disaster\' | \'farming\' | \'products\' | \'config\';',
+  },
+  {
+    name: 'AgriObservationPoint',
+    declaration: 'export interface AgriObservationPoint {\n    readonly time: string;\n    readonly quality: string;\n    readonly temperature: number | null;\n    readonly humidity: number | null;\n    readonly windSpeed: number | null;\n    readonly precipitation: number | null;\n    readonly soilMoisture: number | null;\n}',
+  },
+  {
+    name: 'AgriObservationQueryResult',
+    declaration: 'export interface AgriObservationQueryResult {\n    readonly stationId: string;\n    readonly startTime: string | null;\n    readonly endTime: string | null;\n    readonly rows: AgriObservationPoint[];\n    readonly statistics: AgriObservationStats;\n    readonly freshness?: AgriDataFreshness;\n    readonly sourceKind: \'mock\' | \'real\';\n    readonly datasetVersion: string | null;\n    readonly traceId: string;\n}',
+  },
+  {
+    name: 'AgriObservationStats',
+    declaration: 'export interface AgriObservationStats {\n    readonly stationId: string;\n    readonly startTime: string | null;\n    readonly endTime: string | null;\n    readonly expectedCount: number | null;\n    readonly observedCount: number;\n    readonly validCount: number;\n    readonly complete: boolean;\n    readonly metrics: Readonly<Record<string, AgriMetricExtreme | null>>;\n    readonly precipitationSumMm: number | null;\n}',
+  },
+  {
+    name: 'AgriPinnedTaskContext',
+    declaration: 'export interface AgriPinnedTaskContext {\n    readonly module: AgriModuleId;\n    readonly subTab?: string | undefined;\n    readonly targetKind: AgriWorkbenchTargetKind;\n    readonly targetId: string;\n    readonly subTargetKey?: string | undefined;\n    readonly label: string;\n    readonly serverVersion?: AgriWorkbenchServerVersion | undefined;\n    readonly localDigest?: string | undefined;\n    readonly timeWindow?: {\n        readonly startTime: string;\n        readonly endTime: string;\n    } | undefined;\n    readonly dataBatch?: {\n        readonly forecastRunId?: string | undefined;\n        readonly datasetVersion?: string | undefined;\n    } | undefined;\n}',
+  },
+  {
+    name: 'AgriPlotGeoJsonCollection',
+    declaration: 'export interface AgriPlotGeoJsonCollection {\n    readonly type: \'FeatureCollection\';\n    readonly features: readonly AgriPlotGeoJsonFeature[];\n}',
+  },
+  {
+    name: 'AgriPlotGeoJsonFeature',
+    declaration: 'export interface AgriPlotGeoJsonFeature {\n    readonly type: \'Feature\';\n    readonly geometry: Readonly<{\n        readonly type: \'Polygon\';\n        readonly coordinates: readonly (readonly (readonly [\n            number,\n            number\n        ])[])[];\n    }>;\n    readonly properties: Readonly<Record<string, JsonValue>>;\n}',
+  },
+  {
+    name: 'AgriPlotId',
+    declaration: 'export type AgriPlotId = Branded<\'AgriPlotId\'>;',
+  },
+  {
+    name: 'AgriPlotSummary',
+    declaration: 'export interface AgriPlotSummary {\n    readonly plotId: string;\n    readonly plotName: string;\n    readonly town: string;\n    readonly village: string;\n    readonly areaMu: number;\n    readonly cropType: string;\n    readonly variety: string;\n    readonly primaryStationId: string;\n    readonly stationRelationStatus?: \'confirmed\' | \'pending\';\n    readonly enterpriseName: string | null;\n    readonly sowingDate: string | null;\n    readonly expectedHarvestDate: string | null;\n    readonly dataSource: string | null;\n}',
+  },
+  {
+    name: 'AgriProductDiffItem',
+    declaration: 'export interface AgriProductDiffItem {\n    readonly sectionCode: string;\n    readonly title: string;\n    readonly aiBody: string;\n    readonly editedBody: string;\n    readonly changed: boolean;\n}',
+  },
+  {
+    name: 'AgriProductExportResult',
+    declaration: 'export interface AgriProductExportResult {\n    readonly productId: string;\n    readonly format: \'docx\' | \'pdf\';\n    readonly filename: string;\n    readonly dataUrl: string;\n}',
+  },
+  {
+    name: 'AgriProductReviewLog',
+    declaration: 'export interface AgriProductReviewLog {\n    readonly reviewId: string;\n    readonly versionNo: number;\n    readonly fromStatus: string;\n    readonly toStatus: string;\n    readonly action: string;\n    readonly comment: string | null;\n    readonly actorId: string;\n    readonly createdAt: string | null;\n}',
+  },
+  {
+    name: 'AgriProductSection',
+    declaration: 'export interface AgriProductSection {\n    readonly section_code: string;\n    readonly title: string;\n    readonly body: string;\n}',
+  },
+  {
+    name: 'AgriProductVersion',
+    declaration: 'export interface AgriProductVersion {\n    readonly versionId: string;\n    readonly versionNo: number;\n    readonly aiSections: readonly AgriProductSection[];\n    readonly editedSections: readonly AgriProductSection[];\n    readonly diff: readonly AgriProductDiffItem[];\n    readonly factSnapshot: Readonly<Record<string, JsonValue>>;\n    readonly knowledgeCitations: readonly Readonly<Record<string, JsonValue>>[];\n    readonly contentSha256: string;\n    readonly isFrozen: boolean;\n    readonly editorId: string;\n    readonly createdAt: string | null;\n}',
+  },
+  {
+    name: 'AgriProposalStatus',
+    declaration: 'export type AgriProposalStatus = \'pending\' | \'staged\' | \'saved\' | \'rejected\' | \'stale\';',
+  },
+  {
+    name: 'AgriProposalStatusRecord',
+    declaration: 'export interface AgriProposalStatusRecord {\n    readonly proposalId: string;\n    readonly targetKind: AgriWorkbenchProposalTargetKind;\n    readonly targetId: string;\n    readonly subTargetKey?: string | undefined;\n    readonly baseLockVersion?: number | undefined;\n    readonly baseLocalDigest?: string | undefined;\n    readonly status: AgriProposalStatus;\n    readonly savedVersionNo?: number | undefined;\n    readonly savedLockVersion?: number | undefined;\n    readonly updatedAt: number;\n}',
+  },
+  {
+    name: 'AgriPublishJob',
+    declaration: 'export interface AgriPublishJob {\n    readonly jobId: string;\n    readonly idempotencyKey: string;\n    readonly versionNo: number;\n    readonly channel: string;\n    readonly status: string;\n    readonly receiptId: string | null;\n    readonly completedAt: string | null;\n}',
+  },
+  {
+    name: 'AgriQaFeedbackResult',
+    declaration: 'export interface AgriQaFeedbackResult {\n    readonly feedbackId: string;\n    readonly taskId: string;\n    readonly rating: string;\n    readonly triageStatus: string;\n}',
+  },
+  {
+    name: 'AgriQaManualTicketResult',
+    declaration: 'export interface AgriQaManualTicketResult {\n    readonly ticketId: string;\n    readonly receiptNo: string;\n    readonly taskId: string;\n    readonly riskCategory: string;\n    readonly status: string;\n}',
+  },
+  {
+    name: 'AgriRefreshMode',
+    declaration: 'export type AgriRefreshMode = \'manual\' | \'hourly\';',
+  },
+  {
+    name: 'AgriRegionalMapSelection',
+    declaration: 'export interface AgriRegionalMapSelection {\n    readonly assessmentIds: readonly string[];\n    readonly unassessedPlotIds: readonly string[];\n}',
+  },
+  {
+    name: 'AgriRiskAssessmentResult',
+    declaration: 'export interface AgriRiskAssessmentResult {\n    readonly plotId: string;\n    readonly stationId: string;\n    readonly growthStage: AgriGrowthStageInfo;\n    readonly riskType: AgriRiskType;\n    readonly riskLevel: string;\n    readonly maxTemperatureC: number;\n    readonly minTemperatureC: number | null;\n    readonly maxWindSpeedMs: number | null;\n    readonly maxHourlyPrecipitationMm: number | null;\n    readonly thresholdC: number | null;\n    readonly thresholds: AgriThresholdClause[];\n    readonly continuousHours: number;\n    readonly riskStart: string | null;\n    readonly riskEnd: string | null;\n    readonly ruleIds: string[];\n    readonly ruleVersion: string | null;\n    readonly ruleAuthority: string | null;\n    readonly ruleParameterStatus: string | null;\n    readonly forecastRunId: string;\n    readonly datasetRef: string;\n    readonly reportTemplateId: string;\n    readonly issueTime: string;\n    readonly hours: number;\n    readonly forecastRows: AgriForecastPoint[];\n    readonly evidence: AgriEvidenceItem[];\n    readonly sourceKind: \'mock\' | \'real\';\n    readonly datasetVersion: string | null;\n    readonly traceId: string;\n}',
+  },
+  {
+    name: 'AgriRiskEvaluationResult',
+    declaration: 'export interface AgriRiskEvaluationResult {\n    readonly assessmentId: string;\n    readonly plotId: string;\n    readonly stationId: string | null;\n    readonly growthRecordId: string | null;\n    readonly growthStage: string | null;\n    readonly forecastRunId: string | null;\n    readonly windowStart: string | null;\n    readonly windowEnd: string | null;\n    readonly windowHours: number;\n    readonly overallStatus: \'evaluated\' | \'pending_missing_data\' | string;\n    readonly overallRiskLevel: string;\n    readonly hasConflict: boolean;\n    readonly conflictDetails: readonly Readonly<Record<string, JsonValue>>[];\n    readonly triggeredRules: readonly AgriTriggeredRuleSummary[];\n    readonly missingElements: readonly string[];\n    readonly metricsSummary: Readonly<Record<string, JsonValue>>;\n    readonly parameterStatus: string;\n    readonly traceId: string;\n    readonly evidence: readonly AgriEvidenceItem[];\n}',
+  },
+  {
+    name: 'AgriRiskRuleCreateRequest',
+    declaration: 'export interface AgriRiskRuleCreateRequest {\n    readonly ruleId?: string;\n    readonly version?: string;\n    readonly ruleName: string;\n    readonly hazard: string;\n    readonly cropType?: string;\n    readonly applicableStages?: readonly string[];\n    readonly conditions: Readonly<Record<string, JsonValue>>;\n    readonly riskLevel?: string;\n    readonly recommendationCodes?: readonly string[];\n    readonly priority?: number;\n    readonly parameterStatus?: string;\n    readonly thresholdSource?: Readonly<Record<string, JsonValue>>;\n    readonly reviewStatus?: string;\n    readonly enabled?: boolean;\n}',
+  },
+  {
+    name: 'AgriRiskRuleItem',
+    declaration: 'export interface AgriRiskRuleItem {\n    readonly ruleId: string;\n    readonly version: string;\n    readonly ruleName: string;\n    readonly hazard: string;\n    readonly hazardLabel: string;\n    readonly riskLevel: string;\n    readonly enabled: boolean;\n    readonly parameterStatus: string;\n    readonly applicableStages: readonly string[];\n    readonly conditions: Readonly<Record<string, JsonValue>>;\n    readonly priority?: number;\n    readonly recommendationCodes?: readonly string[];\n    readonly thresholdSource?: Readonly<Record<string, JsonValue>>;\n    readonly reviewStatus?: string;\n    readonly updatedAt?: string | null;\n}',
+  },
+  {
+    name: 'AgriRiskRulePatch',
+    declaration: 'export interface AgriRiskRulePatch {\n    readonly ruleName?: string | undefined;\n    readonly applicableStages?: readonly string[] | undefined;\n    readonly conditions?: Readonly<Record<string, JsonValue>> | undefined;\n    readonly riskLevel?: string | undefined;\n    readonly recommendationCodes?: readonly string[] | undefined;\n    readonly priority?: number | undefined;\n    readonly parameterStatus?: string | undefined;\n    readonly thresholdSource?: Readonly<Record<string, JsonValue>> | undefined;\n    readonly reviewStatus?: string | undefined;\n    readonly enabled?: boolean | undefined;\n}',
+  },
+  {
+    name: 'AgriRiskType',
+    declaration: 'export type AgriRiskType = \'heat_stress\' | \'low_temperature\' | \'wind_rain_lodging\';',
+  },
+  {
+    name: 'AgriRuleReplayResult',
+    declaration: 'export interface AgriRuleReplayResult {\n    readonly ruleId: string;\n    readonly ruleName: string;\n    readonly hazard: string;\n    readonly riskLevel: string;\n    readonly status: string;\n    readonly detail: string;\n}',
+  },
+  {
+    name: 'AgriServiceProduct',
+    declaration: 'export interface AgriServiceProduct {\n    readonly productId: string;\n    readonly templateId: string;\n    readonly templateVersion?: string | null;\n    readonly productType: string;\n    readonly audience: AgriAudience;\n    readonly sourceProductId?: string | null;\n    readonly bundleGroupId?: string | null;\n    readonly title: string;\n    readonly status: \'draft\' | \'pending_review\' | \'returned\' | \'approved\' | \'published\' | \'voided\' | string;\n    readonly currentVersionNo: number;\n    readonly lockVersion: number;\n    readonly contentSha256: string;\n    readonly assessmentId: string | null;\n    readonly mapArtifactIds: readonly string[];\n    readonly createdBy: string;\n    readonly approvedBy: string | null;\n    readonly approvedAt: string | null;\n    readonly publishedAt: string | null;\n    readonly voidReason: string | null;\n    readonly currentVersion: AgriProductVersion | null;\n    readonly reviewLogs: readonly AgriProductReviewLog[];\n    readonly publishJobs: readonly AgriPublishJob[];\n}',
+  },
+  {
+    name: 'AgriServiceTemplateCreateRequest',
+    declaration: 'export interface AgriServiceTemplateCreateRequest {\n    readonly templateId?: string;\n    readonly version?: string;\n    readonly templateName: string;\n    readonly reportType: string;\n    readonly sections: readonly Readonly<Record<string, JsonValue>>[];\n    readonly variables: Readonly<Record<string, JsonValue>>;\n    readonly requiredFields: readonly string[];\n    readonly reviewStatus?: string;\n}',
+  },
+  {
+    name: 'AgriServiceTemplateItem',
+    declaration: 'export interface AgriServiceTemplateItem {\n    readonly templateId: string;\n    readonly version: string;\n    readonly templateName: string;\n    readonly reportType: string;\n    readonly requiredFields: readonly string[];\n    readonly variables: Readonly<Record<string, JsonValue>>;\n    readonly sections: readonly Readonly<Record<string, JsonValue>>[];\n    readonly reviewRequired: boolean;\n    readonly reviewStatus: string;\n    readonly updatedAt?: string | null;\n}',
+  },
+  {
+    name: 'AgriServiceTemplatePatchRequest',
+    declaration: 'export interface AgriServiceTemplatePatchRequest {\n    readonly templateName?: string;\n    readonly sections?: readonly Readonly<Record<string, JsonValue>>[];\n    readonly variables?: Readonly<Record<string, JsonValue>>;\n    readonly requiredFields?: readonly string[];\n    readonly reviewStatus?: string;\n}',
+  },
+  {
+    name: 'AgriStationHealth',
+    declaration: 'export type AgriStationHealth = \'normal\' | \'warning\' | \'danger\' | \'offline\' | \'no_data\';',
+  },
+  {
+    name: 'AgriStationId',
+    declaration: 'export type AgriStationId = Branded<\'AgriStationId\'>;',
+  },
+  {
+    name: 'AgriStationSummary',
+    declaration: 'export interface AgriStationSummary {\n    readonly stationId: string;\n    readonly stationName: string;\n    readonly longitude: number;\n    readonly latitude: number;\n    readonly snapshotTime: string;\n    readonly deviceStatus: string | null;\n    readonly status: AgriStationHealth;\n    readonly observedAt: string | null;\n    readonly latest: AgriMetricReadings | null;\n}',
+  },
+  {
+    name: 'AgriThematicMapArtifact',
+    declaration: 'export interface AgriThematicMapArtifact {\n    readonly artifactId: string;\n    readonly style: \'official_report\' | \'enterprise_brief\';\n    readonly mapType: string;\n    readonly title: string;\n    readonly element: string | null;\n    readonly gridId: string | null;\n    readonly assessmentId: string | null;\n    readonly region?: AgriRegionalMapSelection;\n    readonly validTime: string | null;\n    readonly issueTime: string | null;\n    readonly widthPx: number;\n    readonly heightPx: number;\n    readonly dpi: number;\n    readonly boundarySource: string;\n    readonly fileSha256: string;\n    readonly fileSizeBytes: number;\n    readonly imagePath: string;\n}',
+  },
+  {
+    name: 'AgriThematicMapImageResult',
+    declaration: 'export interface AgriThematicMapImageResult {\n    readonly artifactId: string;\n    readonly dataUrl: string;\n    readonly filename: string;\n    readonly sha256: string;\n}',
+  },
+  {
+    name: 'AgriThresholdClause',
+    declaration: 'export interface AgriThresholdClause {\n    readonly key: string;\n    readonly operator: string;\n    readonly value: number;\n}',
+  },
+  {
+    name: 'AgriTimeRange',
+    declaration: 'export interface AgriTimeRange {\n    readonly startTime: string;\n    readonly endTime: string;\n    readonly preset: \'24h\' | \'7d\' | \'custom\';\n}',
+  },
+  {
+    name: 'AgriTriggeredRuleSummary',
+    declaration: 'export interface AgriTriggeredRuleSummary {\n    readonly ruleId: string;\n    readonly ruleVersion: string;\n    readonly ruleName: string;\n    readonly hazard: string;\n    readonly hazardLabel: string;\n    readonly riskLevel: string;\n    readonly matchedStart: string | null;\n    readonly matchedEnd: string | null;\n    readonly matchedHours: number;\n    readonly matchedDays: number;\n    readonly peakValue: number | null;\n    readonly peakTime: string | null;\n    readonly detail: string;\n    readonly parameterStatus: string;\n    readonly recommendationCodes: string[];\n}',
+  },
+  {
+    name: 'AgriWarningsResult',
+    declaration: 'export interface AgriWarningsResult {\n    readonly warnings: AgriWeatherWarning[];\n    readonly traceId: string;\n}',
+  },
+  {
+    name: 'AgriWeatherWarning',
+    declaration: 'export interface AgriWeatherWarning {\n    readonly warningId: string;\n    readonly hazardType: string;\n    readonly severity: string;\n    readonly areaCode: string;\n    readonly areaName: string | null;\n    readonly issuedAt: string;\n    readonly expiresAt: string | null;\n    readonly status: string;\n    readonly headline: string;\n    readonly content: string;\n    readonly sourceKind: string;\n    readonly isMock: boolean;\n}',
+  },
+  {
+    name: 'AgriWorkbenchProposalInput',
+    declaration: 'export type AgriWorkbenchProposalInput = Omit<AgriProposalStatusRecord, \'updatedAt\'>;',
+  },
+  {
+    name: 'AgriWorkbenchProposalTargetKind',
+    declaration: 'export type AgriWorkbenchProposalTargetKind = \'product_section\' | \'rule_dsl\' | \'harvest_order\' | \'stage_calibration\';',
+  },
+  {
+    name: 'AgriWorkbenchRef',
+    declaration: 'export interface AgriWorkbenchRef {\n    readonly revision: number;\n}',
+  },
+  {
+    name: 'AgriWorkbenchServerVersion',
+    declaration: 'export interface AgriWorkbenchServerVersion {\n    readonly lockVersion?: number | undefined;\n    readonly versionNo?: number | undefined;\n    readonly contentSha256?: string | undefined;\n}',
+  },
+  {
+    name: 'AgriWorkbenchSnapshot',
+    declaration: 'export interface AgriWorkbenchSnapshot {\n    readonly revision: number;\n    readonly updatedAt: number;\n    readonly audience: AgriAudience;\n    readonly pinnedContext: AgriPinnedTaskContext | null;\n    readonly proposals: Readonly<Record<string, AgriProposalStatusRecord>>;\n}',
+  },
+  {
+    name: 'AgriWorkbenchTargetKind',
+    declaration: 'export type AgriWorkbenchTargetKind = \'plot\' | \'station\' | \'product\' | \'product_section\' | \'rule\' | \'knowledge_doc\';',
+  },
+  {
     name: 'AllowedModelRoute',
     declaration: 'export interface AllowedModelRoute {\n    readonly provider: string;\n    readonly model: string;\n}',
   },
@@ -7412,6 +8337,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'AnalyticsPreset',
     declaration: 'export type AnalyticsPreset = \'creator\' | \'ptc\' | \'minimal\' | \'standard\';',
+  },
+  {
+    name: 'AnnualPlanItem',
+    declaration: 'export interface AnnualPlanItem {\n    stage_code: string;\n    stage_name: string;\n    leaf_stage: string;\n    normal_start: string;\n    normal_end: string;\n    normal_window_label: string;\n    core_risks: string[];\n    limits?: Record<string, number | null> | undefined;\n    threshold_summary: string;\n    service_focus: string;\n    required_products: string[];\n    target_users: string[];\n}',
   },
   {
     name: 'AnonymousTranslationProvider',
@@ -8666,6 +9595,18 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface FinishReasonMap {\n    \'stop\': {\n        kind: \'stop\';\n    };\n    \'tool-calls\': {\n        kind: \'tool-calls\';\n    };\n    \'max-tokens\': {\n        kind: \'max-tokens\';\n    };\n    \'aborted\': {\n        kind: \'aborted\';\n        failure: LlmFailure;\n    };\n    \'error\': {\n        kind: \'error\';\n        failure: LlmFailure;\n    };\n}',
   },
   {
+    name: 'FloweringDailyCheck',
+    declaration: 'export interface FloweringDailyCheck {\n    readonly day: string;\n    readonly source: WeatherSeriesSource | null;\n    readonly sources: readonly WeatherSeriesSource[];\n    readonly state: GrowthWeather[\'state\'];\n    readonly triggers: readonly FloweringWeatherCheck[];\n    readonly checks: readonly FloweringWeatherCheck[];\n    readonly missing_fields: readonly string[];\n}',
+  },
+  {
+    name: 'FloweringPlotAnalysis',
+    declaration: 'export interface FloweringPlotAnalysis {\n    readonly plot_id: AgriPlotId;\n    readonly station_id: AgriStationId | null;\n    readonly forecast_scope: \'plot_grid\' | \'station\' | \'none\';\n    readonly overlap_start: string | null;\n    readonly overlap_end: string | null;\n    readonly overlap_days: number;\n    readonly risk_days: number;\n    readonly clear_days: number;\n    readonly watch_days: number;\n    readonly missing_days: number;\n    readonly risk_level: \'high\' | \'watch\' | \'clear\' | null;\n    readonly pollination_outcome: \'pending_field_verification\';\n    readonly window_complete: boolean;\n    readonly daily: readonly FloweringDailyCheck[];\n}',
+  },
+  {
+    name: 'FloweringWeatherCheck',
+    declaration: 'export interface FloweringWeatherCheck {\n    readonly key: string;\n    readonly label: string;\n    readonly value: number;\n    readonly limit: number;\n    readonly unit: string;\n    readonly operator: string;\n    readonly triggered: boolean;\n    readonly source: WeatherSeriesSource | null;\n    readonly source_id: AgriStationId | AgriPlotId | null;\n    readonly issued_at: string | null;\n}',
+  },
+  {
     name: 'ForgeActionFailure',
     declaration: 'export interface ForgeActionFailure {\n    readonly code: \'unauthenticated\' | \'stale\' | \'failed\' | \'unknown\';\n    readonly message: string;\n}',
   },
@@ -9168,6 +10109,74 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'GrantRecord',
     declaration: 'export interface GrantRecord {\n    readonly kind: \'grant\';\n    readonly payload: unknown;\n}',
+  },
+  {
+    name: 'GrowthAction',
+    declaration: 'export type GrowthAction = GrowthRules | {\n    kind: \'annual_plan\';\n    items: AnnualPlanItem[];\n} | {\n    kind: \'observation\';\n    plot_id: string;\n    role: string;\n    day: string;\n    mode: string;\n    stage: string;\n    percent: number | null;\n    source: string;\n    note: string;\n    reason: string;\n} | {\n    kind: \'decision\';\n    plot_id: string;\n    day: string;\n    verdict: string;\n    reason: string;\n} | {\n    kind: \'reminder\';\n    plot_id: string;\n    role: string;\n    day: string;\n    handled: boolean;\n    stage_code?: string | undefined;\n    onset?: string | undefined;\n} | {\n    kind: \'report\';\n    town: string;\n    day: string;\n    planned: number;\n    sown: number;\n    source: string;\n    reason: string;\n} | {\n    kind: \'excel\';\n    content: string;\n};',
+  },
+  {
+    name: 'GrowthAnalysisRange',
+    declaration: 'export interface GrowthAnalysisRange {\n    readonly year: number;\n    readonly start_day: string;\n    readonly end_day: string;\n    readonly as_of_day: string;\n    readonly revision: number;\n}',
+  },
+  {
+    name: 'GrowthFloweringQuery',
+    declaration: 'export interface GrowthFloweringQuery {\n    readonly year: number;\n    readonly as_of_day: string;\n    readonly revision: number;\n    readonly plot_ids: readonly AgriPlotId[];\n}',
+  },
+  {
+    name: 'GrowthFloweringResult',
+    declaration: 'export interface GrowthFloweringResult {\n    readonly year: number;\n    readonly as_of_day: string;\n    readonly version: string;\n    readonly items_by_id: Readonly<Record<AgriPlotId, FloweringPlotAnalysis>>;\n}',
+  },
+  {
+    name: 'GrowthInterval',
+    declaration: 'export interface GrowthInterval {\n    code: string;\n    start: string;\n    end: string;\n    observed: boolean;\n    source_kind: GrowthIntervalSource;\n    start_observed: boolean;\n    end_observed: boolean;\n    is_reference: boolean;\n}',
+  },
+  {
+    name: 'GrowthIntervalSource',
+    declaration: 'export type GrowthIntervalSource = \'field_observed\' | \'manual_verified\' | \'onset_confirmed\' | \'calendar_estimated\' | \'annual_plan_reference\' | \'missing\';',
+  },
+  {
+    name: 'GrowthLine',
+    declaration: 'export interface GrowthLine {\n    current: {\n        stage_code: string;\n        stage_name: string;\n        determination_method: string;\n        source: string;\n    } | null;\n    upcoming: GrowthInterval | null;\n    intervals: GrowthInterval[];\n    window: {\n        start: string;\n        end: string;\n        observed: boolean;\n        start_observed: boolean;\n        end_observed: boolean;\n    } | null;\n    handled: boolean;\n    reminder?: {\n        stage_code: string;\n        onset: string;\n        days_until: number;\n        source_kind: GrowthIntervalSource;\n        basis_revision: number;\n        handled: boolean;\n    } | undefined;\n    basis_revision?: number | undefined;\n    actual?: GrowthWeather | undefined;\n    forecast?: GrowthWeather | undefined;\n    reference?: boolean | undefined;\n    draft?: string | undefined;\n    statistics?: GrowthStatistics[] | undefined;\n    departure_days?: number | null | undefined;\n}',
+  },
+  {
+    name: 'GrowthMonitor',
+    declaration: 'export interface GrowthMonitor {\n    day: string;\n    version: number;\n    stages: Record<string, string>;\n    annual_plan?: AnnualPlanItem[] | undefined;\n    rules: GrowthRules;\n    variety_rules?: GrowthRules[] | undefined;\n    items_by_id: Record<string, GrowthPlot>;\n    reports: {\n        town: string;\n        planned: number;\n        sown: number;\n        day: string;\n        source: string;\n    }[];\n    history: Record<string, JsonValue>[];\n    permissions: {\n        write: boolean;\n        confirm: boolean;\n        configure: boolean;\n    };\n    template?: string | undefined;\n}',
+  },
+  {
+    name: 'GrowthPlot',
+    declaration: 'export interface GrowthPlot {\n    station_id?: AgriStationId | null | undefined;\n    statistics_source?: {\n        kind: \'mock\' | \'real\';\n        station_id: AgriStationId | null;\n        as_of_day: string;\n        unavailable_reason: \'permission_denied\' | \'source_unavailable\' | \'source_mismatch\' | \'station_unconfirmed\' | null;\n    } | undefined;\n    weather_source?: string | undefined;\n    flower_weather?: {\n        start: string;\n        end: string;\n        actual: GrowthWeather | null;\n        forecast: GrowthWeather | null;\n    } | undefined;\n    plot_id: string;\n    plot_name: string;\n    town: string;\n    enterprise: string | null;\n    variety: string | null;\n    area_mu: number | null;\n    mock: boolean;\n    sowing: string | null;\n    land_status: {\n        land_status: string;\n    } | null;\n    female: GrowthLine;\n    male: GrowthLine;\n    diagnosis: {\n        status: string;\n        difference: number | null;\n        overlap: number | null;\n        suggestion: string | null;\n    };\n}',
+  },
+  {
+    name: 'GrowthRules',
+    declaration: 'export interface GrowthRules {\n    variety?: string | undefined;\n    kind: \'rules\';\n    durations: number[];\n    male_delay: number;\n    pollen: number;\n    silk: number;\n    window: number;\n    minimum: number | null;\n    flower_risk_days_warn?: number | null | undefined;\n    flower_risk_days_high?: number | null | undefined;\n    flower_clear_days_min?: number | null | undefined;\n}',
+  },
+  {
+    name: 'GrowthStatistics',
+    declaration: 'export interface GrowthStatistics extends GrowthInterval {\n    days: number;\n    covered: number;\n    heat: number | null;\n    rain: number | null;\n    hot: number | null;\n}',
+  },
+  {
+    name: 'GrowthWeather',
+    declaration: 'export interface GrowthWeather {\n    state: \'risk\' | \'watch\' | \'unknown\' | \'clear\';\n    summary: string;\n}',
+  },
+  {
+    name: 'GrowthWeatherDetails',
+    declaration: 'export interface GrowthWeatherDetails {\n    readonly female: GrowthLine;\n    readonly male: GrowthLine;\n    readonly weather_source: string;\n    readonly flower_weather?: {\n        start: string;\n        end: string;\n        actual: GrowthWeather | null;\n        forecast: GrowthWeather | null;\n    } | undefined;\n}',
+  },
+  {
+    name: 'GrowthWeatherSeriesPoint',
+    declaration: 'export interface GrowthWeatherSeriesPoint {\n    readonly day: string;\n    readonly tmean: number | null;\n    readonly tmax: number | null;\n    readonly tmin: number | null;\n    readonly precipitation: number | null;\n    readonly wind_max: number | null;\n    readonly humidity_min: number | null;\n    readonly soil_moisture_min: number | null;\n    readonly soil_moisture_max: number | null;\n    readonly active_accumulated_temp_10c: number | null;\n    readonly missing_elements: readonly string[];\n    readonly element_issued_at: Readonly<Record<string, string>>;\n}',
+  },
+  {
+    name: 'GrowthWeatherSeriesQuery',
+    declaration: 'export type GrowthWeatherSeriesQuery = GrowthAnalysisRange & ({\n    readonly target_type: \'station\';\n    readonly target_id: AgriStationId;\n} | {\n    readonly target_type: \'plot\';\n    readonly target_id: AgriPlotId;\n});',
+  },
+  {
+    name: 'GrowthWeatherSeriesResult',
+    declaration: 'export interface GrowthWeatherSeriesResult {\n    readonly year: number;\n    readonly start_day: string;\n    readonly end_day: string;\n    readonly as_of_day: string;\n    readonly version: string;\n    readonly target_type: \'station\' | \'plot\';\n    readonly target_id: AgriStationId | AgriPlotId;\n    readonly station_id: AgriStationId | null;\n    readonly station_name: string | null;\n    readonly coverage_plot_ids: readonly AgriPlotId[];\n    readonly forecast_scope: \'plot_grid\' | \'station\' | \'none\';\n    readonly is_mock: boolean;\n    readonly available_elements: readonly string[];\n    readonly missing_elements: readonly string[];\n    readonly archive_unavailable_elements: readonly string[];\n    readonly series: readonly GrowthWeatherTrack[];\n    readonly plot_details: Readonly<Record<AgriPlotId, GrowthWeatherDetails>>;\n}',
+  },
+  {
+    name: 'GrowthWeatherTrack',
+    declaration: 'export interface GrowthWeatherTrack {\n    readonly source: WeatherSeriesSource;\n    readonly source_id: AgriStationId | AgriPlotId;\n    readonly issued_at: string | null;\n    readonly points: readonly GrowthWeatherSeriesPoint[];\n}',
   },
   {
     name: 'HarnessError',
@@ -11164,6 +12173,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ReviewVerdict',
     declaration: 'export type ReviewVerdict = \'approved\' | \'changes-requested\' | \'commented\' | \'dismissed\';',
+  },
+  {
+    name: 'Role',
+    declaration: 'export type Role = \'female\' | \'male\';',
   },
   {
     name: 'RpcId',
@@ -13376,6 +14389,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'VoiceSelection',
     declaration: 'export interface VoiceSelection {\n    readonly voice: string;\n}',
+  },
+  {
+    name: 'WeatherSeriesSource',
+    declaration: 'export type WeatherSeriesSource = \'station_daily_archive\' | \'station_hourly_obs\' | \'station_forecast\' | \'plot_grid_forecast\';',
   },
   {
     name: 'WebAdmission',

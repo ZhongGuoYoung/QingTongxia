@@ -10,6 +10,9 @@ const ESC_SEQUENCE = /\u001B[@-_]/gu
 const CONTROL_CHARACTER = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/gu
 /** Directional and invisible controls that can make a displayed title deceptive. */
 const DIRECTIONAL_CONTROL = /[\u200B\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFEFF]/gu
+/** Internal serialized agricultural context pointers and unsaved-draft tags embedded in prompts. */
+const UNSAVED_DRAFT_BLOCK = /<unsaved-section-draft\b[^>]*>[\s\S]*?<\/unsaved-section-draft>/gu
+const AGRI_CONTEXT_BLOCK = /\[agri-context\b[^\]]*\]/gu
 
 /** Reject an invalid public text limit. */
 function assertPositiveInteger(name: string, value: number): void {
@@ -69,6 +72,9 @@ export function normalizeSessionTitle(input: string, maxBytes: number): string {
  */
 export function fallbackSessionTitle(input: string, maxWords: number, maxBytes: number): string {
   assertPositiveInteger('maxWords', maxWords)
-  const words = cleanTitleText(input).split(' ').filter(Boolean).slice(0, maxWords)
+  const visible = input
+    .replace(UNSAVED_DRAFT_BLOCK, ' ')
+    .replace(AGRI_CONTEXT_BLOCK, ' ')
+  const words = cleanTitleText(visible).split(' ').filter(Boolean).slice(0, maxWords)
   return truncateTitleUtf8(words.join(' '), maxBytes).trimEnd()
 }

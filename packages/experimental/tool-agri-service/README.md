@@ -25,6 +25,8 @@ Use this experimental package to run agricultural-weather queries against the in
 <a id="use-this-package"></a>
 ## Use this package
 
+Use `get_growth_stage_topic` with a plot and date for both parents, upcoming stages, flowering intervals and the review status. Treat a threshold suggestion as advisory. Each window marks observed endpoints separately.
+
 Start the FastAPI service first, then mount the plugin in a composition that provides `ctx.tools`, `ctx.sessionProjections`, and `ctx.agriDashboard`:
 
 ```yaml
@@ -105,8 +107,9 @@ Forecast and report tools keep full hourly rows and report data in persisted pre
 
 The schema prefix remains stable while package configuration and tool descriptions are unchanged. Result data appends after that reusable prefix.
 
-<a id="known-limitations-and-deferred-work"></a>
 ## Known Limitations and Deferred Work
+
+<a id="known-limitations-and-deferred-work"></a>
 
 - **Demo scope** — the service expects the unified Qingtongxia mock dataset and marks generated reports as simulated data requiring human review.
 - **External service** — tools fail when the configured FastAPI service is unavailable or returns an invalid response.

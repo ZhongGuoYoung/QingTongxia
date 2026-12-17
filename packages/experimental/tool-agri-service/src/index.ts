@@ -226,7 +226,17 @@ const observationStatisticsSchema = z.object({
   complete: z.boolean(), metrics: z.record(z.string(), extremeSchema.nullable()), precipitation_sum_mm: z.number().nullable(),
 }).strict()
 
+const parentStageSchema = z.object({
+  current: z.object({ stage_name: z.string(), determination_method: z.string() }).nullable(),
+  upcoming: z.object({ code: z.string(), start: z.string() }).nullable(),
+  window: z.object({ start: z.string(), end: z.string(), start_observed: z.boolean(), end_observed: z.boolean() }).nullable(),
+})
 const stageSchema = z.object({
+  female: parentStageSchema.optional(),
+  male: parentStageSchema.optional(),
+  diagnosis: z.object({ status: z.string(), overlap: z.number().nullable(), difference: z.number().nullable(), suggestion: z.string().nullable() }).optional(),
+  growth_version: z.number().optional(),
+  is_mock: z.boolean().optional(),
   growth_record_id: z.string(),
   plot_id: z.string(),
   stage_code: z.string(),
@@ -1173,7 +1183,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
       if (args.date !== undefined) query.set('date', args.date)
       if (args.trace_id !== undefined) query.set('trace_id', args.trace_id)
       const suffix = query.size === 0 ? '' : `?${query.toString()}`
-      const result = await get(resolved.baseUrl, `/api/v1/plots/${encoded(args.plot_id)}/growth-stage${suffix}`, exec.signal, resolved.requestTimeoutMs, envelopeSchema(stageSchema))
+      const result = await get(resolved.baseUrl, `/api/v1/plots/${encoded(args.plot_id)}/growth-stage${suffix}`, exec.signal, resolved.requestTimeoutMs, envelopeSchema(stageSchema), ctx.agriDashboard.businessAuthorization(resolved.baseUrl))
       return meta(`${result.data.plot_id} 在 ${result.data.effective_date} 处于${result.data.stage_name}（${result.data.stage_code}），growth_record_id=${result.data.growth_record_id}。trace_id=${result.trace_id}；${sourceDetails(result)}。依据：${citations(result.evidence)}`, [])
     },
   }))
@@ -1347,7 +1357,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
       description: '读取气象站目录、坐标、状态和最新观测时刻，供筛选站点和检查数据时效。',
       parameters: {},
       output: dataOutput,
-      execute: (_args, exec) => read("/api/v1/weather/stations", exec.signal, dataEnvelope),
+      execute: (_args, exec) => read('/api/v1/weather/stations', exec.signal, dataEnvelope),
     }),
     defineTool({
       name: 'get_agri_data_availability',
@@ -1666,27 +1676,27 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
   ctx.inject(['ptcRuntime'], (owner) => {
     owner.effect(() => {
       const registry = new PtcToolRegistry(owner, {
-      name: 'run_agri_analysis',
-      runtime: owner.ptcRuntime,
-      description: [
-        '运行临时 TypeScript 程序，组合农业数据、规则和自定义统计。区域风险图、跨地块汇总和分析追问优先用本工具。',
-        '先用 get_agri_data_availability({}) 核对时段。脚本内只能调用本描述列出的绑定工具；目录中的其他工具（如 get_weather_forecast、evaluate_agri_risk、get_station_observations）不在脚本命名空间，须作为独立工具直接调用。目录+脚本双用绑定（详细参数见同名目录工具）：list_agri_stations、get_agri_data_availability、get_official_weather_warnings、list_weather_grids、read_grid_point_forecast（可选 start_time/end_time 时间窗）、list_plots、read_forecast、assess_plot、read_assessment、present_agri_analysis。仅限脚本（不在目录）：read_weather_grid_slice({grid_id,valid_time})、read_observations({station_id,start_time,end_time})、list_knowledge_documents({search?,page?,page_size?})、read_knowledge_document({document_id})、read_knowledge_chunks({document_id,page?,page_size?,level?:child|parent})、read_agri_risk_rules({hazard?,stage?,enabled?})、search_knowledge_archive({query,top_k?})、search_case_archive({query,top_k?})、read_case_archive({case_id})、read_case_archive_source({case_id,document_id})。',
-        '保留每个要素真实时间和步长，按有效时间组合，缺测保留空值。实况格点用 list_weather_grids 目录的 grid_id 与 valid_times 逐批调用 read_weather_grid_slice，统计时只使用有数据的时刻。',
-        '最低温、最高温、极值出现时间和累计量优先使用 tools.get_station_statistics({station_id,start_time,end_time})，统计结果取.data；自定义统计才读取逐时记录，过滤非正常质量与空值。',
-        '通过 await tools 调用 get_plot_details({plot_id}) 确认单地块并读取 message 摘要；list_plots({})、read_forecast({plot_id,hours})、read_observations({station_id,start_time,end_time})、assess_plot({plot_id,hours?,hazards?}) 和 read_assessment({assessment_id}) 返回结果取 .data。',
-        '绑定返回结构速查（均取 .data，缺测为 null，直接按此写代码，不要再写脚本探结构）：list_plots → 数组[].properties{plot_id,plot_name,town}；read_forecast → {valid_from,valid_to,row_count,rows[]}，rows[]{valid_time,temperature_c,temperature_max_c,temperature_min_c,precipitation_mm,wind_speed_ms,relative_humidity_pct,visibility_km,quality_flag}；read_grid_point_forecast → {rows[],series}，rows[]{time,temperature,temperatureMax,temperatureMin,precipitation,humidity,windSpeed}，series{产品:[{time,value}]}；get_station_statistics → {metrics{要素:{minimum,minimum_time,maximum,maximum_time}},precipitation_sum_mm,valid_count,complete}；assess_plot/read_assessment → {assessment_id,overall_status,overall_risk_level,missing_elements,window_start,window_end}；read_weather_grid_slice → {valid_time,lons[],lats[],values[][],value_kind}，values 为 lats×lons 矩阵，风产品另有 u[][]/v[][]；list_knowledge_documents → {items[],total,page,page_size}，items[]{document_id,title,category,lifecycle_status,is_searchable}；read_knowledge_document → {document,jobs,review_logs}；read_knowledge_chunks → {items[],total,page,page_size}，items[]{knowledge_id,title_path,content}；read_agri_risk_rules → {rules[]}，rules[]{rule_id,version,hazard,applicable_stages,conditions,risk_level,enabled}；search_knowledge_archive → {evidence[]}，evidence[]{rank,id,content,stage_code,disaster_type_code,region,source:{document_id,document_topic}}。',
-        '知识问答优先用目录工具 search_agrometeorological_knowledge；search_knowledge_archive 需后端检索管线，未启用时明确失败，不得伪造检索结果。',
-        '范例（逐块三日气温聚合，照此结构写）：const plots=(await tools.list_plots({})).data; const out=[]; for(const p of plots){ const rows=(await tools.read_forecast({plot_id:p.properties.plot_id,hours:72})).data.rows; const byDay={}; for(const r of rows){ if(r.quality_flag!=="normal") continue; const d=r.valid_time.slice(0,10); (byDay[d]??=[]).push(r); } for(const [d,rs] of Object.entries(byDay)){ const t=rs.map(r=>r.temperature_c).filter(v=>v!==null); out.push({plot:p.properties.plot_id,date:d,tmax:t.length?Math.max(...t):null,tmin:t.length?Math.min(...t):null}); } } await tools.present_agri_analysis({title:"逐块三日气温",summary:"缺测保留null",columns:[{key:"plot",label:"地块"},{key:"date",label:"日期"},{key:"tmax",label:"最高温℃"},{key:"tmin",label:"最低温℃"}],rows:out});',
-        '只说“出一个风险图”时，以当前有权查看的已接入地块为范围，不追问选哪块地。',
-        '在同一段程序中从 list_plots 的 data[].properties 读取 plot_id、plot_name、town，逐块评估并记录失败。',
-        '评估 data 含 assessment_id、overall_status、overall_risk_level、missing_elements、window_start 和 window_end。',
-        'overall_status 为 pending_missing_data 时显示缺测待核。有已命中风险和缺测要素时，保留已判等级并标明缺测要素。评估失败的地块单独记录。',
-        '区域风险图默认同时交付地块明细 CSV。用 node:fs/promises 的 writeFile 在会话目录写入带 UTF-8 BOM 的新文件，逐字段转义。',
-        'inspect 只输出汇总、评估编号、未完成地块和文件路径，避免输出全部地块坐标或时序。',
-        '自定义统计交付时，在同一段程序内调用 tools.present_agri_analysis 提交列、行、图表类型和来源说明，在网页显示可下载图表；不要把行数据抄进独立工具参数。行包含plot_id时可定位地块，time_key可联动真实时间轴。',
-        '脚本结束后，调用 render_agri_thematic_map 传入 assessment_ids 和 unassessed_plot_ids，再用 present 交付 CSV。',
-        '追问只改变筛选或分组时，用 read_assessment 读取上一轮编号，保留原评估时段。',
-      ].join(' '),
+        name: 'run_agri_analysis',
+        runtime: owner.ptcRuntime,
+        description: [
+          '运行临时 TypeScript 程序，组合农业数据、规则和自定义统计。区域风险图、跨地块汇总和分析追问优先用本工具。',
+          '先用 get_agri_data_availability({}) 核对时段。脚本内只能调用本描述列出的绑定工具；目录中的其他工具（如 get_weather_forecast、evaluate_agri_risk、get_station_observations）不在脚本命名空间，须作为独立工具直接调用。目录+脚本双用绑定（详细参数见同名目录工具）：list_agri_stations、get_agri_data_availability、get_official_weather_warnings、list_weather_grids、read_grid_point_forecast（可选 start_time/end_time 时间窗）、list_plots、read_forecast、assess_plot、read_assessment、present_agri_analysis。仅限脚本（不在目录）：read_weather_grid_slice({grid_id,valid_time})、read_observations({station_id,start_time,end_time})、list_knowledge_documents({search?,page?,page_size?})、read_knowledge_document({document_id})、read_knowledge_chunks({document_id,page?,page_size?,level?:child|parent})、read_agri_risk_rules({hazard?,stage?,enabled?})、search_knowledge_archive({query,top_k?})、search_case_archive({query,top_k?})、read_case_archive({case_id})、read_case_archive_source({case_id,document_id})。',
+          '保留每个要素真实时间和步长，按有效时间组合，缺测保留空值。实况格点用 list_weather_grids 目录的 grid_id 与 valid_times 逐批调用 read_weather_grid_slice，统计时只使用有数据的时刻。',
+          '最低温、最高温、极值出现时间和累计量优先使用 tools.get_station_statistics({station_id,start_time,end_time})，统计结果取.data；自定义统计才读取逐时记录，过滤非正常质量与空值。',
+          '通过 await tools 调用 get_plot_details({plot_id}) 确认单地块并读取 message 摘要；list_plots({})、read_forecast({plot_id,hours})、read_observations({station_id,start_time,end_time})、assess_plot({plot_id,hours?,hazards?}) 和 read_assessment({assessment_id}) 返回结果取 .data。',
+          '绑定返回结构速查（均取 .data，缺测为 null，直接按此写代码，不要再写脚本探结构）：list_plots → 数组[].properties{plot_id,plot_name,town}；read_forecast → {valid_from,valid_to,row_count,rows[]}，rows[]{valid_time,temperature_c,temperature_max_c,temperature_min_c,precipitation_mm,wind_speed_ms,relative_humidity_pct,visibility_km,quality_flag}；read_grid_point_forecast → {rows[],series}，rows[]{time,temperature,temperatureMax,temperatureMin,precipitation,humidity,windSpeed}，series{产品:[{time,value}]}；get_station_statistics → {metrics{要素:{minimum,minimum_time,maximum,maximum_time}},precipitation_sum_mm,valid_count,complete}；assess_plot/read_assessment → {assessment_id,overall_status,overall_risk_level,missing_elements,window_start,window_end}；read_weather_grid_slice → {valid_time,lons[],lats[],values[][],value_kind}，values 为 lats×lons 矩阵，风产品另有 u[][]/v[][]；list_knowledge_documents → {items[],total,page,page_size}，items[]{document_id,title,category,lifecycle_status,is_searchable}；read_knowledge_document → {document,jobs,review_logs}；read_knowledge_chunks → {items[],total,page,page_size}，items[]{knowledge_id,title_path,content}；read_agri_risk_rules → {rules[]}，rules[]{rule_id,version,hazard,applicable_stages,conditions,risk_level,enabled}；search_knowledge_archive → {evidence[]}，evidence[]{rank,id,content,stage_code,disaster_type_code,region,source:{document_id,document_topic}}。',
+          '知识问答优先用目录工具 search_agrometeorological_knowledge；search_knowledge_archive 需后端检索管线，未启用时明确失败，不得伪造检索结果。',
+          '范例（逐块三日气温聚合，照此结构写）：const plots=(await tools.list_plots({})).data; const out=[]; for(const p of plots){ const rows=(await tools.read_forecast({plot_id:p.properties.plot_id,hours:72})).data.rows; const byDay={}; for(const r of rows){ if(r.quality_flag!=="normal") continue; const d=r.valid_time.slice(0,10); (byDay[d]??=[]).push(r); } for(const [d,rs] of Object.entries(byDay)){ const t=rs.map(r=>r.temperature_c).filter(v=>v!==null); out.push({plot:p.properties.plot_id,date:d,tmax:t.length?Math.max(...t):null,tmin:t.length?Math.min(...t):null}); } } await tools.present_agri_analysis({title:"逐块三日气温",summary:"缺测保留null",columns:[{key:"plot",label:"地块"},{key:"date",label:"日期"},{key:"tmax",label:"最高温℃"},{key:"tmin",label:"最低温℃"}],rows:out});',
+          '只说“出一个风险图”时，以当前有权查看的已接入地块为范围，不追问选哪块地。',
+          '在同一段程序中从 list_plots 的 data[].properties 读取 plot_id、plot_name、town，逐块评估并记录失败。',
+          '评估 data 含 assessment_id、overall_status、overall_risk_level、missing_elements、window_start 和 window_end。',
+          'overall_status 为 pending_missing_data 时显示缺测待核。有已命中风险和缺测要素时，保留已判等级并标明缺测要素。评估失败的地块单独记录。',
+          '区域风险图默认同时交付地块明细 CSV。用 node:fs/promises 的 writeFile 在会话目录写入带 UTF-8 BOM 的新文件，逐字段转义。',
+          'inspect 只输出汇总、评估编号、未完成地块和文件路径，避免输出全部地块坐标或时序。',
+          '自定义统计交付时，在同一段程序内调用 tools.present_agri_analysis 提交列、行、图表类型和来源说明，在网页显示可下载图表；不要把行数据抄进独立工具参数。行包含plot_id时可定位地块，time_key可联动真实时间轴。',
+          '脚本结束后，调用 render_agri_thematic_map 传入 assessment_ids 和 unassessed_plot_ids，再用 present 交付 CSV。',
+          '追问只改变筛选或分组时，用 read_assessment 读取上一轮编号，保留原评估时段。',
+        ].join(' '),
       })
       for (const tool of bindings) owner.effect(() => registry.register(tool))
       return owner.tools.include(registry)
@@ -1722,7 +1732,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
       obs_lookback_hours: { type: 'integer', default: 0, description: '向前拼接历史实况小时数（默认0，纯未来窗口；仅在用户明确要求结合过去实况时传入）。' },
       hazards: {
         type: 'array',
-        items: { type: 'string', enum: ['heat_stress', 'continuous_rain', 'high_wind', 'heavy_rain', 'drought', 'early_frost'] },
+        items: { type: 'string', enum: ['heat_stress', 'continuous_rain', 'high_wind', 'heavy_rain', 'drought', 'early_frost', 'low_temperature', 'wind_rain_lodging'] },
         description: '可选灾种列表；省略时评估全部适用六类灾害。',
       },
       growth_stage: { type: 'string', description: '可选生育期代码。' },
@@ -1936,7 +1946,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
 
   ctx.tools.register(defineTool({
     name: 'get_growth_stage_topic',
-    description: '查询制种玉米指定地块的当前生育期专题信息（生育期名称、起止日期、敏感灾害提示）。',
+    description: '按地块和日期查询生育期、父母本下一阶段、散粉与吐丝时段、重叠天数和人工核定状态。',
     parameters: {
       plot_id: { type: 'string', required: true, description: '地块编号。' },
       date: { type: 'string', description: '可选查询日期 YYYY-MM-DD。' },
@@ -1950,10 +1960,16 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
         exec.signal,
         resolved.requestTimeoutMs,
         envelopeSchema(stageSchema),
+        ctx.agriDashboard.businessAuthorization(resolved.baseUrl),
       )
       const s = result.data
+      const detail = s.diagnosis === undefined ? '' : JSON.stringify({
+        查询日: s.effective_date, 版本: s.growth_version, 模拟: s.is_mock || result.source_kind === 'mock',
+        母本吐丝: s.female, 父本散粉: s.male, 花期: s.diagnosis,
+        口径: 'observed 为实测标记，false 为预计。difference 为吐丝减散粉始期天数，overlap 含首尾。suggestion 仅供参考，pending 待核定，missing 缺资料。',
+      })
       return meta(
-        `${s.plot_id} 当前生育期专题：${s.stage_name}（${s.stage_code}），时段 ${s.start_date} 至 ${s.end_date}；trace_id=${result.trace_id}。`,
+        `${s.plot_id} 当前生育期专题：${s.stage_name}（${s.stage_code}），时段 ${s.start_date} 至 ${s.end_date}；trace_id=${result.trace_id}。${detail}`,
         [],
         { [`growth_topic:${s.plot_id}`]: s },
       )
@@ -2087,19 +2103,19 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     },
   }))
 
-function computeSectionDigest(text: string): string {
-  const normalized = text.replace(/\r\n/gu, '\n')
-  let h1 = 0x811c9dc5
-  let h2 = 0x9e3779b9
-  for (let i = 0; i < normalized.length; i += 1) {
-    const ch = normalized.charCodeAt(i)
-    h1 ^= ch
-    h1 = Math.imul(h1, 0x01000193)
-    h2 ^= (ch + (i & 0xff))
-    h2 = Math.imul(h2, 0x85ebca6b)
+  function computeSectionDigest(text: string): string {
+    const normalized = text.replace(/\r\n/gu, '\n')
+    let h1 = 0x811c9dc5
+    let h2 = 0x9e3779b9
+    for (let i = 0; i < normalized.length; i += 1) {
+      const ch = normalized.charCodeAt(i)
+      h1 ^= ch
+      h1 = Math.imul(h1, 0x01000193)
+      h2 ^= (ch + (i & 0xff))
+      h2 = Math.imul(h2, 0x85ebca6b)
+    }
+    return `${(h1 >>> 0).toString(16).padStart(8, '0')}${(h2 >>> 0).toString(16).padStart(8, '0')}`
   }
-  return `${(h1 >>> 0).toString(16).padStart(8, '0')}${(h2 >>> 0).toString(16).padStart(8, '0')}`
-}
 
   ctx.tools.register(defineTool({
     name: 'get_product_detail',

@@ -25,7 +25,17 @@ Use `dsh-agri-dashboard` when map clicks and conversational commands must change
 <a id="use-this-package"></a>
 ## Use this package
 
+The owner reads a dated growth projection through `fetchGrowthMonitor`. Each `saveGrowthMonitor` request carries the displayed revision. Reload after a conflict and review the latest observations before resubmitting. The agricultural service owns the revision history. Archive intervals may identify a parent. A missing role denotes a plot record. The monitor returns shared and variety-specific calendars.
+
+The monitor requests `with_weather=false&with_statistics=true`: stages and transition tasks share a snapshot with objective station daily-archive statistics, without disaster enrichment. `statistics_source` identifies simulated or real data, the associated station, the production day and any unavailable-source reason. Daily gaps remain partial coverage. `fetchGrowthWeatherSeries` returns separate archive, hourly observation and forecast tracks for an explicit range and analysis baseline. `fetchGrowthFloweringAnalysis` remains available to disaster-assessment consumers, but the growth workbench does not call it. Analysis queries carry the monitor revision and reject conflicts. Transition reviews carry `stage_code` and `onset`; a date or evidence change reopens the task. These business-service reads and revisions do not create Session events.
+
 The shipped base bundle mounts this service before agent presets and Web clients use it. A custom composition must also provide `agents` and `sessionProjections`.
+
+The read-only `fetchClimateComparison` query forwards station, dates and selected references to QTX_server with the active credential. Missing dates suppress totals. The result carries source and baseline metadata and creates no dashboard mutation.
+
+`fetchClimateAvailability` reads station-specific daily archive endpoints from QTX_server with the active credential. Both endpoints are null when no archive exists. Today’s unfinished day and future records are excluded; dates inside the reported range may still be missing. The comparison reader retains explicit caller-supplied station and dates; it never substitutes a crop-stage interval or an hourly source. Neither read records a Session event.
+
+Risk scan readers preserve both the effective `riskLevel` and immutable `originalRiskLevel` in trigger rows. Regional map selections may carry `hazard`; the business service applies the review decision within that hazard and records the filter in artifact metadata. Plot summaries include failed plots with frozen metadata and empty assessment ids when no evaluation completed. These RPC responses do not append Session events.
 
 ### When to choose it
 
@@ -85,8 +95,9 @@ Indirectly, through the agricultural tool package that reads and changes this se
 
 None directly; this package does not assemble provider requests.
 
-<a id="known-limitations-and-deferred-work"></a>
 ## Known Limitations and Deferred Work
+
+<a id="known-limitations-and-deferred-work"></a>
 
 These limits define the current persistence and integration scope.
 

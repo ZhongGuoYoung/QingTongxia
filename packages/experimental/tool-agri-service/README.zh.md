@@ -25,6 +25,8 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
+使用 `get_growth_stage_topic` 按地块和日期查询父母本、下一阶段、花期区间和核定状态。阈值建议仅供参考，花窗分别标记起止日期是否实测。
+
 先启动 FastAPI 服务，再在提供 `ctx.tools`、`ctx.sessionProjections` 和 `ctx.agriDashboard` 的 composition 中挂载插件：
 
 ```yaml
@@ -105,8 +107,9 @@ kind: "package-reference"
 
 包配置和工具描述不变时，schema 前缀保持稳定。结果数据追加在可复用前缀之后。
 
-<a id="known-limitations-and-deferred-work"></a>
 ## 已知限制与后续工作
+
+<a id="known-limitations-and-deferred-work"></a>
 
 - **演示范围** — 服务依赖统一的青铜峡模拟数据，并把生成的专报标记为模拟数据且需要人工审核。
 - **外部服务** — 配置的 FastAPI 服务不可用或返回无效响应时，工具调用失败。

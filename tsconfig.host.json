@@ -48,6 +48,7 @@
     "apps/web/tests/diff-context.e2e.ts",
     "apps/web/tests/search-empty-include.e2e.ts",
     "apps/web/tests/agri-product-handoff.e2e.ts",
+    "apps/web/tests/agri-growth-monitor.e2e.ts",
     "apps/web/tests/code-card-layout.e2e.ts",
     "apps/web/tests/code-language.snapshot.ts",
     "apps/web/tests/scaffold.ts",

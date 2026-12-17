@@ -41,7 +41,7 @@ afterEach(() => {
 
 describe('dsh-experimental-tool-agri-service', () => {
   it('queries every station over one interval and opens a comparison chart', async () => {
-    const fetcher = vi.fn<typeof globalThis.fetch>(async input => {
+    const fetcher = vi.fn<typeof globalThis.fetch>(async (input) => {
       const station = String(input).includes('/S001/') ? 'S001' : 'S002'
       return new Response(JSON.stringify({ success: true, data: { station_id: station, start_time: '2026-05-01T00:00:00+08:00', end_time: '2026-05-02T00:00:00+08:00', observations: [] }, evidence: [], ui_actions: [], trace_id: `trace-${station}`, error: null, source_kind: 'mock' }), { status: 200 })
     })
@@ -217,6 +217,20 @@ describe('dsh-experimental-tool-agri-service', () => {
     expect(evalBody.obs_lookback_hours).toBe(24)
     expect(evalBody.scenario_id).toBe('SCENE-HEAT-P023-001')
   })
+  it('returns dated parent evidence and approval status for growth prompts', async () => {
+    const line = { current: null, upcoming: null, window: { start: '2026-07-01', end: '2026-07-06', start_observed: true, end_observed: false } }
+    const data = { growth_record_id: 'g1', plot_id: 'P011', stage_code: 'tasseling_silking', stage_name: '抽雄吐丝期',
+      start_date: '2026-06-26', end_date: '2026-07-15', effective_date: '2026-07-02', female: line, male: line,
+      diagnosis: { status: 'pending', overlap: 6, difference: 0, suggestion: null } }
+    const fetcher = vi.fn<typeof globalThis.fetch>(async () => Response.json({
+      success: true, data, evidence: [], ui_actions: [], trace_id: 'growth', error: null, source_kind: 'mock',
+    }))
+    vi.stubGlobal('fetch', fetcher)
+    const result = await callTool(await setup(), 'get_growth_stage_topic', { plot_id: 'P011', date: '2026-07-02' })
+    expect(result.content[0]).toMatchObject({ text: expect.stringContaining('"overlap":6') })
+    expect(new Headers(fetcher.mock.calls[0]?.[1]?.headers).get('authorization')).toBe('Bearer test-operator')
+  })
+
   it('keeps growth-stage query parameters outside the request path', async () => {
     const fetcher = vi.fn<typeof globalThis.fetch>(async () => new Response('unavailable', { status: 503 }))
     vi.stubGlobal('fetch', fetcher)
@@ -491,6 +505,7 @@ describe('agricultural historical cases', () => {
     await ctx.plugin(SessionProjectionRegistry)
     await ctx.plugin(SystemPrompt)
     await ctx.plugin(ToolRuntime)
+    await ctx.plugin(NativeToolExecutor)
     ctx.provide('agriDashboard', { presentFromModel: () => {}, updateFromModel: () => {} } as never)
     const fiber = await ctx.plugin(toolAgriService, { baseUrl: 'http://127.0.0.1:9000' })
     expect(ctx.tools.getAll().map(tool => tool.name)).toContain('search_agri_cases')
@@ -516,7 +531,7 @@ describe('agricultural historical cases', () => {
   })
 
   it('retains absent effect records and reads the case source on a follow-up', async () => {
-    const fetcher = vi.fn<typeof globalThis.fetch>(async (url) => String(url).includes('/sources/')
+    const fetcher = vi.fn<typeof globalThis.fetch>(async url => String(url).includes('/sources/')
       ? response({ case_dataset_version: 'case-demo-v0.1', source: { case_id: fragment.case_id, document_id: fragment.document_id, filename: 'case.md', version: fragment.version, source_kind: 'mock', is_mock: true, is_authoritative: false, content: fragment.text, sections: [fragment] } })
       : response({ case_dataset_version: 'case-demo-v0.1', case: { case_id: fragment.case_id, title: '模拟案例', version: fragment.version, source_kind: 'mock', is_mock: true, is_authoritative: false, context: { parent_stages: { male_parent: null, female_parent: null } }, event: {}, weather: {}, impact: {}, actions: { recommended: ['调查'], executed: [] }, outcome: { status: 'missing', text: '暂无效果记录' }, limitations: [], documents: [{ document_id: fragment.document_id }] } }))
     vi.stubGlobal('fetch', fetcher)

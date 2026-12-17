@@ -98,17 +98,29 @@ export function initialAgriWorkbench(now = 0): AgriWorkbenchSnapshot {
   }
 }
 
-/** Validate a pinned task context payload before writing a Session event. */
+/**
+ * Validate a pinned task context payload before writing a Session event.
+ * @param value - Value to validate before persistence.
+ * @returns Validated context, or null when no context is pinned.
+ */
 export function parsePinnedTaskContext(value: AgriPinnedTaskContext | null): AgriPinnedTaskContext | null {
   return value === null ? null : pinnedTaskContextSchema.parse(value)
 }
 
-/** Validate a service audience identifier before writing a Session event. */
+/**
+ * Validate a service audience identifier before writing a Session event.
+ * @param value - Value to validate before persistence.
+ * @returns Validated service audience.
+ */
 export function parseAgriAudience(value: AgriAudience): AgriAudience {
   return audienceSchema.parse(value)
 }
 
-/** Validate a proposal status record before writing a Session event. */
+/**
+ * Validate a proposal status record before writing a Session event.
+ * @param value - Value to validate before persistence.
+ * @returns Validated proposal status record.
+ */
 export function parseProposalStatusRecord(value: AgriProposalStatusRecord): AgriProposalStatusRecord {
   return proposalStatusRecordSchema.parse(value)
 }

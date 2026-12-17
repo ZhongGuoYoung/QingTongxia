@@ -54,6 +54,13 @@ describe('session title normalization', () => {
     expect(() => truncateTitleUtf8('title', 0)).toThrow(/maxBytes must be a positive integer/)
     expect(() => fallbackSessionTitle('title', 1.5, 10)).toThrow(/maxWords must be a positive integer/)
   })
+
+  it('strips internal agri-context and unsaved-section-draft markers from fallback titles', () => {
+    const prefixed = '[agri-context kind=plot id=SIM26-01 dirty=false audience=agro]\n帮我分析近期积温变化'
+    expect(fallbackSessionTitle(prefixed, 6, 80)).toBe('帮我分析近期积温变化')
+    const withDraft = '[agri-context kind=product_section id=PRD-1 section=sec_02 dirty=true]\n<unsaved-section-draft product="PRD-1">草稿内容</unsaved-section-draft>\n润色田间建议'
+    expect(fallbackSessionTitle(withDraft, 6, 80)).toBe('润色田间建议')
+  })
 })
 
 describe('SessionTitleService', () => {

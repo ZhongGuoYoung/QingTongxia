@@ -248,6 +248,8 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'agriDashboard/fetchPlotForecast': 'owner-only', // owner agricultural dashboard query
   'agriDashboard/fetchStationComparison': 'owner-only', // owner agricultural dashboard query
   'agriDashboard/fetchStationObservations': 'owner-only', // owner agricultural dashboard query
+  'agriDashboard/fetchClimateAvailability': 'owner-only', // owner agricultural dashboard query
+  'agriDashboard/fetchClimateComparison': 'owner-only', // owner agricultural dashboard query
   'agriDashboard/fetchWeatherWarnings': 'owner-only', // owner agricultural dashboard official warnings query
   'agriDashboard/updatePlotStationRelation': 'owner-only', // owner agricultural plot station relation mutation
   'agriDashboard/loginAgentUser': 'owner-only', // owner agricultural internal workbench sign-in
@@ -286,6 +288,11 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'agriDashboard/transitionServiceProduct': 'owner-only', // owner service product review and publishing
   'agriDashboard/exportServiceProduct': 'owner-only', // owner service product export
   'agriDashboard/fetchGrowthTopic': 'owner-only', // owner growth stage governance query
+  'agriDashboard/fetchGrowthMonitor': 'owner-only',
+  'agriDashboard/saveGrowthMonitor': 'owner-only',
+  'agriDashboard/fetchGrowthFloweringAnalysis': 'owner-only', // owner growth flowering analysis query
+  'agriDashboard/fetchGrowthWeatherSeries': 'owner-only', // owner growth weather series query
+  'agriDashboard/fetchGrowthStageWeatherWatch': 'owner-only', // owner growth stage weather watch query
   'agriDashboard/exportArchiveExcel': 'owner-only', // owner agricultural archive export
   'agriDashboard/importArchiveExcel': 'owner-only', // owner agricultural archive import
   'agriDashboard/listGovernancePlots': 'owner-only', // owner seed-corn plot governance listing
@@ -294,9 +301,27 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'agriDashboard/upsertGovernanceGrowthStage': 'owner-only', // owner growth stage governance mutation
   'agriDashboard/listRiskRules': 'owner-only', // owner risk rule listing
   'agriDashboard/createRiskRule': 'owner-only', // owner risk rule creation
+  'agriDashboard/createRiskRuleVersion': 'owner-only', // owner pending risk rule version creation
+  'agriDashboard/activateRiskRuleVersion': 'owner-only', // owner atomic risk rule version activation
+  'agriDashboard/listRiskScenarios': 'owner-only', // owner risk-monitoring demonstration scenario list
   'agriDashboard/patchRiskRuleEnabled': 'owner-only', // owner risk rule activation
   'agriDashboard/updateRiskRule': 'owner-only', // owner risk rule threshold editing
   'agriDashboard/replayRiskRule': 'owner-only', // owner risk rule replay
+  'agriDashboard/runRiskScan': 'owner-only', // owner dual-track risk scan execution
+  'agriDashboard/listRiskScans': 'owner-only', // owner dual-track risk scan listing
+  'agriDashboard/getRiskScan': 'owner-only', // owner dual-track risk scan detail query
+  'agriDashboard/retryRiskScanFailed': 'owner-only', // owner dual-track risk scan targeted retry
+  'agriDashboard/listRiskAssessments': 'owner-only', // owner historical risk assessment listing
+  'agriDashboard/getRiskAssessment': 'owner-only', // owner risk assessment snapshot detail query
+  'agriDashboard/reviewRiskAssessment': 'owner-only', // owner risk assessment manual review submission
+  'agriDashboard/createDisasterEvent': 'owner-only', // owner disaster event registration
+  'agriDashboard/listDisasterEvents': 'owner-only', // owner disaster event ledger listing
+  'agriDashboard/getDisasterEvent': 'owner-only', // owner disaster event detail query
+  'agriDashboard/updateDisasterEvent': 'owner-only', // owner disaster event status and manual section editing
+  'agriDashboard/upsertDisasterEventPlot': 'owner-only', // owner disaster event plot verification upsert
+  'agriDashboard/deleteDisasterEventPlot': 'owner-only', // owner disaster event plot removal
+  'agriDashboard/draftDisasterEventImpact': 'owner-only', // owner template B disaster impact auto-drafting
+  'agriDashboard/submitDisasterEventProduct': 'owner-only', // owner template B submission into draft service product workflow
   'agriDashboard/get': 'owner-only', // owner agricultural dashboard state
   'agriDashboard/openView': 'owner-only', // owner agricultural dashboard mutation
   'agriDashboard/saveView': 'owner-only', // owner agricultural dashboard mutation

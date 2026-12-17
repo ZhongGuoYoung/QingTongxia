@@ -7,14 +7,30 @@
 import { randomUUID } from 'node:crypto'
 import type { JsonValue } from '@deepseek-ai/dsh-util-values'
 import { z } from 'zod'
+import { AgriPlotId, AgriStationId } from './types.ts'
 import type {
   AgriArchiveExcelExportResult,
   AgriArchiveExcelImportResult,
   AgriAuthLoginResult,
   AgriAuthUser,
   AgriCatalogData,
+  AgriClimateAvailability,
+  AgriClimateQuery,
+  AgriClimateResult,
   AgriComparisonQueryResult,
   AgriDataFreshness,
+  AgriDisasterEventCreateRequest,
+  AgriDisasterEventDetail,
+  AgriDisasterEventListQuery,
+  AgriDisasterEventListResult,
+  AgriDisasterEventPatchRequest,
+  AgriDisasterEventPlotItem,
+  AgriDisasterEventPlotUpsertRequest,
+  AgriDisasterEventSummary,
+  AgriDisasterImpactDraft,
+  AgriDisasterImpactDraftRequest,
+  AgriDisasterSubmitProductRequest,
+  AgriDisasterSubmitProductResult,
   AgriEvidenceItem,
   AgriForecastGridItem,
   AgriForecastPoint,
@@ -30,6 +46,8 @@ import type {
   AgriGridSliceResult,
   AgriGrowthStageInfo,
   AgriGrowthTopicResult,
+  GrowthAction, GrowthMonitor, GrowthWeatherSeriesQuery, GrowthWeatherSeriesResult, GrowthFloweringQuery, GrowthFloweringResult,
+  StageWeatherWatchQuery, StageWeatherWatchResult,
   AgriHazardType,
   AgriKnowledgeAnchorResult,
   AgriObservationPoint,
@@ -41,13 +59,27 @@ import type {
   AgriProductSection,
   AgriQaFeedbackResult,
   AgriQaManualTicketResult,
+  AgriRiskAssessmentDetail,
+  AgriRiskAssessmentListQuery,
+  AgriRiskAssessmentListResult,
   AgriRiskAssessmentResult,
   AgriRiskEvaluationResult,
+  AgriRiskReviewRequest,
   AgriRiskRuleCreateRequest,
   AgriRiskRuleItem,
   AgriRiskRulePatch,
+  AgriRiskRuleVersionCreateRequest,
+  AgriRiskScanDetail,
+  AgriRiskScanListQuery,
+  AgriRiskScanListResult,
+  AgriRiskScanRetryRequest,
+  AgriRiskScanRunRequest,
+  AgriRiskScanSummary,
+  AgriRiskScenarioOption,
   AgriRiskType,
   AgriRuleReplayResult,
+  AgriRuleVersionActivateRequest,
+  AgriRuleVersionActivateResult,
   AgriServiceProduct,
   AgriServiceTemplateCreateRequest,
   AgriServiceTemplateItem,
@@ -249,7 +281,7 @@ function extractResponseErrorMessage(parsedBody: unknown, status: number): strin
 async function requestMethodJson<T>(
   baseUrl: string,
   path: string,
-  method: 'GET' | 'POST' | 'PATCH',
+  method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE',
   timeoutMs: number,
   schema: z.ZodType<T>,
   body?: Record<string, unknown>,
@@ -660,8 +692,9 @@ export async function fetchAgriPlotForecast(
   const id = encoded(plotId)
   const useUnified = sourcePreference === 'grid_forecast' || sourcePreference === 'auto'
   const clampedHours = Math.max(1, Math.min(useUnified ? 240 : 72, Math.trunc(hours)))
+  const precipParam = useUnified && clampedHours > 96 ? '&precipitation_product=pre_ots_12' : ''
   const forecastPath = useUnified
-    ? `/api/v1/weather/forecasts?plot_id=${id}&hours=${clampedHours}&source_preference=${sourcePreference}`
+    ? `/api/v1/weather/forecasts?plot_id=${id}&hours=${clampedHours}&source_preference=${sourcePreference}${precipParam}`
     : `/api/v1/weather/forecast?plot_id=${id}&hours=${clampedHours}`
 
   const [stageEnv, forecastEnv] = await Promise.all([
@@ -696,20 +729,24 @@ export async function fetchAgriPlotForecast(
 }
 
 /**
- * Fetch active official meteorological disaster warning signals.
+ * Fetch active official meteorological disaster warning signals, or scenario-scoped mock warnings.
  * @param baseUrl - Agricultural service base URL.
  * @param timeoutMs - Request deadline in milliseconds.
  * @param areaCode - Optional administrative area code filter.
- * @returns Active official warnings and trace metadata.
+ * @param scenarioId - Optional demonstration scenario identifier for mock warnings.
+ * @returns Active official or scenario mock warnings and trace metadata.
  */
 export async function fetchAgriWeatherWarnings(
   baseUrl: string,
   timeoutMs: number,
   areaCode?: string,
+  scenarioId?: string,
 ): Promise<AgriWarningsResult> {
-  const query = areaCode !== undefined && areaCode.trim() !== ''
-    ? `?${new URLSearchParams({ area_code: areaCode.trim() }).toString()}`
-    : ''
+  const params = new URLSearchParams()
+  if (areaCode !== undefined && areaCode.trim() !== '') params.set('area_code', areaCode.trim())
+  if (scenarioId !== undefined && scenarioId.trim() !== '') params.set('scenario_id', scenarioId.trim())
+  const qs = params.toString()
+  const query = qs !== '' ? `?${qs}` : ''
   const env = await requestJson(
     baseUrl,
     `/api/v1/weather/warnings${query}`,
@@ -741,6 +778,7 @@ export async function fetchAgriWeatherWarnings(
  * @param primaryStationId - Representative station identifier.
  * @param stationRelationStatus - Confirmation state (`confirmed` or `pending`).
  * @returns Updated plot summary.
+ * @param authToken - Bearer authorization header; omitted for unauthenticated requests.
  */
 export async function updateAgriPlotStationRelation(
   baseUrl: string,
@@ -800,6 +838,7 @@ export async function updateAgriPlotStationRelation(
  * @param hours - Forecast window in hours (1–72, defaults to 72).
  * @param riskType - Optional explicit disaster type; omit to select by active growth stage.
  * @returns Deterministic rule result paired with the exact forecast run and evidence.
+ * @param authToken - Bearer authorization header; omitted for unauthenticated requests.
  */
 export async function assessAgriPlotRisk(
   baseUrl: string,
@@ -1139,6 +1178,7 @@ export async function renderAgriThematicMap(
       ...(params.hours === undefined ? {} : { hours: params.hours }),
       ...(params.assessmentId === undefined ? {} : { assessment_id: params.assessmentId }),
       ...(params.region === undefined ? {} : {
+        ...(params.region.hazard ? { hazard: params.region.hazard } : {}),
         assessment_ids: params.region.assessmentIds,
         unassessed_plot_ids: params.region.unassessedPlotIds,
       }),
@@ -1883,7 +1923,16 @@ export async function updateAgriServiceTemplate(
   return mapServiceTemplate(env.data)
 }
 
-/** List service products across the 6-state review/publish lifecycle. */
+/**
+ * List service products across the 6-state review/publish lifecycle.
+ * @param baseUrl - Agricultural service URL.
+ * @param timeoutMs - Request timeout in milliseconds.
+ * @param status - Optional product lifecycle status filter.
+ * @param authToken - Bearer authorization header; omitted for unauthenticated requests.
+ * @param audience - Target service audience; omitted to include every audience.
+ * @param bundleGroupId - Optional production batch identifier.
+ * @returns Products matching the supplied filters.
+ */
 export async function listAgriServiceProducts(
   baseUrl: string,
   timeoutMs: number,
@@ -1902,7 +1951,14 @@ export async function listAgriServiceProducts(
   return env.data.products.map(mapServiceProduct)
 }
 
-/** Fetch one service product with its current version, diff, citations, and audit logs. */
+/**
+ * Fetch one service product with its current version, diff, citations, and audit logs.
+ * @param baseUrl - Agricultural service URL.
+ * @param timeoutMs - Request timeout in milliseconds.
+ * @param productId - Service product identifier.
+ * @param authToken - Bearer authorization header; omitted for unauthenticated requests.
+ * @returns Current product with its version, citations, and review history.
+ */
 export async function getAgriServiceProduct(
   baseUrl: string,
   timeoutMs: number,
@@ -1920,7 +1976,17 @@ export async function getAgriServiceProduct(
   return mapServiceProduct(env.data)
 }
 
-/** Save human edits on a draft or returned product with optimistic locking. */
+/**
+ * Save human edits on a draft or returned product with optimistic locking.
+ * @param baseUrl - Agricultural service URL.
+ * @param timeoutMs - Request timeout in milliseconds.
+ * @param productId - Service product identifier.
+ * @param expectedLockVersion - Server lock version the edit is based on.
+ * @param sections - Replacement product sections.
+ * @param title - Optional replacement product title.
+ * @param authToken - Bearer authorization header; omitted for unauthenticated requests.
+ * @returns Saved product with its new lock version.
+ */
 export async function updateAgriServiceProduct(
   baseUrl: string,
   timeoutMs: number,
@@ -1963,7 +2029,19 @@ export async function updateAgriServiceProduct(
   }
 }
 
-/** Execute a human-only 6-state lifecycle transition with lock version and SHA-256 verification. */
+/**
+ * Execute a human-only 6-state lifecycle transition with lock version and SHA-256 verification.
+ * @param baseUrl - Agricultural service URL.
+ * @param timeoutMs - Request timeout in milliseconds.
+ * @param productId - Service product identifier.
+ * @param action - Human review or publication transition to request.
+ * @param expectedLockVersion - Server lock version the edit is based on.
+ * @param expectedContentSha256 - Content hash the lifecycle transition must match.
+ * @param comment - Optional human review comment.
+ * @param channel - Optional publication channel.
+ * @param authToken - Bearer authorization header; omitted for unauthenticated requests.
+ * @returns Product after the requested lifecycle transition.
+ */
 export async function transitionAgriServiceProduct(
   baseUrl: string,
   timeoutMs: number,
@@ -1992,7 +2070,15 @@ export async function transitionAgriServiceProduct(
   return mapServiceProduct(env.data)
 }
 
-/** Export a product as Word (.docx) or PDF (.pdf) through the DSH Host proxy. */
+/**
+ * Export a product as Word (.docx) or PDF (.pdf) through the DSH Host proxy.
+ * @param baseUrl - Agricultural service URL.
+ * @param timeoutMs - Request timeout in milliseconds.
+ * @param productId - Service product identifier.
+ * @param format - Requested document export format.
+ * @param authToken - Bearer authorization header; omitted for unauthenticated requests.
+ * @returns Export filename, media type, and encoded file content.
+ */
 export async function exportAgriServiceProduct(
   baseUrl: string,
   timeoutMs: number,
@@ -2038,7 +2124,7 @@ const growthTopicSchema = z.object({
     sowing_ratio: z.string().nullable(),
     parent_lines: z.record(z.string(), z.json()),
     current_stage: z.record(z.string(), z.json()).nullable(),
-    land_status: z.string().nullable().optional(),
+    land_status: z.union([z.string(), z.object({ land_status: z.string() }).transform(state => state.land_status)]).nullable().optional(),
     stage_count: z.number(),
   }).passthrough()),
   recent_revisions: z.array(z.record(z.string(), z.json())),
@@ -2186,6 +2272,7 @@ export async function upsertAgriGovernancePlot(
 }
 
 const governanceStageSchema = z.object({
+  parent_role: z.enum(['female','male']).nullish(),
   growth_record_id: z.string(),
   plot_id: z.string(),
   crop_type: z.string(),
@@ -2218,6 +2305,7 @@ const governanceStageListSchema = z.object({
 function mapGovernanceStage(s: z.infer<typeof governanceStageSchema>): AgriGovernanceGrowthStage {
   return {
     growthRecordId: s.growth_record_id,
+    ...(s.parent_role ? { parentRole: s.parent_role } : {}),
     plotId: s.plot_id,
     cropType: s.crop_type,
     stageCode: s.stage_code,
@@ -2293,6 +2381,7 @@ export async function upsertAgriGovernanceGrowthStage(
   if (payload.growthRecordId !== undefined && payload.growthRecordId.trim().length > 0) {
     body.growth_record_id = payload.growthRecordId.trim()
   }
+  if (payload.parentRole !== undefined) body.parent_role = payload.parentRole
   if (payload.sourceType !== undefined) body.source_type = payload.sourceType
   if (payload.reason !== undefined) body.reason = payload.reason
   const env = await requestMethodJson(
@@ -2307,7 +2396,14 @@ export async function upsertAgriGovernanceGrowthStage(
   return mapGovernanceStage(env.data)
 }
 
-/** Download seed-corn archive Excel template or current archive export via Host proxy. */
+/**
+ * Download seed-corn archive Excel template or current archive export via Host proxy.
+ * @param baseUrl - Agricultural service URL.
+ * @param timeoutMs - Request timeout in milliseconds.
+ * @param isTemplate - True to download the blank import template; otherwise export stored archives.
+ * @param authToken - Bearer authorization header; omitted for unauthenticated requests.
+ * @returns Excel file metadata and encoded workbook.
+ */
 export async function exportAgriArchiveExcel(
   baseUrl: string,
   timeoutMs: number,
@@ -2346,7 +2442,15 @@ const excelImportSchema = z.object({
   })),
 }).passthrough()
 
-/** Upload a base64-encoded .xlsx workbook for validated batch import. */
+/**
+ * Upload a base64-encoded .xlsx workbook for validated batch import.
+ * @param baseUrl - Agricultural service URL.
+ * @param timeoutMs - Request timeout in milliseconds.
+ * @param filename - Original Excel workbook filename.
+ * @param base64Content - Base64-encoded Excel workbook bytes.
+ * @param authToken - Bearer authorization header; omitted for unauthenticated requests.
+ * @returns Import counts and validation details.
+ */
 export async function importAgriArchiveExcel(
   baseUrl: string,
   timeoutMs: number,
@@ -2385,9 +2489,13 @@ export async function importAgriArchiveExcel(
   }
 }
 
+const ruleNoteSchema = z.union([z.string(), z.record(z.string(), z.json())])
+
 const ruleItemSchema = z.object({
+  id: z.string().optional(),
   rule_id: z.string(),
   version: z.string(),
+  supersedes_id: z.string().nullable().optional(),
   rule_name: z.string(),
   hazard: z.string(),
   hazard_label: z.string(),
@@ -2396,10 +2504,19 @@ const ruleItemSchema = z.object({
   parameter_status: z.string(),
   applicable_stages: z.array(z.string()),
   conditions: z.record(z.string(), z.json()),
+  approaching_spec: z.record(z.string(), z.json()).nullable().optional(),
   priority: z.number().optional(),
   recommendation_codes: z.array(z.string()).optional(),
   threshold_source: z.record(z.string(), z.json()).optional(),
+  source_ref: z.record(z.string(), z.json()).nullable().optional(),
+  assumption_notes: z.array(ruleNoteSchema).optional(),
+  advisory_conditions: z.array(ruleNoteSchema).optional(),
   review_status: z.string().optional(),
+  activated_by: z.string().nullable().optional(),
+  activated_at: z.string().nullable().optional(),
+  deactivated_by: z.string().nullable().optional(),
+  deactivated_at: z.string().nullable().optional(),
+  change_reason: z.string().nullable().optional(),
   updated_at: z.string().nullable().optional(),
 }).passthrough()
 
@@ -2407,10 +2524,29 @@ const ruleListSchema = z.object({
   rules: z.array(ruleItemSchema),
 }).passthrough()
 
+const ruleActivateResultSchema = z.object({
+  activated: ruleItemSchema,
+  deactivated: z.array(ruleItemSchema),
+  audit_id: z.string(),
+}).passthrough()
+
+const riskScenarioListSchema = z.object({
+  scenarios: z.array(z.object({
+    scenario_id: z.string(),
+    scenario_name: z.string(),
+    mock_current_time: z.string(),
+    kind: z.enum(['panoramic', 'single_plot']),
+    description: z.string().optional(),
+    forecast_hours: z.number().optional(),
+  }).passthrough()),
+}).passthrough()
+
 function mapRiskRule(r: z.infer<typeof ruleItemSchema>): AgriRiskRuleItem {
   return {
+    ...(r.id === undefined ? {} : { id: r.id }),
     ruleId: r.rule_id,
     version: r.version,
+    ...(r.supersedes_id === undefined ? {} : { supersedesId: r.supersedes_id }),
     ruleName: r.rule_name,
     hazard: r.hazard,
     hazardLabel: r.hazard_label,
@@ -2419,10 +2555,19 @@ function mapRiskRule(r: z.infer<typeof ruleItemSchema>): AgriRiskRuleItem {
     parameterStatus: r.parameter_status,
     applicableStages: r.applicable_stages,
     conditions: r.conditions,
+    ...(r.approaching_spec === undefined ? {} : { approachingSpec: r.approaching_spec }),
     ...(r.priority === undefined ? {} : { priority: r.priority }),
     ...(r.recommendation_codes === undefined ? {} : { recommendationCodes: r.recommendation_codes }),
     ...(r.threshold_source === undefined ? {} : { thresholdSource: r.threshold_source }),
+    ...(r.source_ref === undefined ? {} : { sourceRef: r.source_ref }),
+    ...(r.assumption_notes === undefined ? {} : { assumptionNotes: r.assumption_notes }),
+    ...(r.advisory_conditions === undefined ? {} : { advisoryConditions: r.advisory_conditions }),
     ...(r.review_status === undefined ? {} : { reviewStatus: r.review_status }),
+    ...(r.activated_by === undefined ? {} : { activatedBy: r.activated_by }),
+    ...(r.activated_at === undefined ? {} : { activatedAt: r.activated_at }),
+    ...(r.deactivated_by === undefined ? {} : { deactivatedBy: r.deactivated_by }),
+    ...(r.deactivated_at === undefined ? {} : { deactivatedAt: r.deactivated_at }),
+    ...(r.change_reason === undefined ? {} : { changeReason: r.change_reason }),
     ...(r.updated_at === undefined ? {} : { updatedAt: r.updated_at }),
   }
 }
@@ -2467,13 +2612,19 @@ export async function createAgriRiskRule(
   }
   if (payload.ruleId !== undefined && payload.ruleId.trim().length > 0) body.rule_id = payload.ruleId.trim()
   if (payload.version !== undefined) body.version = payload.version
+  if (payload.supersedesId !== undefined) body.supersedes_id = payload.supersedesId
   if (payload.cropType !== undefined) body.crop_type = payload.cropType
   if (payload.applicableStages !== undefined) body.applicable_stages = [...payload.applicableStages]
+  if (payload.approachingSpec !== undefined) body.approaching_spec = payload.approachingSpec
   if (payload.riskLevel !== undefined) body.risk_level = payload.riskLevel
   if (payload.recommendationCodes !== undefined) body.recommendation_codes = [...payload.recommendationCodes]
   if (payload.priority !== undefined) body.priority = payload.priority
   if (payload.parameterStatus !== undefined) body.parameter_status = payload.parameterStatus
   if (payload.thresholdSource !== undefined) body.threshold_source = { ...payload.thresholdSource }
+  if (payload.sourceRef !== undefined) body.source_ref = payload.sourceRef
+  if (payload.assumptionNotes !== undefined) body.assumption_notes = [...payload.assumptionNotes]
+  if (payload.advisoryConditions !== undefined) body.advisory_conditions = [...payload.advisoryConditions]
+  if (payload.changeReason !== undefined) body.change_reason = payload.changeReason
   if (payload.reviewStatus !== undefined) body.review_status = payload.reviewStatus
   if (payload.enabled !== undefined) body.enabled = payload.enabled
   const env = await requestMethodJson(
@@ -2486,6 +2637,118 @@ export async function createAgriRiskRule(
     authToken,
   )
   return mapRiskRule(env.data)
+}
+
+/**
+ * Create a new pending, disabled version of an existing rule without disabling the active version.
+ * @param baseUrl - Agricultural service base URL.
+ * @param timeoutMs - Request deadline in milliseconds.
+ * @param ruleId - Target rule identifier.
+ * @param payload - Override fields and optional version label / change reason.
+ * @param authToken - Optional Bearer access token.
+ * @returns Newly created pending rule version.
+ */
+export async function createAgriRiskRuleVersion(
+  baseUrl: string,
+  timeoutMs: number,
+  ruleId: string,
+  payload: AgriRiskRuleVersionCreateRequest,
+  authToken?: string,
+): Promise<AgriRiskRuleItem> {
+  const body: Record<string, unknown> = {}
+  if (payload.version !== undefined && payload.version.trim() !== '') body.version = payload.version.trim()
+  if (payload.supersedesId !== undefined) body.supersedes_id = payload.supersedesId
+  if (payload.ruleName !== undefined) body.rule_name = payload.ruleName
+  if (payload.hazard !== undefined) body.hazard = payload.hazard
+  if (payload.cropType !== undefined) body.crop_type = payload.cropType
+  if (payload.applicableStages !== undefined) body.applicable_stages = [...payload.applicableStages]
+  if (payload.conditions !== undefined) body.conditions = { ...payload.conditions }
+  if (payload.approachingSpec !== undefined) body.approaching_spec = payload.approachingSpec
+  if (payload.riskLevel !== undefined) body.risk_level = payload.riskLevel
+  if (payload.recommendationCodes !== undefined) body.recommendation_codes = [...payload.recommendationCodes]
+  if (payload.priority !== undefined) body.priority = payload.priority
+  if (payload.parameterStatus !== undefined) body.parameter_status = payload.parameterStatus
+  if (payload.thresholdSource !== undefined) body.threshold_source = { ...payload.thresholdSource }
+  if (payload.sourceRef !== undefined) body.source_ref = payload.sourceRef
+  if (payload.assumptionNotes !== undefined) body.assumption_notes = [...payload.assumptionNotes]
+  if (payload.advisoryConditions !== undefined) body.advisory_conditions = [...payload.advisoryConditions]
+  if (payload.changeReason !== undefined) body.change_reason = payload.changeReason
+  const env = await requestMethodJson(
+    baseUrl,
+    `/api/v1/rules/${encodeURIComponent(ruleId)}/versions`,
+    'POST',
+    timeoutMs,
+    envelopeSchema(ruleItemSchema),
+    body,
+    authToken,
+  )
+  return mapRiskRule(env.data)
+}
+
+/**
+ * Atomically approve and activate one rule version while disabling previously enabled versions.
+ * @param baseUrl - Agricultural service base URL.
+ * @param timeoutMs - Request deadline in milliseconds.
+ * @param ruleId - Target rule identifier.
+ * @param version - Target version label to activate.
+ * @param request - Activation reason and optional trace identifier.
+ * @param authToken - Optional Bearer access token.
+ * @returns Activated rule, deactivated prior rules, and audit log identifier.
+ */
+export async function activateAgriRiskRuleVersion(
+  baseUrl: string,
+  timeoutMs: number,
+  ruleId: string,
+  version: string,
+  request: AgriRuleVersionActivateRequest,
+  authToken?: string,
+): Promise<AgriRuleVersionActivateResult> {
+  const body: Record<string, unknown> = { reason: request.reason }
+  if (request.traceId !== undefined) body.trace_id = request.traceId
+  const env = await requestMethodJson(
+    baseUrl,
+    `/api/v1/rules/${encodeURIComponent(ruleId)}/versions/${encodeURIComponent(version)}/activate`,
+    'POST',
+    timeoutMs,
+    envelopeSchema(ruleActivateResultSchema),
+    body,
+    authToken,
+  )
+  return {
+    activated: mapRiskRule(env.data.activated),
+    deactivated: env.data.deactivated.map(mapRiskRule),
+    auditId: env.data.audit_id,
+  }
+}
+
+/**
+ * List selectable risk-monitoring demonstration scenarios (panoramic and legacy single-plot).
+ * @param baseUrl - Agricultural service base URL.
+ * @param timeoutMs - Request deadline in milliseconds.
+ * @param authToken - Optional Bearer access token.
+ * @returns Available scenario metadata options.
+ */
+export async function listAgriRiskScenarios(
+  baseUrl: string,
+  timeoutMs: number,
+  authToken?: string,
+): Promise<AgriRiskScenarioOption[]> {
+  const env = await requestJson(
+    baseUrl,
+    '/api/v1/risks/scenarios',
+    timeoutMs,
+    envelopeSchema(riskScenarioListSchema),
+    undefined,
+    authToken,
+  )
+  return env.data.scenarios.map(item => ({
+    scenarioId: item.scenario_id,
+    scenarioName: item.scenario_name,
+    mockCurrentTime: item.mock_current_time,
+    kind: item.kind,
+    ...(item.description === undefined ? {} : { description: item.description }),
+    ...(item.forecast_hours === undefined ? {} : { forecastHours: item.forecast_hours }),
+  }))
 }
 
 /**
@@ -2529,7 +2792,15 @@ export async function patchAgriRiskRule(
   return mapRiskRule(env.data)
 }
 
-/** Toggle a rule's enabled flag without code changes. */
+/**
+ * Toggle a rule's enabled flag without code changes.
+ * @param baseUrl - Agricultural service URL.
+ * @param timeoutMs - Request timeout in milliseconds.
+ * @param ruleId - Risk rule identifier.
+ * @param enabled - Whether the rule participates in evaluations.
+ * @param authToken - Bearer authorization header; omitted for unauthenticated requests.
+ * @returns Rule after updating its enabled state.
+ */
 export async function patchAgriRiskRuleEnabled(
   baseUrl: string,
   timeoutMs: number,
@@ -2555,6 +2826,13 @@ const ruleReplaySchema = z.object({
  * Replay a rule deterministically against weather rows. When `overrideConditions`
  * is given, the proposed DSL is evaluated without persisting it, so callers can
  * compare a rule before and after a threshold edit.
+ * @param baseUrl - Agricultural service URL.
+ * @param timeoutMs - Request timeout in milliseconds.
+ * @param ruleId - Risk rule identifier.
+ * @param rows - Weather rows to evaluate without persisting an assessment.
+ * @param overrideConditions - Optional conditions used instead of the saved rule conditions.
+ * @param authToken - Bearer authorization header; omitted for unauthenticated requests.
+ * @returns Evaluation results for the supplied weather rows.
  */
 export async function replayAgriRiskRule(
   baseUrl: string,
@@ -2581,5 +2859,1722 @@ export async function replayAgriRiskRule(
     riskLevel: env.data.risk_level,
     status: env.data.outcome.status,
     detail: env.data.outcome.detail,
+  }
+}
+
+/**
+ * Read archived daily dates without substituting hourly observations or simulated data.
+ * @param baseUrl - Agricultural service URL.
+ * @param timeoutMs - Request deadline in milliseconds.
+ * @param stationId - Station whose archived daily range is requested.
+ * @param authToken - Active agricultural service credential when configured.
+ * @returns Date endpoints or two null endpoints when no complete daily archive exists.
+ */
+export async function fetchAgriClimateAvailability(
+  baseUrl: string, timeoutMs: number, stationId: string, authToken?: string,
+): Promise<AgriClimateAvailability> {
+  const schema = z.object({
+    station_id: z.literal(stationId),
+    source_kind: z.enum(['mock', 'real']),
+    start_date: z.iso.date().nullable(),
+    end_date: z.iso.date().nullable(),
+  }).refine(data => (data.start_date === null && data.end_date === null)
+    || (data.start_date !== null && data.end_date !== null && data.start_date <= data.end_date))
+  const params = new URLSearchParams({ station_id: stationId })
+  const env = await requestJson(baseUrl, `/api/v1/weather/climate-availability?${params}`,
+    timeoutMs, envelopeSchema(schema), undefined, authToken)
+  return { stationId, sourceKind: env.data.source_kind, start: env.data.start_date, end: env.data.end_date, traceId: env.trace_id }
+}
+
+const climateValues = z.object({
+  heat: z.number().nonnegative(), rain: z.number().nonnegative(),
+  hot: z.number().min(0).max(1), cold: z.number().min(0).max(1),
+})
+
+/**
+ * Fetch aligned daily climate comparison data for a station against climate normals or a prior year.
+ * @param baseUrl - Agricultural service URL.
+ * @param timeoutMs - Request deadline in milliseconds.
+ * @param query - Station, dates and selected reference series.
+ * @param authToken - Active agricultural service credential when configured.
+ * @returns A complete set of aligned days or explicit missing dates.
+ */
+export async function fetchAgriClimateComparison(
+  baseUrl: string, timeoutMs: number, query: AgriClimateQuery, authToken?: string,
+): Promise<AgriClimateResult> {
+  const params = new URLSearchParams({
+    station_id: query.stationId, start_date: query.start, end_date: query.end, use_normal: String(query.normal),
+  })
+  if (query.comparisonYear !== null) params.set('comparison_year', String(query.comparisonYear))
+  const schema = z.object({
+    source_kind: z.enum(['mock', 'real']),
+    station_id: z.literal(query.stationId),
+    baseline_station_id: z.string().nullable(),
+    baseline_period: z.string().nullable(),
+    baseline_version: z.string().nullable(),
+    comparison_year: z.number().int().nullable(),
+    expected_days: z.number().int().min(1).max(366),
+    missing_dates: z.object({ current: z.array(z.string()), normal: z.array(z.string()), previous: z.array(z.string()) }),
+    days: z.array(z.object({
+      date: z.string(), current: climateValues, normal: climateValues.optional(), previous: climateValues.optional(),
+    })),
+  }).refine((data) => {
+    if (data.comparison_year !== query.comparisonYear) return false
+    if (Object.values(data.missing_dates).some(dates => dates.length > 0)) return data.days.length === 0
+    if (query.normal && (!data.baseline_station_id || !data.baseline_period || !data.baseline_version)) return false
+    return data.days.length === data.expected_days && data.days.every((row, index) =>
+      row.date >= query.start && row.date <= query.end && row.date > (data.days[index - 1]?.date ?? '')
+      && (row.normal !== undefined) === query.normal
+      && (row.previous !== undefined) === (query.comparisonYear !== null))
+  })
+  const env = await requestJson(baseUrl, `/api/v1/weather/climate-comparison?${params}`, timeoutMs, envelopeSchema(schema), undefined, authToken)
+  const data = env.data
+  return {
+    sourceKind: data.source_kind, baselineStationId: data.baseline_station_id,
+    baselineVersion: data.baseline_version, baselinePeriod: data.baseline_period,
+    expectedDays: data.expected_days, missingDates: data.missing_dates, traceId: env.trace_id,
+    days: data.days.map(day => ({ ...day, normal: day.normal ?? null, previous: day.previous ?? null })),
+  }
+}
+
+const intervalSchema = z.object({
+  code: z.string(), start: z.string(), end: z.string(), observed: z.boolean(),
+  source_kind: z.enum(['field_observed', 'manual_verified', 'onset_confirmed', 'calendar_estimated', 'annual_plan_reference', 'missing']),
+  start_observed: z.boolean(), end_observed: z.boolean(), is_reference: z.boolean(),
+})
+const annualPlanItemSchema = z.object({
+  stage_code: z.string(),
+  stage_name: z.string(),
+  leaf_stage: z.string(),
+  normal_start: z.string(),
+  normal_end: z.string(),
+  normal_window_label: z.string(),
+  core_risks: z.array(z.string()),
+  limits: z.record(z.string(), z.number().nullable()).optional(),
+  threshold_summary: z.string(),
+  service_focus: z.string(),
+  required_products: z.array(z.string()),
+  target_users: z.array(z.string()),
+})
+const weatherCheckSchema = z.object({
+  state: z.enum(['risk', 'watch', 'unknown', 'clear']), summary: z.string(),
+})
+const lineSchema = z.object({
+  basis_revision: z.number().int().nonnegative().optional(),
+  reminder: z.object({
+    stage_code: z.string(), onset: z.iso.date(), days_until: z.number().int().min(0).max(5),
+    source_kind: intervalSchema.shape.source_kind, basis_revision: z.number().int().nonnegative(), handled: z.boolean(),
+  }).optional(),
+  reference: z.boolean().optional(),
+  actual: weatherCheckSchema.optional(), forecast: weatherCheckSchema.optional(), draft: z.string().optional(),
+  statistics: z.array(intervalSchema.extend({
+    days: z.number().int().positive(), covered: z.number().int().nonnegative(),
+    heat: z.number().nullable(), rain: z.number().nullable(), hot: z.number().nullable(),
+  })).optional(),
+  current: z.object({ stage_code: z.string(), stage_name: z.string(), determination_method: z.string(), source: z.string() }).nullable(),
+  upcoming: intervalSchema.nullable(), intervals: z.array(intervalSchema), handled: z.boolean(),
+  window: z.object({ start: z.string(), end: z.string(), observed: z.boolean(), start_observed: z.boolean(), end_observed: z.boolean() }).nullable(),
+  departure_days: z.number().nullable().optional(),
+})
+const growthRulesSchema = z.object({
+  kind: z.literal('rules'), durations: z.array(z.number()).min(7).max(8), male_delay: z.number(), pollen: z.number(),
+  silk: z.number(), window: z.number(), minimum: z.number().nullable(),
+  flower_risk_days_warn: z.number().int().min(1).max(366).nullable().optional(),
+  flower_risk_days_high: z.number().int().min(1).max(366).nullable().optional(),
+  flower_clear_days_min: z.number().int().min(1).max(366).nullable().optional(),
+})
+const monitorSchema = z.object({
+  day: z.string(), version: z.number().int(), stages: z.record(z.string(), z.string()),
+  annual_plan: z.array(annualPlanItemSchema).optional(),
+  rules: growthRulesSchema,
+  variety_rules: z.array(growthRulesSchema.extend({ variety: z.string() })).optional(),
+  items_by_id: z.record(z.string(), z.object({
+    statistics_source: z.object({
+      kind: z.enum(['mock', 'real']), station_id: z.string().transform(AgriStationId).nullable(), as_of_day: z.iso.date(),
+      unavailable_reason: z.enum(['permission_denied', 'source_unavailable', 'source_mismatch', 'station_unconfirmed']).nullable(),
+    }).optional(),
+    station_id: z.string().min(1).transform(AgriStationId).nullable().optional(),
+    weather_source: z.string().optional(),
+    flower_weather: z.object({
+      start: z.string(), end: z.string(), actual: weatherCheckSchema.nullable(), forecast: weatherCheckSchema.nullable(),
+    }).optional(),
+    plot_id: z.string(), plot_name: z.string(), town: z.string(), enterprise: z.string().nullable(),
+    variety: z.string().nullable(), area_mu: z.number().nullable(), mock: z.boolean(), sowing: z.string().nullable(),
+    land_status: z.object({ land_status: z.string() }).nullable(), female: lineSchema, male: lineSchema,
+    diagnosis: z.object({ status: z.string(), difference: z.number().nullable(), overlap: z.number().nullable(), suggestion: z.string().nullable() }),
+  })),
+  reports: z.array(z.object({ town: z.string(), planned: z.number(), sown: z.number(), day: z.string(), source: z.string() })),
+  history: z.array(z.record(z.string(), z.json())), template: z.string().optional(),
+  permissions: z.object({ write: z.boolean(), confirm: z.boolean(), configure: z.boolean() }),
+})
+
+/**
+ * Read both parent lines and their evidence.
+ * @param url - Service URL.
+ * @param timeout - Request limit in milliseconds.
+ * @param day - Local production date.
+ * @param template - Include the blank observation workbook.
+ * @param token - Operator credentials.
+ * @returns Scoped stages and daily archive statistics with explicit unavailable sources.
+ */
+export async function readGrowthMonitor(url: string, timeout: number, day: string, template: boolean, token?: string): Promise<GrowthMonitor> {
+  const path = `/api/v1/topics/growth/monitor?day=${encodeURIComponent(day)}&with_template=${template}&with_weather=false&with_statistics=true`
+  const schema = monitorSchema.refine(value => value.day === day
+    && (template || Object.values(value.items_by_id).every(plot => plot.statistics_source?.as_of_day === day)))
+  return (await requestJson(url, path, timeout, envelopeSchema(schema), undefined, token)).data
+}
+
+/**
+ * Append a revision or an atomic batch.
+ * @param url - Service URL.
+ * @param timeout - Request limit in milliseconds.
+ * @param version - Last displayed revision.
+ * @param action - Requested change.
+ * @param token - Operator credentials.
+ * @returns Committed version.
+ */
+export async function writeGrowthMonitor(url: string, timeout: number, version: number, action: GrowthAction, token?: string): Promise<number> {
+  const schema = envelopeSchema(z.object({ version: z.number().int() }))
+  return (await requestJson(url, '/api/v1/governance/growth-monitor', timeout, schema, { version, action }, token)).data.version
+}
+
+const seriesSourceSchema = z.enum(['station_daily_archive', 'station_hourly_obs', 'station_forecast', 'plot_grid_forecast'])
+const seriesPointSchema = z.object({
+  day: z.string(), tmean: z.number().nullable(), tmax: z.number().nullable(), tmin: z.number().nullable(),
+  precipitation: z.number().nullable(), wind_max: z.number().nullable(), humidity_min: z.number().nullable(),
+  soil_moisture_min: z.number().nullable(), soil_moisture_max: z.number().nullable(),
+  active_accumulated_temp_10c: z.number().nullable(), missing_elements: z.array(z.string()),
+  element_issued_at: z.record(z.string(), z.string()),
+})
+const weatherTrackSchema = z.object({
+  source: seriesSourceSchema, source_id: z.string().min(1), issued_at: z.string().nullable(), points: z.array(seriesPointSchema),
+}).transform((value) => {
+  if (value.source === 'plot_grid_forecast') return { ...value, source_id: AgriPlotId(value.source_id) }
+  return { ...value, source_id: AgriStationId(value.source_id) }
+})
+const detailsSchema = z.object({
+  female: lineSchema, male: lineSchema, weather_source: z.string(),
+  flower_weather: z.object({
+    start: z.string(), end: z.string(), actual: weatherCheckSchema.nullable(), forecast: weatherCheckSchema.nullable(),
+  }).optional(),
+})
+const seriesResultSchema = z.object({
+  year: z.number().int(), start_day: z.string(), end_day: z.string(), as_of_day: z.string(), version: z.string(),
+  target_type: z.enum(['station', 'plot']), target_id: z.string().min(1),
+  station_id: z.string().min(1).transform(AgriStationId).nullable(), station_name: z.string().nullable(),
+  coverage_plot_ids: z.array(z.string().min(1).transform(AgriPlotId)), forecast_scope: z.enum(['plot_grid', 'station', 'none']),
+  is_mock: z.boolean(), available_elements: z.array(z.string()), missing_elements: z.array(z.string()),
+  archive_unavailable_elements: z.array(z.string()), series: z.array(weatherTrackSchema),
+  plot_details: z.record(z.string().min(1).transform(AgriPlotId), detailsSchema),
+}).transform((value) => {
+  if (value.target_type === 'plot') return { ...value, target_id: AgriPlotId(value.target_id) }
+  return { ...value, target_id: AgriStationId(value.target_id) }
+})
+const flowerCheckSchema = z.object({
+  key: z.string(), label: z.string(), value: z.number(), limit: z.number(), unit: z.string(), operator: z.string(),
+  triggered: z.boolean(), source: seriesSourceSchema.nullable(), source_id: z.string().min(1).nullable(), issued_at: z.string().nullable(),
+}).transform((value) => {
+  let sourceId: AgriPlotId | AgriStationId | null = null
+  if (value.source_id !== null) {
+    if (value.source === 'plot_grid_forecast') sourceId = AgriPlotId(value.source_id)
+    else sourceId = AgriStationId(value.source_id)
+  }
+  return { ...value, source_id: sourceId }
+})
+const flowerDailySchema = z.object({
+  day: z.string(), source: seriesSourceSchema.nullable(), sources: z.array(seriesSourceSchema),
+  state: z.enum(['risk', 'watch', 'clear', 'unknown']), triggers: z.array(flowerCheckSchema), checks: z.array(flowerCheckSchema),
+  missing_fields: z.array(z.string()),
+})
+const floweringPlotSchema = z.object({
+  plot_id: z.string().min(1).transform(AgriPlotId), station_id: z.string().min(1).transform(AgriStationId).nullable(),
+  forecast_scope: z.enum(['plot_grid', 'station', 'none']), overlap_start: z.string().nullable(), overlap_end: z.string().nullable(),
+  overlap_days: z.number().int().nonnegative(), risk_days: z.number().int().nonnegative(), clear_days: z.number().int().nonnegative(),
+  watch_days: z.number().int().nonnegative(), missing_days: z.number().int().nonnegative(),
+  risk_level: z.enum(['high', 'watch', 'clear']).nullable(), pollination_outcome: z.literal('pending_field_verification'),
+  window_complete: z.boolean(), daily: z.array(flowerDailySchema),
+}).refine(value => value.overlap_days === value.risk_days + value.clear_days + value.missing_days
+  && value.watch_days <= value.clear_days && value.daily.length === value.overlap_days
+  && value.daily.filter(day => day.state === 'risk').length === value.risk_days
+  && value.daily.filter(day => day.state === 'unknown').length === value.missing_days
+  && value.daily.filter(day => day.state === 'watch').length === value.watch_days
+  && new Set(value.daily.map(day => day.day)).size === value.daily.length,
+{ message: 'Flowering daily counts do not match overlap coverage' })
+const floweringResultSchema = z.object({
+  year: z.number().int(), as_of_day: z.string(), version: z.string(),
+  items_by_id: z.record(z.string().min(1).transform(AgriPlotId), floweringPlotSchema),
+})
+
+/**
+ * Read independently indexed weather tracks at a fixed forecast baseline.
+ * @param url - Service base URL.
+ * @param timeout - HTTP timeout in milliseconds.
+ * @param query - Target, date range, baseline, and monitor revision.
+ * @param token - Optional operator credentials.
+ * @returns Validated source tracks and coverage metadata.
+ */
+export async function readGrowthWeatherSeries(
+  url: string, timeout: number, query: GrowthWeatherSeriesQuery, token?: string,
+): Promise<GrowthWeatherSeriesResult> {
+  const params = new URLSearchParams({
+    year: String(query.year), start_day: query.start_day, end_day: query.end_day, as_of_day: query.as_of_day,
+    revision: String(query.revision),
+  })
+  params.set(`${query.target_type}_id`, query.target_id)
+  return (await requestJson(url, `/api/v1/topics/growth/weather-series?${params}`, timeout,
+    envelopeSchema(seriesResultSchema.refine(value => value.year === query.year
+      && value.start_day === query.start_day && value.end_day === query.end_day && value.as_of_day === query.as_of_day
+      && value.target_type === query.target_type && value.target_id === query.target_id
+      && value.series.every(track => track.source !== 'plot_grid_forecast' || (query.target_type === 'plot' && track.source_id === query.target_id)),
+    { message: 'Weather response does not match requested scope' })), undefined, token)).data
+}
+
+/**
+ * Read daily flowering checks without coupling them to production-day playback.
+ * @param url - Service base URL.
+ * @param timeout - HTTP timeout in milliseconds.
+ * @param query - Explicit plot scope, forecast baseline, and monitor revision.
+ * @param token - Optional operator credentials.
+ * @returns Validated daily checks and count invariants.
+ */
+export async function readGrowthFloweringAnalysis(
+  url: string, timeout: number, query: GrowthFloweringQuery, token?: string,
+): Promise<GrowthFloweringResult> {
+  const params = new URLSearchParams({ year: String(query.year), as_of_day: query.as_of_day, revision: String(query.revision) })
+  for (const id of query.plot_ids) params.append('plot_ids', id)
+  return (await requestJson(url, `/api/v1/topics/growth/flowering-analysis?${params}`, timeout,
+    envelopeSchema(floweringResultSchema.refine(value => value.year === query.year && value.as_of_day === query.as_of_day
+      && Object.keys(value.items_by_id).length === query.plot_ids.length
+      && query.plot_ids.every(id => value.items_by_id[id]?.plot_id === id),
+    { message: 'Flowering response does not match requested scope' })), undefined, token)).data
+}
+
+const stageWatchStatusSchema = z.enum(['adverse', 'clear', 'insufficient_data', 'not_applicable'])
+const stageWatchTriggerSchema = z.object({
+  rule_id: z.string(),
+  rule_version: z.string(),
+  rule_name: z.string(),
+  hazard: z.string(),
+  hazard_label: z.string(),
+  risk_level: z.string(),
+  parameter_status: z.string(),
+  matched_start: z.string().nullable(),
+  matched_end: z.string().nullable(),
+  matched_hours: z.number(),
+  matched_days: z.number(),
+  peak_value: z.number().nullable(),
+  peak_time: z.string().nullable(),
+  detail: z.string(),
+})
+const stageWatchCheckSchema = z.object({
+  rule_id: z.string(),
+  rule_version: z.string(),
+  rule_name: z.string(),
+  hazard_label: z.string(),
+  status: z.string(),
+  detail: z.string(),
+})
+const stageWatchRuleVersionSchema = z.object({
+  rule_id: z.string(),
+  version: z.string(),
+  rule_name: z.string(),
+  hazard: z.string(),
+  hazard_label: z.string(),
+  parameter_status: z.string(),
+})
+const stageWatchLineSchema = z.object({
+  role: z.enum(['female', 'male']),
+  stage_code: z.string().nullable(),
+  stage_name: z.string().nullable(),
+  stage_source_label: z.string().nullable(),
+  window_hours: z.number().int(),
+  focus_items: z.array(z.string()),
+  status: stageWatchStatusSchema,
+  status_summary: z.string(),
+  triggered_rules: z.array(stageWatchTriggerSchema),
+  rule_checks: z.array(stageWatchCheckSchema),
+  available_basis: z.array(z.string()),
+  missing_reasons: z.array(z.string()),
+  forecast_source: z.enum(['plot_grid_forecast', 'station_forecast', 'none']),
+  issued_at: z.string().nullable(),
+  valid_start: z.string().nullable(),
+  valid_end: z.string().nullable(),
+  rule_versions: z.array(stageWatchRuleVersionSchema),
+  parameter_status: z.string(),
+})
+const stageWatchPlotSchema = z.object({
+  plot_id: z.string(),
+  station_id: z.string().min(1).transform(AgriStationId).nullable(),
+  plot_status: stageWatchStatusSchema,
+  female: stageWatchLineSchema,
+  male: stageWatchLineSchema,
+})
+const stageWatchResultSchema = z.object({
+  day: z.string(),
+  window_hours: z.number().int(),
+  version: z.string(),
+  is_mock: z.boolean(),
+  items_by_id: z.record(z.string(), stageWatchPlotSchema),
+})
+
+/**
+ * Read read-only stage weather watch judgments for visible plots in one batch.
+ * @param url - Service base URL.
+ * @param timeout - HTTP timeout in milliseconds.
+ * @param query - Production date, lookahead hours, optional revision and plot filter.
+ * @param token - Optional operator credentials.
+ * @returns Batch stage weather watch judgments keyed by plot id.
+ */
+export async function readGrowthStageWeatherWatch(
+  url: string, timeout: number, query: StageWeatherWatchQuery, token?: string,
+): Promise<StageWeatherWatchResult> {
+  const params = new URLSearchParams({ day: query.day })
+  if (query.window_hours !== undefined) params.set('window_hours', String(query.window_hours))
+  if (query.revision !== undefined) params.set('revision', String(query.revision))
+  if (query.plot_id !== undefined) params.set('plot_id', query.plot_id)
+  return (await requestJson(url, `/api/v1/topics/growth/stage-weather-watch?${params}`, timeout,
+    envelopeSchema(stageWatchResultSchema.refine(value => value.day === query.day,
+      { message: 'Stage weather watch response day does not match request' })), undefined, token)).data
+}
+
+const riskTrackSchema = z.enum(['observation', 'forecast'])
+const riskParentRoleSchema = z.enum(['female', 'male'])
+const riskLandStatusSchema = z.enum(['sown', 'not_sown', 'sowing_unconfirmed', 'harvested', 'fallow'])
+const riskProofStateSchema = z.enum(['proven_triggered', 'proven_not_triggered', 'insufficient_data'])
+const riskMatchTierSchema = z.enum(['exceeded', 'met', 'approaching', 'not_met', 'insufficient_data'])
+const approachingStatusSchema = z.enum(['evaluated', 'unconfigured'])
+const riskScanStatusSchema = z.enum(['pending', 'running', 'completed', 'partial', 'failed', 'timed_out', 'cancelled'])
+const riskReviewStatusSchema = z.enum(['unreviewed', 'confirmed', 'overridden', 'rejected'])
+const riskSeverityLevelSchema = z.enum(['none', 'low', 'moderate', 'high', 'critical', 'pending_missing_data', 'not_applicable'])
+
+const riskScanCountersSchema = z.object({
+  total_assessments: z.number().int(),
+  triggered_count: z.number().int(),
+  approaching_count: z.number().int(),
+  insufficient_data_count: z.number().int(),
+  not_applicable_count: z.number().int(),
+  pre_sowing_count: z.number().int(),
+  failed_count: z.number().int(),
+})
+
+const riskScanSummarySchema = z.object({
+  scan_id: z.string(),
+  idempotency_key: z.string(),
+  trigger_mode: z.enum(['cron', 'manual']),
+  scope_type: z.enum(['global', 'scoped']),
+  tracks: z.array(riskTrackSchema),
+  anchor_time: z.string(),
+  obs_window_hours: z.number().int().nullable(),
+  forecast_window_hours: z.number().int().nullable(),
+  obs_context_hours: z.number().int(),
+  scenario_id: z.string().nullable(),
+  source_kind: z.string(),
+  dataset_version: z.string().nullable(),
+  status: riskScanStatusSchema,
+  started_at: z.string().nullable(),
+  heartbeat_at: z.string().nullable(),
+  finished_at: z.string().nullable(),
+  coverage_note: z.string().nullable(),
+  error_message: z.string().nullable(),
+  input_archive_uri: z.string().nullable(),
+  input_sha256: z.string().nullable(),
+  archive_retention_policy: z.string().nullable(),
+  counters: z.record(z.string(), riskScanCountersSchema),
+  created_by: z.string(),
+  created_at: z.string(),
+})
+
+const riskPlotSnapshotSchema = z.object({
+  plot_id: z.string().optional(),
+  plot_name: z.string().nullable().optional(),
+  town: z.string().nullable().optional(),
+  village: z.string().nullable().optional(),
+  area_mu: z.number().nullable().optional(),
+  crop_type: z.string().nullable().optional(),
+  variety: z.string().nullable().optional(),
+  enterprise_id: z.string().nullable().optional(),
+  primary_station_id: z.string().nullable().optional(),
+  station_id: z.string().nullable().optional(),
+}).passthrough()
+
+const riskScanTriggerSchema = z.object({
+  assessment_id: z.string(),
+  scan_id: z.string(),
+  track: riskTrackSchema,
+  parent_role: riskParentRoleSchema.nullable(),
+  plot_id: z.string(),
+  plot_name: z.string().nullable(),
+  town: z.string().nullable(),
+  growth_stage: z.string().nullable(),
+  stage_window_start: z.string().nullable(),
+  stage_window_end: z.string().nullable(),
+  land_status: riskLandStatusSchema.nullable(),
+  rule_id: z.string(),
+  rule_version: z.string(),
+  rule_name: z.string(),
+  hazard: z.string(),
+  hazard_label: z.string(),
+  risk_level: riskSeverityLevelSchema,
+  original_risk_level: riskSeverityLevelSchema.optional(),
+  match_tier: riskMatchTierSchema,
+  approaching_status: approachingStatusSchema,
+  proof_state: riskProofStateSchema,
+  peak_value: z.number().nullable(),
+  peak_time: z.string().nullable(),
+  matched_start: z.string().nullable(),
+  matched_end: z.string().nullable(),
+  detail: z.string(),
+  review_status: riskReviewStatusSchema,
+  parameter_status: z.string(),
+})
+
+const riskScanPlotSummarySchema = z.object({
+  plot_id: z.string(),
+  track: riskTrackSchema,
+  plot_snapshot: riskPlotSnapshotSchema,
+  land_status: riskLandStatusSchema.nullable(),
+  overall_risk_level: riskSeverityLevelSchema,
+  overall_status: z.string(),
+  triggered_hazard_count: z.number().int(),
+  hazards: z.array(z.string()),
+  assessment_ids: z.array(z.string()),
+  female_assessment_ids: z.array(z.string()),
+  male_assessment_ids: z.array(z.string()),
+  has_cross_stage_split: z.boolean(),
+  missing_elements: z.array(z.string()),
+  review_status: riskReviewStatusSchema,
+})
+
+const townRiskLevelBreakdownSchema = z.object({
+  plot_count: z.number().int(),
+  area_mu: z.number(),
+  area_ratio: z.number(),
+})
+
+const townRiskSummarySchema = z.object({
+  town: z.string(),
+  track: riskTrackSchema,
+  total_plot_count: z.number().int(),
+  total_area_mu: z.number(),
+  highest_risk_level: riskSeverityLevelSchema,
+  by_level: z.record(z.string(), townRiskLevelBreakdownSchema),
+  assessed_plot_count: z.number().int(),
+  assessed_area_mu: z.number(),
+  unassessed_plot_count: z.number().int(),
+  unassessed_area_mu: z.number(),
+  pre_sowing_plot_count: z.number().int(),
+  pre_sowing_area_mu: z.number(),
+  not_applicable_plot_count: z.number().int(),
+  not_applicable_area_mu: z.number(),
+  hazards: z.array(z.string()),
+  stages: z.array(z.string()),
+})
+
+const riskAssessmentListItemSchema = z.object({
+  assessment_id: z.string(),
+  scan_id: z.string().nullable(),
+  track: riskTrackSchema,
+  parent_role: riskParentRoleSchema.nullable(),
+  plot_id: z.string(),
+  plot_snapshot: riskPlotSnapshotSchema,
+  station_id: z.string().nullable(),
+  growth_stage: z.string().nullable(),
+  stage_window_start: z.string().nullable(),
+  stage_window_end: z.string().nullable(),
+  land_status: riskLandStatusSchema.nullable(),
+  stage_source: z.string().nullable(),
+  window_start: z.string().nullable(),
+  window_end: z.string().nullable(),
+  window_hours: z.number().int(),
+  overall_status: z.string(),
+  overall_risk_level: riskSeverityLevelSchema,
+  triggered_count: z.number().int(),
+  approaching_count: z.number().int(),
+  missing_elements: z.array(z.string()),
+  parameter_status: z.string(),
+  source_kind: z.string(),
+  scenario_id: z.string().nullable(),
+  review_status: riskReviewStatusSchema,
+  override_level: z.string().nullable(),
+  created_at: z.string(),
+})
+
+const riskScanFailureSchema = z.object({
+  plot_id: z.string(),
+  parent_role: riskParentRoleSchema.nullable(),
+  track: riskTrackSchema,
+  error_code: z.string(),
+  error_message: z.string(),
+  retryable: z.boolean(),
+  attempts: z.number().int(),
+  last_failed_at: z.string(),
+})
+
+const riskScanDetailSchema = z.object({
+  scan: riskScanSummarySchema,
+  observation_triggers: z.array(riskScanTriggerSchema),
+  forecast_triggers: z.array(riskScanTriggerSchema),
+  plot_summaries: z.array(riskScanPlotSummarySchema),
+  town_summaries: z.array(townRiskSummarySchema),
+  assessments: z.array(riskAssessmentListItemSchema),
+  plot_failures: z.array(riskScanFailureSchema),
+})
+
+const riskScanListResultSchema = z.object({
+  scans: z.array(riskScanSummarySchema),
+  total: z.number().int(),
+  returned: z.number().int(),
+})
+
+function mapPlotSnapshot(raw: z.infer<typeof riskPlotSnapshotSchema>, fallbackPlotId = '') {
+  return {
+    plotId: raw.plot_id ?? fallbackPlotId,
+    plotName: raw.plot_name ?? null,
+    town: raw.town ?? null,
+    village: raw.village ?? null,
+    areaMu: raw.area_mu ?? null,
+    cropType: raw.crop_type ?? null,
+    variety: raw.variety ?? null,
+    enterpriseId: raw.enterprise_id ?? null,
+    primaryStationId: raw.primary_station_id ?? raw.station_id ?? null,
+  }
+}
+
+function mapScanSummary(raw: z.infer<typeof riskScanSummarySchema>): AgriRiskScanSummary {
+  return {
+    scanId: raw.scan_id,
+    idempotencyKey: raw.idempotency_key,
+    triggerMode: raw.trigger_mode,
+    scopeType: raw.scope_type,
+    tracks: raw.tracks,
+    anchorTime: raw.anchor_time,
+    obsWindowHours: raw.obs_window_hours,
+    forecastWindowHours: raw.forecast_window_hours,
+    obsContextHours: raw.obs_context_hours,
+    scenarioId: raw.scenario_id,
+    sourceKind: raw.source_kind,
+    datasetVersion: raw.dataset_version,
+    status: raw.status,
+    startedAt: raw.started_at,
+    heartbeatAt: raw.heartbeat_at,
+    finishedAt: raw.finished_at,
+    coverageNote: raw.coverage_note,
+    errorMessage: raw.error_message,
+    inputArchiveUri: raw.input_archive_uri,
+    inputSha256: raw.input_sha256,
+    archiveRetentionPolicy: raw.archive_retention_policy,
+    counters: Object.fromEntries(
+      Object.entries(raw.counters).map(([track, c]) => [track, {
+        totalAssessments: c.total_assessments,
+        triggeredCount: c.triggered_count,
+        approachingCount: c.approaching_count,
+        insufficientDataCount: c.insufficient_data_count,
+        notApplicableCount: c.not_applicable_count,
+        preSowingCount: c.pre_sowing_count,
+        failedCount: c.failed_count,
+      }]),
+    ),
+    createdBy: raw.created_by,
+    createdAt: raw.created_at,
+  }
+}
+
+function mapTriggerItem(raw: z.infer<typeof riskScanTriggerSchema>) {
+  return {
+    assessmentId: raw.assessment_id,
+    scanId: raw.scan_id,
+    track: raw.track,
+    parentRole: raw.parent_role,
+    plotId: raw.plot_id,
+    plotName: raw.plot_name,
+    town: raw.town,
+    growthStage: raw.growth_stage,
+    stageWindowStart: raw.stage_window_start,
+    stageWindowEnd: raw.stage_window_end,
+    landStatus: raw.land_status,
+    ruleId: raw.rule_id,
+    ruleVersion: raw.rule_version,
+    ruleName: raw.rule_name,
+    hazard: raw.hazard,
+    hazardLabel: raw.hazard_label,
+    riskLevel: raw.risk_level,
+    originalRiskLevel: raw.original_risk_level ?? raw.risk_level,
+    matchTier: raw.match_tier,
+    approachingStatus: raw.approaching_status,
+    proofState: raw.proof_state,
+    peakValue: raw.peak_value,
+    peakTime: raw.peak_time,
+    matchedStart: raw.matched_start,
+    matchedEnd: raw.matched_end,
+    detail: raw.detail,
+    reviewStatus: raw.review_status,
+    parameterStatus: raw.parameter_status,
+  }
+}
+
+function mapScanDetail(raw: z.infer<typeof riskScanDetailSchema>): AgriRiskScanDetail {
+  return {
+    scan: mapScanSummary(raw.scan),
+    observationTriggers: raw.observation_triggers.map(mapTriggerItem),
+    forecastTriggers: raw.forecast_triggers.map(mapTriggerItem),
+    plotSummaries: raw.plot_summaries.map(ps => ({
+      plotId: ps.plot_id,
+      track: ps.track,
+      plotSnapshot: mapPlotSnapshot(ps.plot_snapshot, ps.plot_id),
+      landStatus: ps.land_status,
+      overallRiskLevel: ps.overall_risk_level,
+      overallStatus: ps.overall_status,
+      triggeredHazardCount: ps.triggered_hazard_count,
+      hazards: ps.hazards,
+      assessmentIds: ps.assessment_ids,
+      femaleAssessmentIds: ps.female_assessment_ids,
+      maleAssessmentIds: ps.male_assessment_ids,
+      hasCrossStageSplit: ps.has_cross_stage_split,
+      missingElements: ps.missing_elements,
+      reviewStatus: ps.review_status,
+    })),
+    townSummaries: raw.town_summaries.map(ts => ({
+      town: ts.town,
+      track: ts.track,
+      totalPlotCount: ts.total_plot_count,
+      totalAreaMu: ts.total_area_mu,
+      highestRiskLevel: ts.highest_risk_level,
+      byLevel: Object.fromEntries(
+        Object.entries(ts.by_level).map(([lvl, b]) => [lvl, {
+          plotCount: b.plot_count,
+          areaMu: b.area_mu,
+          areaRatio: b.area_ratio,
+        }]),
+      ),
+      assessedPlotCount: ts.assessed_plot_count,
+      assessedAreaMu: ts.assessed_area_mu,
+      unassessedPlotCount: ts.unassessed_plot_count,
+      unassessedAreaMu: ts.unassessed_area_mu,
+      preSowingPlotCount: ts.pre_sowing_plot_count,
+      preSowingAreaMu: ts.pre_sowing_area_mu,
+      notApplicablePlotCount: ts.not_applicable_plot_count,
+      notApplicableAreaMu: ts.not_applicable_area_mu,
+      hazards: ts.hazards,
+      stages: ts.stages,
+    })),
+    assessments: raw.assessments.map(a => ({
+      assessmentId: a.assessment_id,
+      scanId: a.scan_id,
+      track: a.track,
+      parentRole: a.parent_role,
+      plotId: a.plot_id,
+      plotSnapshot: mapPlotSnapshot(a.plot_snapshot, a.plot_id),
+      stationId: a.station_id,
+      growthStage: a.growth_stage,
+      stageWindowStart: a.stage_window_start,
+      stageWindowEnd: a.stage_window_end,
+      landStatus: a.land_status,
+      stageSource: a.stage_source,
+      windowStart: a.window_start,
+      windowEnd: a.window_end,
+      windowHours: a.window_hours,
+      overallStatus: a.overall_status,
+      overallRiskLevel: a.overall_risk_level,
+      triggeredCount: a.triggered_count,
+      approachingCount: a.approaching_count,
+      missingElements: a.missing_elements,
+      parameterStatus: a.parameter_status,
+      sourceKind: a.source_kind,
+      scenarioId: a.scenario_id,
+      reviewStatus: a.review_status,
+      overrideLevel: a.override_level,
+      createdAt: a.created_at,
+    })),
+    plotFailures: raw.plot_failures.map(f => ({
+      plotId: f.plot_id,
+      parentRole: f.parent_role,
+      track: f.track,
+      errorCode: f.error_code,
+      errorMessage: f.error_message,
+      retryable: f.retryable,
+      attempts: f.attempts,
+      lastFailedAt: f.last_failed_at,
+    })),
+  }
+}
+
+/**
+ * Trigger or replay an idempotent dual-track batch risk scan via POST /api/v1/risks/scans.
+ * @param baseUrl - Agricultural service base URL.
+ * @param timeoutMs - Request deadline in milliseconds.
+ * @param request - Scan windows, tracks, optional scenario, and idempotency key.
+ * @param authToken - Optional Bearer access token.
+ * @returns Scope-filtered scan detail including dual-track triggers and town rollups.
+ */
+export async function runAgriRiskScan(
+  baseUrl: string,
+  timeoutMs: number,
+  request: AgriRiskScanRunRequest = {},
+  authToken?: string,
+): Promise<AgriRiskScanDetail> {
+  const body: Record<string, unknown> = {
+    ...(request.idempotencyKey === undefined ? {} : { idempotency_key: request.idempotencyKey }),
+    ...(request.tracks === undefined ? {} : { tracks: [...request.tracks] }),
+    ...(request.anchorTime === undefined ? {} : { anchor_time: request.anchorTime }),
+    ...(request.obsWindowHours === undefined ? {} : { obs_window_hours: request.obsWindowHours }),
+    ...(request.forecastWindowHours === undefined ? {} : { forecast_window_hours: request.forecastWindowHours }),
+    ...(request.obsContextHours === undefined ? {} : { obs_context_hours: request.obsContextHours }),
+    ...(request.plotIds === undefined ? {} : { plot_ids: [...request.plotIds] }),
+    ...(request.hazards === undefined ? {} : { hazards: [...request.hazards] }),
+    ...(request.scenarioId === undefined ? {} : { scenario_id: request.scenarioId }),
+    ...(request.sourcePreference === undefined ? {} : { source_preference: request.sourcePreference }),
+    ...(request.traceId === undefined ? {} : { trace_id: request.traceId }),
+  }
+  const env = await requestJson(
+    baseUrl,
+    '/api/v1/risks/scans',
+    timeoutMs,
+    envelopeSchema(riskScanDetailSchema),
+    body,
+    authToken,
+  )
+  return mapScanDetail(env.data)
+}
+/**
+ * List historical batch risk scans via GET /api/v1/risks/scans.
+ * @param baseUrl - Agricultural service base URL.
+ * @param timeoutMs - Request deadline in milliseconds.
+ * @param query - Optional track, status, scenario, time window, and pagination filters.
+ * @param authToken - Optional Bearer access token.
+ * @returns Scope-filtered paginated scan summaries.
+ */
+export async function listAgriRiskScans(
+  baseUrl: string,
+  timeoutMs: number,
+  query: AgriRiskScanListQuery = {},
+  authToken?: string,
+): Promise<AgriRiskScanListResult> {
+  const params = new URLSearchParams()
+  if (query.track !== undefined) params.set('track', query.track)
+  if (query.status !== undefined) params.set('status', query.status)
+  if (query.scenarioId !== undefined) params.set('scenario_id', query.scenarioId)
+  if (query.startTime !== undefined) params.set('start_time', query.startTime)
+  if (query.endTime !== undefined) params.set('end_time', query.endTime)
+  if (query.limit !== undefined) params.set('limit', String(query.limit))
+  if (query.offset !== undefined) params.set('offset', String(query.offset))
+  const qs = params.toString()
+  const env = await requestJson(
+    baseUrl,
+    qs ? `/api/v1/risks/scans?${qs}` : '/api/v1/risks/scans',
+    timeoutMs,
+    envelopeSchema(riskScanListResultSchema),
+    undefined,
+    authToken,
+  )
+  return {
+    scans: env.data.scans.map(mapScanSummary),
+    total: env.data.total,
+    returned: env.data.returned,
+  }
+}
+
+/**
+ * Read one batch risk scan detail via GET /api/v1/risks/scans/{scan_id}.
+ * @param baseUrl - Agricultural service base URL.
+ * @param timeoutMs - Request deadline in milliseconds.
+ * @param scanId - Target scan identifier.
+ * @param authToken - Optional Bearer access token.
+ * @returns Scope-filtered scan detail including dual-track triggers, plot summaries, and town rollups.
+ */
+export async function getAgriRiskScan(
+  baseUrl: string,
+  timeoutMs: number,
+  scanId: string,
+  authToken?: string,
+): Promise<AgriRiskScanDetail> {
+  const env = await requestJson(
+    baseUrl,
+    `/api/v1/risks/scans/${encodeURIComponent(scanId)}`,
+    timeoutMs,
+    envelopeSchema(riskScanDetailSchema),
+    undefined,
+    authToken,
+  )
+  return mapScanDetail(env.data)
+}
+
+const riskReviewDecisionSchema = z.enum(['confirmed', 'overridden', 'rejected'])
+
+const riskReviewEntrySchema = z.object({
+  reviewed_by: z.string(),
+  reviewed_at: z.string(),
+  review_status: riskReviewDecisionSchema,
+  override_level: z.string().nullable().optional(),
+  comment: z.string().nullable().optional(),
+})
+
+const riskReviewStateSchema = z.object({
+  review_status: riskReviewStatusSchema,
+  reviewed_by: z.string().nullable().optional(),
+  reviewed_at: z.string().nullable().optional(),
+  override_level: z.string().nullable().optional(),
+  comment: z.string().nullable().optional(),
+  history: z.array(riskReviewEntrySchema).optional(),
+})
+
+const riskRuleResultSchema = z.object({
+  rule_id: z.string(),
+  rule_version: z.string(),
+  rule_name: z.string(),
+  hazard: z.string(),
+  hazard_label: z.string(),
+  risk_level: z.string(),
+  priority: z.number(),
+  parameter_status: z.string(),
+  status: z.enum(['triggered', 'not_triggered', 'pending_missing_data', 'invalid_dsl']),
+  proof_state: riskProofStateSchema.optional(),
+  match_tier: riskMatchTierSchema.optional(),
+  approaching_status: approachingStatusSchema.optional(),
+  missing_elements: z.array(z.string()).optional(),
+  matched_start: z.string().nullable().optional(),
+  matched_end: z.string().nullable().optional(),
+  matched_hours: z.number().optional(),
+  matched_days: z.number().optional(),
+  peak_value: z.number().nullable().optional(),
+  peak_time: z.string().nullable().optional(),
+  resolution_notes: z.array(z.string()).optional(),
+  recommendation_codes: z.array(z.string()).optional(),
+  source_ref: z.record(z.string(), z.json()).nullable().optional(),
+  assumption_notes: z.array(z.json()).optional(),
+  advisory_conditions: z.array(z.json()).optional(),
+  detail: z.string(),
+})
+
+const riskRuleSnapshotSchema = z.object({
+  id: z.string(),
+  rule_id: z.string(),
+  version: z.string(),
+  rule_name: z.string(),
+  hazard: z.string(),
+  risk_level: z.string(),
+  conditions: z.record(z.string(), z.json()),
+  approaching_spec: z.record(z.string(), z.json()).nullable().optional(),
+  source_ref: z.record(z.string(), z.json()).nullable().optional(),
+  assumption_notes: z.array(z.json()).optional(),
+  advisory_conditions: z.array(z.json()).optional(),
+  parameter_status: z.string(),
+})
+
+const riskInputRefSchema = z.object({
+  input_archive_uri: z.string().nullable().optional(),
+  input_archive_key: z.string().nullable().optional(),
+  input_sha256: z.string().nullable().optional(),
+  archive_retention_policy: z.string().nullable().optional(),
+  forecast_run_id: z.string().nullable().optional(),
+  station_id: z.string().nullable().optional(),
+  obs_time_range: z.tuple([z.string(), z.string()]).nullable().optional(),
+  forecast_time_range: z.tuple([z.string(), z.string()]).nullable().optional(),
+  obs_context_hours: z.number().optional(),
+}).passthrough()
+
+const riskAssessmentDetailSchema = z.object({
+  assessment_id: z.string(),
+  scan_id: z.string().nullable().optional(),
+  track: riskTrackSchema.optional(),
+  parent_role: riskParentRoleSchema.nullable().optional(),
+  plot_id: z.string(),
+  plot_snapshot: riskPlotSnapshotSchema.optional(),
+  station_id: z.string().nullable().optional(),
+  growth_record_id: z.string().nullable().optional(),
+  growth_stage: z.string().nullable().optional(),
+  stage_window_start: z.string().nullable().optional(),
+  stage_window_end: z.string().nullable().optional(),
+  land_status: riskLandStatusSchema.nullable().optional(),
+  stage_source: z.string().nullable().optional(),
+  forecast_run_id: z.string().nullable().optional(),
+  window_start: z.string().nullable().optional(),
+  window_end: z.string().nullable().optional(),
+  window_hours: z.number().int(),
+  obs_lookback_hours: z.number().int().optional(),
+  hazards_requested: z.array(z.string()).optional(),
+  overall_status: z.string(),
+  overall_risk_level: riskSeverityLevelSchema,
+  has_conflict: z.boolean().optional(),
+  conflict_details: z.array(z.record(z.string(), z.json())).optional(),
+  triggered_rules: z.array(riskRuleResultSchema),
+  approaching_rules: z.array(riskRuleResultSchema).optional(),
+  all_rule_results: z.array(riskRuleResultSchema),
+  rule_snapshots: z.array(riskRuleSnapshotSchema).optional(),
+  missing_elements: z.array(z.string()).optional(),
+  metrics_summary: z.record(z.string(), z.json()).optional(),
+  resolution_notes: z.array(z.string()).optional(),
+  input_ref: riskInputRefSchema.optional(),
+  evidence: z.array(evidenceSchema).optional(),
+  parameter_status: z.string(),
+  source_kind: z.string(),
+  scenario_id: z.string().nullable().optional(),
+  dataset_version: z.string().nullable().optional(),
+  trace_id: z.string().nullable().optional(),
+  created_by: z.string().nullable().optional(),
+  created_at: z.string().nullable().optional(),
+  review: riskReviewStateSchema,
+})
+
+const riskAssessmentListResultSchema = z.object({
+  assessments: z.array(riskAssessmentListItemSchema),
+  total: z.number().int(),
+  returned: z.number().int(),
+})
+
+function mapRuleResult(raw: z.infer<typeof riskRuleResultSchema>) {
+  const defaultTier = raw.status === 'triggered'
+    ? 'met' as const
+    : raw.status === 'pending_missing_data'
+      ? 'insufficient_data' as const
+      : 'not_met' as const
+  const defaultProof = raw.status === 'triggered'
+    ? 'proven_triggered' as const
+    : raw.status === 'pending_missing_data'
+      ? 'insufficient_data' as const
+      : 'proven_not_triggered' as const
+  return {
+    ruleId: raw.rule_id,
+    ruleVersion: raw.rule_version,
+    ruleName: raw.rule_name,
+    hazard: raw.hazard,
+    hazardLabel: raw.hazard_label,
+    riskLevel: raw.risk_level,
+    priority: raw.priority,
+    parameterStatus: raw.parameter_status,
+    status: raw.status,
+    proofState: raw.proof_state ?? defaultProof,
+    matchTier: raw.match_tier ?? defaultTier,
+    approachingStatus: raw.approaching_status ?? 'unconfigured',
+    missingElements: raw.missing_elements ?? [],
+    matchedStart: raw.matched_start ?? null,
+    matchedEnd: raw.matched_end ?? null,
+    matchedHours: raw.matched_hours ?? 0,
+    matchedDays: raw.matched_days ?? 0,
+    peakValue: raw.peak_value ?? null,
+    peakTime: raw.peak_time ?? null,
+    resolutionNotes: raw.resolution_notes ?? [],
+    recommendationCodes: raw.recommendation_codes ?? [],
+    sourceRef: raw.source_ref ?? null,
+    assumptionNotes: raw.assumption_notes ?? [],
+    advisoryConditions: raw.advisory_conditions ?? [],
+    detail: raw.detail,
+  }
+}
+
+function mapAssessmentDetail(raw: z.infer<typeof riskAssessmentDetailSchema>): AgriRiskAssessmentDetail {
+  const triggeredRules = raw.triggered_rules.map(mapRuleResult)
+  const approachingRules = (raw.approaching_rules ?? []).map(mapRuleResult)
+  const ref = raw.input_ref ?? {}
+  return {
+    assessmentId: raw.assessment_id,
+    scanId: raw.scan_id ?? null,
+    track: raw.track ?? 'forecast',
+    parentRole: raw.parent_role ?? null,
+    plotId: raw.plot_id,
+    plotSnapshot: mapPlotSnapshot(raw.plot_snapshot ?? {}, raw.plot_id),
+    stationId: raw.station_id ?? null,
+    growthRecordId: raw.growth_record_id ?? null,
+    growthStage: raw.growth_stage ?? null,
+    stageWindowStart: raw.stage_window_start ?? null,
+    stageWindowEnd: raw.stage_window_end ?? null,
+    landStatus: raw.land_status ?? null,
+    stageSource: raw.stage_source ?? null,
+    forecastRunId: raw.forecast_run_id ?? null,
+    windowStart: raw.window_start ?? null,
+    windowEnd: raw.window_end ?? null,
+    windowHours: raw.window_hours,
+    obsLookbackHours: raw.obs_lookback_hours ?? 0,
+    hazardsRequested: raw.hazards_requested ?? [],
+    overallStatus: raw.overall_status,
+    overallRiskLevel: raw.overall_risk_level,
+    triggeredCount: triggeredRules.length,
+    approachingCount: approachingRules.length,
+    hasConflict: raw.has_conflict ?? false,
+    conflictDetails: raw.conflict_details ?? [],
+    triggeredRules,
+    approachingRules,
+    allRuleResults: raw.all_rule_results.map(mapRuleResult),
+    ruleSnapshots: (raw.rule_snapshots ?? []).map(s => ({
+      id: s.id,
+      ruleId: s.rule_id,
+      version: s.version,
+      ruleName: s.rule_name,
+      hazard: s.hazard,
+      riskLevel: s.risk_level,
+      conditions: s.conditions,
+      approachingSpec: s.approaching_spec ?? null,
+      sourceRef: s.source_ref ?? null,
+      assumptionNotes: s.assumption_notes ?? [],
+      advisoryConditions: s.advisory_conditions ?? [],
+      parameterStatus: s.parameter_status,
+    })),
+    missingElements: raw.missing_elements ?? [],
+    metricsSummary: raw.metrics_summary ?? {},
+    resolutionNotes: raw.resolution_notes ?? [],
+    inputRef: {
+      inputArchiveUri: ref.input_archive_uri ?? null,
+      inputArchiveKey: ref.input_archive_key ?? null,
+      inputSha256: ref.input_sha256 ?? null,
+      archiveRetentionPolicy: ref.archive_retention_policy ?? null,
+      forecastRunId: ref.forecast_run_id ?? null,
+      stationId: ref.station_id ?? null,
+      obsTimeRange: ref.obs_time_range ?? null,
+      forecastTimeRange: ref.forecast_time_range ?? null,
+      obsContextHours: ref.obs_context_hours ?? 0,
+    },
+    evidence: mapEvidence(raw.evidence ?? []),
+    parameterStatus: raw.parameter_status,
+    sourceKind: raw.source_kind,
+    scenarioId: raw.scenario_id ?? null,
+    datasetVersion: raw.dataset_version ?? null,
+    traceId: raw.trace_id ?? null,
+    createdBy: raw.created_by ?? null,
+    createdAt: raw.created_at ?? '',
+    reviewStatus: raw.review.review_status,
+    overrideLevel: raw.review.override_level ?? null,
+    review: {
+      reviewStatus: raw.review.review_status,
+      reviewedBy: raw.review.reviewed_by ?? null,
+      reviewedAt: raw.review.reviewed_at ?? null,
+      overrideLevel: raw.review.override_level ?? null,
+      comment: raw.review.comment ?? null,
+      history: (raw.review.history ?? []).map(h => ({
+        reviewedBy: h.reviewed_by,
+        reviewedAt: h.reviewed_at,
+        reviewStatus: h.review_status,
+        overrideLevel: h.override_level ?? null,
+        comment: h.comment ?? null,
+      })),
+    },
+  }
+}
+
+/**
+ * Retry visible retryable plot failures for a partial/failed/timed_out scan via POST /api/v1/risks/scans/{scan_id}/retry-failed.
+ * @param baseUrl - Agricultural service base URL.
+ * @param timeoutMs - Request deadline in milliseconds.
+ * @param scanId - Target scan identifier.
+ * @param request - Optional subset of plot ids and forecast source preference.
+ * @param authToken - Optional Bearer access token.
+ * @returns Updated scope-filtered scan detail after targeted retry.
+ */
+export async function retryAgriRiskScanFailed(
+  baseUrl: string,
+  timeoutMs: number,
+  scanId: string,
+  request: AgriRiskScanRetryRequest = {},
+  authToken?: string,
+): Promise<AgriRiskScanDetail> {
+  const body: Record<string, unknown> = {
+    ...(request.plotIds === undefined ? {} : { plot_ids: [...request.plotIds] }),
+    ...(request.sourcePreference === undefined ? {} : { source_preference: request.sourcePreference }),
+    ...(request.traceId === undefined ? {} : { trace_id: request.traceId }),
+  }
+  const env = await requestJson(
+    baseUrl,
+    `/api/v1/risks/scans/${encodeURIComponent(scanId)}/retry-failed`,
+    timeoutMs,
+    envelopeSchema(riskScanDetailSchema),
+    body,
+    authToken,
+  )
+  return mapScanDetail(env.data)
+}
+
+/**
+ * List historical immutable risk assessments via GET /api/v1/risks with scope filtering.
+ * @param baseUrl - Agricultural service base URL.
+ * @param timeoutMs - Request deadline in milliseconds.
+ * @param query - Optional plot, scan, track, parent role, hazard, level, review, and time filters.
+ * @param authToken - Optional Bearer access token.
+ * @returns Paginated compact risk assessment list items.
+ */
+export async function listAgriRiskAssessments(
+  baseUrl: string,
+  timeoutMs: number,
+  query: AgriRiskAssessmentListQuery = {},
+  authToken?: string,
+): Promise<AgriRiskAssessmentListResult> {
+  const params = new URLSearchParams()
+  if (query.plotId !== undefined) params.set('plot_id', query.plotId)
+  if (query.scanId !== undefined) params.set('scan_id', query.scanId)
+  if (query.track !== undefined) params.set('track', query.track)
+  if (query.parentRole !== undefined) params.set('parent_role', query.parentRole)
+  if (query.hazard !== undefined) params.set('hazard', query.hazard)
+  if (query.riskLevel !== undefined) params.set('risk_level', query.riskLevel)
+  if (query.reviewStatus !== undefined) params.set('review_status', query.reviewStatus)
+  if (query.scenarioId !== undefined) params.set('scenario_id', query.scenarioId)
+  if (query.startTime !== undefined) params.set('start_time', query.startTime)
+  if (query.endTime !== undefined) params.set('end_time', query.endTime)
+  if (query.limit !== undefined) params.set('limit', String(query.limit))
+  if (query.offset !== undefined) params.set('offset', String(query.offset))
+  const qs = params.toString()
+  const env = await requestJson(
+    baseUrl,
+    qs ? `/api/v1/risks?${qs}` : '/api/v1/risks',
+    timeoutMs,
+    envelopeSchema(riskAssessmentListResultSchema),
+    undefined,
+    authToken,
+  )
+  return {
+    assessments: env.data.assessments.map(a => ({
+      assessmentId: a.assessment_id,
+      scanId: a.scan_id,
+      track: a.track,
+      parentRole: a.parent_role,
+      plotId: a.plot_id,
+      plotSnapshot: mapPlotSnapshot(a.plot_snapshot, a.plot_id),
+      stationId: a.station_id,
+      growthStage: a.growth_stage,
+      stageWindowStart: a.stage_window_start,
+      stageWindowEnd: a.stage_window_end,
+      landStatus: a.land_status,
+      stageSource: a.stage_source,
+      windowStart: a.window_start,
+      windowEnd: a.window_end,
+      windowHours: a.window_hours,
+      overallStatus: a.overall_status,
+      overallRiskLevel: a.overall_risk_level,
+      triggeredCount: a.triggered_count,
+      approachingCount: a.approaching_count,
+      missingElements: a.missing_elements,
+      parameterStatus: a.parameter_status,
+      sourceKind: a.source_kind,
+      scenarioId: a.scenario_id,
+      reviewStatus: a.review_status,
+      overrideLevel: a.override_level,
+      createdAt: a.created_at,
+    })),
+    total: env.data.total,
+    returned: env.data.returned,
+  }
+}
+
+/**
+ * Fetch one full immutable risk assessment snapshot via GET /api/v1/risks/{assessment_id}.
+ * @param baseUrl - Agricultural service base URL.
+ * @param timeoutMs - Request deadline in milliseconds.
+ * @param assessmentId - Target assessment snapshot identifier.
+ * @param authToken - Optional Bearer access token.
+ * @returns Full immutable snapshot including rule comparisons, archive ref, and review history.
+ */
+export async function getAgriRiskAssessment(
+  baseUrl: string,
+  timeoutMs: number,
+  assessmentId: string,
+  authToken?: string,
+): Promise<AgriRiskAssessmentDetail> {
+  const env = await requestJson(
+    baseUrl,
+    `/api/v1/risks/${encodeURIComponent(assessmentId)}`,
+    timeoutMs,
+    envelopeSchema(riskAssessmentDetailSchema),
+    undefined,
+    authToken,
+  )
+  return mapAssessmentDetail(env.data)
+}
+
+/**
+ * Record an append-only manual review entry via POST /api/v1/risks/{assessment_id}/review.
+ * @param baseUrl - Agricultural service base URL.
+ * @param timeoutMs - Request deadline in milliseconds.
+ * @param assessmentId - Target assessment snapshot identifier.
+ * @param request - Review decision, optional override level, and operator comment.
+ * @param authToken - Optional Bearer access token.
+ * @returns Updated assessment detail containing the appended review entry.
+ */
+export async function reviewAgriRiskAssessment(
+  baseUrl: string,
+  timeoutMs: number,
+  assessmentId: string,
+  request: AgriRiskReviewRequest,
+  authToken?: string,
+): Promise<AgriRiskAssessmentDetail> {
+  const body: Record<string, unknown> = {
+    review_status: request.reviewStatus,
+    ...(request.overrideLevel === undefined ? {} : { override_level: request.overrideLevel }),
+    ...(request.comment === undefined ? {} : { comment: request.comment }),
+    ...(request.traceId === undefined ? {} : { trace_id: request.traceId }),
+  }
+  const env = await requestJson(
+    baseUrl,
+    `/api/v1/risks/${encodeURIComponent(assessmentId)}/review`,
+    timeoutMs,
+    envelopeSchema(riskAssessmentDetailSchema),
+    body,
+    authToken,
+  )
+  return mapAssessmentDetail(env.data)
+}
+
+const disasterEventStatusSchema = z.enum([
+  'pending_verification',
+  'verifying',
+  'verified',
+  'assessed',
+  'closed',
+  'dismissed',
+])
+
+const disasterEventSourceTypeSchema = z.enum(['scan', 'warning', 'manual'])
+
+const disasterPlotVerificationStatusSchema = z.enum([
+  'pending',
+  'confirmed_affected',
+  'not_affected',
+])
+
+const disasterPlotSeveritySchema = z.enum(['light', 'moderate', 'severe'])
+
+const disasterImpactSectionCodeSchema = z.enum([
+  'event_overview',
+  'indicator_comparison',
+  'stage_impact_analysis',
+  'yield_quality_impact',
+  'recovery_measures',
+  'secondary_risk_outlook',
+])
+
+const disasterImpactSectionSchema = z.object({
+  section_no: z.number().int(),
+  section_code: disasterImpactSectionCodeSchema,
+  title: z.string(),
+  origin: z.enum(['auto', 'manual', 'auto_forecast']),
+  needs_review: z.boolean(),
+  body: z.string(),
+}).passthrough()
+
+const disasterImpactDraftSchema = z.object({
+  template_id: z.string(),
+  generated_at: z.string().nullable().optional(),
+  forecast_scan_id: z.string().nullable().optional(),
+  sections: z.array(disasterImpactSectionSchema),
+}).passthrough()
+
+const disasterEventPlotSchema = z.object({
+  id: z.string(),
+  event_id: z.string(),
+  plot_id: z.string(),
+  parent_role: riskParentRoleSchema.nullable().optional(),
+  plot_snapshot: riskPlotSnapshotSchema.optional(),
+  verification_status: disasterPlotVerificationStatusSchema,
+  affected_area_mu: z.number().nullable().optional(),
+  severity: disasterPlotSeveritySchema.nullable().optional(),
+  stage_code: z.string().nullable().optional(),
+  stage_name: z.string().nullable().optional(),
+  field_notes: z.string().nullable().optional(),
+  verified_by: z.string().nullable().optional(),
+  verified_at: z.string().nullable().optional(),
+  revision_history: z.array(z.record(z.string(), z.json())).optional(),
+}).passthrough()
+
+const disasterEventSummarySchema = z.object({
+  event_id: z.string(),
+  title: z.string(),
+  hazard: z.string(),
+  status: disasterEventStatusSchema,
+  source_type: disasterEventSourceTypeSchema,
+  scan_id: z.string().nullable().optional(),
+  warning_id: z.string().nullable().optional(),
+  started_at: z.string().nullable().optional(),
+  ended_at: z.string().nullable().optional(),
+  summary_note: z.string().nullable().optional(),
+  product_id: z.string().nullable().optional(),
+  created_by: z.string(),
+  created_at: z.string(),
+  updated_at: z.string(),
+  total_plot_count: z.number().int(),
+  confirmed_plot_count: z.number().int(),
+  not_affected_plot_count: z.number().int(),
+  pending_plot_count: z.number().int(),
+  confirmed_affected_area_mu: z.number(),
+  total_plot_area_mu: z.number(),
+  towns: z.array(z.string()),
+}).passthrough()
+
+const disasterEventDetailSchema = disasterEventSummarySchema.extend({
+  evidence_snapshot: z.record(z.string(), z.json()).optional(),
+  impact_draft_json: disasterImpactDraftSchema.nullable().optional(),
+  plots: z.array(disasterEventPlotSchema).optional(),
+}).passthrough()
+
+const disasterEventListResultSchema = z.object({
+  events: z.array(disasterEventSummarySchema),
+  total: z.number().int(),
+  returned: z.number().int(),
+}).passthrough()
+
+const disasterSubmitProductResultSchema = z.object({
+  event: disasterEventDetailSchema,
+  product: z.object({
+    product_id: z.string(),
+    title: z.string(),
+    status: z.string(),
+    template_id: z.string(),
+    product_type: z.string().nullable().optional(),
+    audience: z.string().nullable().optional(),
+  }).passthrough(),
+}).passthrough()
+
+function mapDisasterImpactDraft(raw: z.infer<typeof disasterImpactDraftSchema>): AgriDisasterImpactDraft {
+  return {
+    templateId: raw.template_id,
+    generatedAt: raw.generated_at ?? null,
+    forecastScanId: raw.forecast_scan_id ?? null,
+    sections: raw.sections.map(s => ({
+      sectionNo: s.section_no,
+      sectionCode: s.section_code,
+      title: s.title,
+      origin: s.origin,
+      needsReview: s.needs_review,
+      body: s.body,
+    })),
+  }
+}
+
+function mapDisasterEventPlot(raw: z.infer<typeof disasterEventPlotSchema>): AgriDisasterEventPlotItem {
+  return {
+    id: raw.id,
+    eventId: raw.event_id,
+    plotId: raw.plot_id,
+    parentRole: raw.parent_role ?? null,
+    plotSnapshot: mapPlotSnapshot(raw.plot_snapshot ?? {}, raw.plot_id),
+    verificationStatus: raw.verification_status,
+    affectedAreaMu: raw.affected_area_mu ?? null,
+    severity: raw.severity ?? null,
+    stageCode: raw.stage_code ?? null,
+    stageName: raw.stage_name ?? null,
+    fieldNotes: raw.field_notes ?? null,
+    verifiedBy: raw.verified_by ?? null,
+    verifiedAt: raw.verified_at ?? null,
+    revisionHistory: raw.revision_history ?? [],
+  }
+}
+
+function mapDisasterEventSummary(raw: z.infer<typeof disasterEventSummarySchema>): AgriDisasterEventSummary {
+  return {
+    eventId: raw.event_id,
+    title: raw.title,
+    hazard: raw.hazard,
+    status: raw.status,
+    sourceType: raw.source_type,
+    scanId: raw.scan_id ?? null,
+    warningId: raw.warning_id ?? null,
+    startedAt: raw.started_at ?? null,
+    endedAt: raw.ended_at ?? null,
+    summaryNote: raw.summary_note ?? null,
+    productId: raw.product_id ?? null,
+    createdBy: raw.created_by,
+    createdAt: raw.created_at,
+    updatedAt: raw.updated_at,
+    totalPlotCount: raw.total_plot_count,
+    confirmedPlotCount: raw.confirmed_plot_count,
+    notAffectedPlotCount: raw.not_affected_plot_count,
+    pendingPlotCount: raw.pending_plot_count,
+    confirmedAffectedAreaMu: raw.confirmed_affected_area_mu,
+    totalPlotAreaMu: raw.total_plot_area_mu,
+    towns: raw.towns,
+  }
+}
+
+function mapDisasterEventDetail(raw: z.infer<typeof disasterEventDetailSchema>): AgriDisasterEventDetail {
+  return {
+    ...mapDisasterEventSummary(raw),
+    evidenceSnapshot: raw.evidence_snapshot ?? {},
+    impactDraftJson: raw.impact_draft_json ? mapDisasterImpactDraft(raw.impact_draft_json) : null,
+    plots: (raw.plots ?? []).map(mapDisasterEventPlot),
+  }
+}
+
+function encodeManualSections(
+  manualSections?: Readonly<{ readonly yieldQualityImpact?: string; readonly recoveryMeasures?: string }>,
+): Record<string, string> | undefined {
+  if (manualSections === undefined) return undefined
+  const out: Record<string, string> = {}
+  if (manualSections.yieldQualityImpact !== undefined) out.yield_quality_impact = manualSections.yieldQualityImpact
+  if (manualSections.recoveryMeasures !== undefined) out.recovery_measures = manualSections.recoveryMeasures
+  return out
+}
+
+/**
+ * Create a new disaster verification event via POST /api/v1/disaster-events.
+ * @param baseUrl - Agricultural service base URL.
+ * @param timeoutMs - Request deadline in milliseconds.
+ * @param request - Event title, hazard, optional source references, plot ids, and frozen evidence.
+ * @param authToken - Optional Bearer access token.
+ * @returns Created disaster event detail with frozen plot snapshots.
+ */
+export async function createAgriDisasterEvent(
+  baseUrl: string,
+  timeoutMs: number,
+  request: AgriDisasterEventCreateRequest,
+  authToken?: string,
+): Promise<AgriDisasterEventDetail> {
+  const body: Record<string, unknown> = {
+    title: request.title,
+    hazard: request.hazard,
+    ...(request.sourceType === undefined ? {} : { source_type: request.sourceType }),
+    ...(request.scanId === undefined ? {} : { scan_id: request.scanId }),
+    ...(request.warningId === undefined ? {} : { warning_id: request.warningId }),
+    ...(request.startedAt === undefined ? {} : { started_at: request.startedAt }),
+    ...(request.endedAt === undefined ? {} : { ended_at: request.endedAt }),
+    ...(request.summaryNote === undefined ? {} : { summary_note: request.summaryNote }),
+    ...(request.plotIds === undefined ? {} : { plot_ids: [...request.plotIds] }),
+    ...(request.assessmentIds === undefined ? {} : { assessment_ids: [...request.assessmentIds] }),
+    ...(request.evidenceSnapshot === undefined ? {} : { evidence_snapshot: request.evidenceSnapshot }),
+  }
+  const env = await requestMethodJson(
+    baseUrl,
+    '/api/v1/disaster-events',
+    'POST',
+    timeoutMs,
+    envelopeSchema(disasterEventDetailSchema),
+    body,
+    authToken,
+  )
+  return mapDisasterEventDetail(env.data)
+}
+
+/**
+ * List scope-filtered disaster verification events via GET /api/v1/disaster-events.
+ * @param baseUrl - Agricultural service base URL.
+ * @param timeoutMs - Request deadline in milliseconds.
+ * @param query - Optional status, hazard, scan id, and limit filters.
+ * @param authToken - Optional Bearer access token.
+ * @returns Paginated disaster event summaries.
+ */
+export async function listAgriDisasterEvents(
+  baseUrl: string,
+  timeoutMs: number,
+  query: AgriDisasterEventListQuery = {},
+  authToken?: string,
+): Promise<AgriDisasterEventListResult> {
+  const params = new URLSearchParams()
+  if (query.status !== undefined) params.set('status', query.status)
+  if (query.hazard !== undefined) params.set('hazard', query.hazard)
+  if (query.scanId !== undefined) params.set('scan_id', query.scanId)
+  if (query.limit !== undefined) params.set('limit', String(query.limit))
+  const qs = params.toString()
+  const env = await requestMethodJson(
+    baseUrl,
+    qs ? `/api/v1/disaster-events?${qs}` : '/api/v1/disaster-events',
+    'GET',
+    timeoutMs,
+    envelopeSchema(disasterEventListResultSchema),
+    undefined,
+    authToken,
+  )
+  return {
+    events: env.data.events.map(mapDisasterEventSummary),
+    total: env.data.total,
+    returned: env.data.returned,
+  }
+}
+
+/**
+ * Fetch one scope-filtered disaster event detail via GET /api/v1/disaster-events/{event_id}.
+ * @param baseUrl - Agricultural service base URL.
+ * @param timeoutMs - Request deadline in milliseconds.
+ * @param eventId - Target disaster event identifier.
+ * @param authToken - Optional Bearer access token.
+ * @returns Full disaster event detail with per-plot verifications and Template B draft.
+ */
+export async function getAgriDisasterEvent(
+  baseUrl: string,
+  timeoutMs: number,
+  eventId: string,
+  authToken?: string,
+): Promise<AgriDisasterEventDetail> {
+  const env = await requestMethodJson(
+    baseUrl,
+    `/api/v1/disaster-events/${encodeURIComponent(eventId)}`,
+    'GET',
+    timeoutMs,
+    envelopeSchema(disasterEventDetailSchema),
+    undefined,
+    authToken,
+  )
+  return mapDisasterEventDetail(env.data)
+}
+
+/**
+ * Update disaster event metadata, lifecycle status, or manual Template B sections via PATCH /api/v1/disaster-events/{event_id}.
+ * @param baseUrl - Agricultural service base URL.
+ * @param timeoutMs - Request deadline in milliseconds.
+ * @param eventId - Target disaster event identifier.
+ * @param patch - Fields to update; omitted fields retain existing values.
+ * @param authToken - Optional Bearer access token.
+ * @returns Updated disaster event detail.
+ */
+export async function updateAgriDisasterEvent(
+  baseUrl: string,
+  timeoutMs: number,
+  eventId: string,
+  patch: AgriDisasterEventPatchRequest,
+  authToken?: string,
+): Promise<AgriDisasterEventDetail> {
+  const manualSections = encodeManualSections(patch.manualSections)
+  const body: Record<string, unknown> = {
+    ...(patch.title === undefined ? {} : { title: patch.title }),
+    ...(patch.status === undefined ? {} : { status: patch.status }),
+    ...(patch.startedAt === undefined ? {} : { started_at: patch.startedAt }),
+    ...(patch.endedAt === undefined ? {} : { ended_at: patch.endedAt }),
+    ...(patch.summaryNote === undefined ? {} : { summary_note: patch.summaryNote }),
+    ...(manualSections === undefined ? {} : { manual_sections: manualSections }),
+  }
+  const env = await requestMethodJson(
+    baseUrl,
+    `/api/v1/disaster-events/${encodeURIComponent(eventId)}`,
+    'PATCH',
+    timeoutMs,
+    envelopeSchema(disasterEventDetailSchema),
+    body,
+    authToken,
+  )
+  return mapDisasterEventDetail(env.data)
+}
+
+/**
+ * Create or update one plot verification record via PUT /api/v1/disaster-events/{event_id}/plots/{plot_id}.
+ * @param baseUrl - Agricultural service base URL.
+ * @param timeoutMs - Request deadline in milliseconds.
+ * @param eventId - Target disaster event identifier.
+ * @param plotId - Target plot identifier.
+ * @param request - Verification status, affected area, severity, growth stage, and field notes.
+ * @param authToken - Optional Bearer access token.
+ * @returns Updated disaster event detail with recalculated summaries and revision history.
+ */
+export async function upsertAgriDisasterEventPlot(
+  baseUrl: string,
+  timeoutMs: number,
+  eventId: string,
+  plotId: string,
+  request: AgriDisasterEventPlotUpsertRequest,
+  authToken?: string,
+): Promise<AgriDisasterEventDetail> {
+  const body: Record<string, unknown> = {
+    verification_status: request.verificationStatus,
+    ...(request.affectedAreaMu === undefined ? {} : { affected_area_mu: request.affectedAreaMu }),
+    ...(request.severity === undefined ? {} : { severity: request.severity }),
+    ...(request.parentRole === undefined ? {} : { parent_role: request.parentRole }),
+    ...(request.stageCode === undefined ? {} : { stage_code: request.stageCode }),
+    ...(request.stageName === undefined ? {} : { stage_name: request.stageName }),
+    ...(request.fieldNotes === undefined ? {} : { field_notes: request.fieldNotes }),
+  }
+  const env = await requestMethodJson(
+    baseUrl,
+    `/api/v1/disaster-events/${encodeURIComponent(eventId)}/plots/${encodeURIComponent(plotId)}`,
+    'PUT',
+    timeoutMs,
+    envelopeSchema(disasterEventDetailSchema),
+    body,
+    authToken,
+  )
+  return mapDisasterEventDetail(env.data)
+}
+
+/**
+ * Remove one plot from a disaster event via DELETE /api/v1/disaster-events/{event_id}/plots/{plot_id}.
+ * @param baseUrl - Agricultural service base URL.
+ * @param timeoutMs - Request deadline in milliseconds.
+ * @param eventId - Target disaster event identifier.
+ * @param plotId - Target plot identifier to detach.
+ * @param authToken - Optional Bearer access token.
+ * @returns Updated disaster event detail after removing the plot.
+ */
+export async function deleteAgriDisasterEventPlot(
+  baseUrl: string,
+  timeoutMs: number,
+  eventId: string,
+  plotId: string,
+  authToken?: string,
+): Promise<AgriDisasterEventDetail> {
+  const env = await requestMethodJson(
+    baseUrl,
+    `/api/v1/disaster-events/${encodeURIComponent(eventId)}/plots/${encodeURIComponent(plotId)}`,
+    'DELETE',
+    timeoutMs,
+    envelopeSchema(disasterEventDetailSchema),
+    undefined,
+    authToken,
+  )
+  return mapDisasterEventDetail(env.data)
+}
+
+/**
+ * Assemble or regenerate Template B sections 1–3 and forecast section 6 without overwriting saved manual sections 4–5.
+ * @param baseUrl - Agricultural service base URL.
+ * @param timeoutMs - Request deadline in milliseconds.
+ * @param eventId - Target disaster event identifier.
+ * @param request - Optional forecast scan id and explicit manual section overrides.
+ * @param authToken - Optional Bearer access token.
+ * @returns Updated disaster event detail carrying the refreshed Template B draft.
+ */
+export async function draftAgriDisasterEventImpact(
+  baseUrl: string,
+  timeoutMs: number,
+  eventId: string,
+  request: AgriDisasterImpactDraftRequest = {},
+  authToken?: string,
+): Promise<AgriDisasterEventDetail> {
+  const manualSections = encodeManualSections(request.manualSections)
+  const body: Record<string, unknown> = {
+    ...(request.forecastScanId === undefined ? {} : { forecast_scan_id: request.forecastScanId }),
+    ...(manualSections === undefined ? {} : { manual_sections: manualSections }),
+  }
+  const env = await requestMethodJson(
+    baseUrl,
+    `/api/v1/disaster-events/${encodeURIComponent(eventId)}/draft-impact`,
+    'POST',
+    timeoutMs,
+    envelopeSchema(disasterEventDetailSchema),
+    body,
+    authToken,
+  )
+  return mapDisasterEventDetail(env.data)
+}
+
+/**
+ * Submit a completed Template B disaster impact draft into the service products review workflow (never auto-published).
+ * @param baseUrl - Agricultural service base URL.
+ * @param timeoutMs - Request deadline in milliseconds.
+ * @param eventId - Target disaster event identifier.
+ * @param request - Optional product title, target audience, and idempotency key.
+ * @param authToken - Optional Bearer access token.
+ * @returns Updated disaster event detail and created draft service product metadata.
+ */
+export async function submitAgriDisasterEventProduct(
+  baseUrl: string,
+  timeoutMs: number,
+  eventId: string,
+  request: AgriDisasterSubmitProductRequest = {},
+  authToken?: string,
+): Promise<AgriDisasterSubmitProductResult> {
+  const body: Record<string, unknown> = {
+    ...(request.title === undefined ? {} : { title: request.title }),
+    ...(request.audience === undefined ? {} : { audience: request.audience }),
+    ...(request.idempotencyKey === undefined ? {} : { idempotency_key: request.idempotencyKey }),
+  }
+  const env = await requestMethodJson(
+    baseUrl,
+    `/api/v1/disaster-events/${encodeURIComponent(eventId)}/submit-product`,
+    'POST',
+    timeoutMs,
+    envelopeSchema(disasterSubmitProductResultSchema),
+    body,
+    authToken,
+  )
+  return {
+    event: mapDisasterEventDetail(env.data.event),
+    product: {
+      productId: env.data.product.product_id,
+      title: env.data.product.title,
+      status: env.data.product.status,
+      templateId: env.data.product.template_id,
+      ...(env.data.product.product_type === undefined ? {} : { productType: env.data.product.product_type }),
+      ...(env.data.product.audience === undefined ? {} : { audience: env.data.product.audience }),
+    },
   }
 }

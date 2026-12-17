@@ -3,6 +3,21 @@
  * @module @deepseek-ai/dsh-agri-dashboard
  */
 
+import type {
+  GrowthAction, GrowthMonitor, GrowthWeatherSeriesQuery, GrowthWeatherSeriesResult, GrowthFloweringQuery, GrowthFloweringResult, StageWeatherWatchQuery, StageWeatherWatchResult,
+  AgriRiskScanDetail, AgriRiskScanListQuery, AgriRiskScanListResult, AgriRiskScanRetryRequest, AgriRiskScanRunRequest,
+  AgriRiskAssessmentDetail, AgriRiskAssessmentListQuery, AgriRiskAssessmentListResult, AgriRiskReviewRequest,
+  AgriDisasterEventCreateRequest, AgriDisasterEventDetail, AgriDisasterEventListQuery, AgriDisasterEventListResult,
+  AgriDisasterEventPatchRequest, AgriDisasterEventPlotUpsertRequest, AgriDisasterImpactDraftRequest,
+  AgriDisasterSubmitProductRequest, AgriDisasterSubmitProductResult,
+} from './types.ts'
+import {
+  readGrowthMonitor, writeGrowthMonitor, readGrowthWeatherSeries, readGrowthFloweringAnalysis, readGrowthStageWeatherWatch,
+  runAgriRiskScan, listAgriRiskScans, getAgriRiskScan, retryAgriRiskScanFailed,
+  listAgriRiskAssessments, getAgriRiskAssessment, reviewAgriRiskAssessment,
+  createAgriDisasterEvent, listAgriDisasterEvents, getAgriDisasterEvent, updateAgriDisasterEvent,
+  upsertAgriDisasterEventPlot, deleteAgriDisasterEventPlot, draftAgriDisasterEventImpact, submitAgriDisasterEventProduct,
+} from './service-client.ts'
 import { Service, type Context } from '@deepseek-ai/cordis'
 import s from '@deepseek-ai/schemastery'
 import type { Agent } from '@deepseek-ai/dsh-agent'
@@ -21,6 +36,9 @@ import {
   type AgriAuthLoginResult,
   type AgriAuthUser,
   type AgriCatalogData,
+  type AgriClimateAvailability,
+  type AgriClimateQuery,
+  type AgriClimateResult,
   type AgriComparisonQueryResult,
   type AgriDashboardPresentation,
   type AgriDashboardProjectionState,
@@ -66,8 +84,12 @@ import {
   type AgriRiskRuleCreateRequest,
   type AgriRiskRuleItem,
   type AgriRiskRulePatch,
+  type AgriRiskRuleVersionCreateRequest,
+  type AgriRiskScenarioOption,
   type AgriRiskType,
   type AgriRuleReplayResult,
+  type AgriRuleVersionActivateRequest,
+  type AgriRuleVersionActivateResult,
   type AgriServiceProduct,
   type AgriServiceTemplateCreateRequest,
   type AgriServiceTemplateItem,
@@ -88,9 +110,11 @@ import {
   parseProposalStatusRecord,
 } from './workbench.ts'
 import {
+  activateAgriRiskRuleVersion,
   assessAgriPlotRisk,
   createAgriQaManualTicket,
   createAgriRiskRule,
+  createAgriRiskRuleVersion,
   createAgriServiceTemplate,
   DEFAULT_AGRI_REQUEST_TIMEOUT_MS,
   DEFAULT_AGRI_SERVICE_BASE_URL,
@@ -98,6 +122,8 @@ import {
   exportAgriArchiveExcel,
   exportAgriServiceProduct,
   fetchAgriCatalog,
+  fetchAgriClimateAvailability,
+  fetchAgriClimateComparison,
   fetchAgriCurrentUser,
   fetchAgriGridOverlay,
   fetchAgriGridPointSeries,
@@ -115,6 +141,7 @@ import {
   listAgriGovernanceGrowthStages,
   listAgriGovernancePlots,
   listAgriRiskRules,
+  listAgriRiskScenarios,
   listAgriServiceProducts,
   listAgriServiceTemplates,
   loginAgriAgentUser,
@@ -437,13 +464,34 @@ export class AgriDashboardService extends TypertRemoteService {
   }
 
   /**
-   * Fetch active official meteorological disaster warning signals.
+   * Read a station's archived complete daily range; dates inside it may still be missing.
+   * @param stationId - Station identifier from the agricultural catalog.
+   * @returns Date endpoints and source, or null endpoints when no archive exists.
+   */
+  @Remote('fetchClimateAvailability')
+  async fetchClimateAvailability(stationId: string): Promise<AgriClimateAvailability> {
+    return fetchAgriClimateAvailability(this.serviceBaseUrl, this.requestTimeoutMs, stationId, this.activeAuthToken)
+  }
+
+  /**
+   * Compare daily station indicators with selected climate references.
+   * @param query - Station, dates and selected reference series.
+   * @returns Aligned daily values, source metadata and missing dates.
+   */
+  @Remote('fetchClimateComparison')
+  async fetchClimateComparison(query: AgriClimateQuery): Promise<AgriClimateResult> {
+    return fetchAgriClimateComparison(this.serviceBaseUrl, this.requestTimeoutMs, query, this.activeAuthToken)
+  }
+
+  /**
+   * Fetch active official meteorological disaster warning signals, or scenario-scoped mock warnings.
    * @param areaCode - Optional administrative area code filter.
-   * @returns Active official warnings list.
+   * @param scenarioId - Optional demonstration scenario identifier for mock warnings.
+   * @returns Active official or scenario mock warnings list.
    */
   @Remote('fetchWeatherWarnings')
-  async fetchWeatherWarnings(areaCode?: string): Promise<AgriWarningsResult> {
-    return fetchAgriWeatherWarnings(this.serviceBaseUrl, this.requestTimeoutMs, areaCode)
+  async fetchWeatherWarnings(areaCode?: string, scenarioId?: string): Promise<AgriWarningsResult> {
+    return fetchAgriWeatherWarnings(this.serviceBaseUrl, this.requestTimeoutMs, areaCode, scenarioId)
   }
 
   /**
@@ -714,6 +762,11 @@ export class AgriDashboardService extends TypertRemoteService {
     return rollbackAgriKnowledgeIndexRelease(this.serviceBaseUrl, this.requestTimeoutMs, targetVersion, this.activeAuthToken)
   }
 
+  /**
+   * List archived forecast grids.
+   * @param productCode - Optional forecast product code filter.
+   * @returns Archived grids matching the product filter.
+   */
   @Remote('listForecastGrids')
   listForecastGrids(productCode?: string): Promise<AgriForecastGridItem[]> {
     return listAgriForecastGrids(this.serviceBaseUrl, this.requestTimeoutMs, productCode, this.activeAuthToken)
@@ -780,6 +833,9 @@ export class AgriDashboardService extends TypertRemoteService {
    * @param element - Optional meteorological element.
    * @param region - Optional saved selection for a regional risk map.
    * @returns Session-log-safe artifact metadata.
+   * @param mapType - Optional thematic map kind.
+   * @param plotId - Optional plot identifier.
+   * @param hours - Optional forecast window in hours.
    */
   @Remote('renderThematicMap')
   renderThematicMap(
@@ -888,19 +944,36 @@ export class AgriDashboardService extends TypertRemoteService {
     return updateAgriServiceTemplate(this.serviceBaseUrl, this.requestTimeoutMs, templateId, patch, this.activeAuthToken)
   }
 
-  /** List service products across the 6-state review/publish workflow. */
+  /**
+   * List service products across the 6-state review/publish workflow.
+   * @param status - Optional product lifecycle status filter.
+   * @param audience - Target service audience; omitted to include every audience.
+   * @param bundleGroupId - Optional production batch identifier.
+   * @returns Products matching the supplied filters.
+   */
   @Remote('listServiceProducts')
   listServiceProducts(status?: string, audience?: string, bundleGroupId?: string): Promise<AgriServiceProduct[]> {
     return listAgriServiceProducts(this.serviceBaseUrl, this.requestTimeoutMs, status, this.activeAuthToken, audience, bundleGroupId)
   }
 
-  /** Fetch one service product with current version, diff, citations, and review logs. */
+  /**
+   * Fetch one service product with current version, diff, citations, and review logs.
+   * @param productId - Service product identifier.
+   * @returns Current product with its version, citations, and review history.
+   */
   @Remote('getServiceProduct')
   getServiceProduct(productId: string): Promise<AgriServiceProduct> {
     return getAgriServiceProduct(this.serviceBaseUrl, this.requestTimeoutMs, productId, this.activeAuthToken)
   }
 
-  /** Save human edits on a draft or returned product with optimistic locking. */
+  /**
+   * Save human edits on a draft or returned product with optimistic locking.
+   * @param productId - Service product identifier.
+   * @param expectedLockVersion - Server lock version the edit is based on.
+   * @param sections - Replacement product sections.
+   * @param title - Optional replacement product title.
+   * @returns Saved product with its new lock version.
+   */
   @Remote('updateServiceProduct')
   updateServiceProduct(
     productId: string,
@@ -919,7 +992,16 @@ export class AgriDashboardService extends TypertRemoteService {
     )
   }
 
-  /** Execute a human-only 6-state product lifecycle transition. */
+  /**
+   * Execute a human-only 6-state product lifecycle transition.
+   * @param productId - Service product identifier.
+   * @param action - Human review or publication transition to request.
+   * @param expectedLockVersion - Server lock version the edit is based on.
+   * @param expectedContentSha256 - Content hash the lifecycle transition must match.
+   * @param comment - Optional human review comment.
+   * @param channel - Optional publication channel.
+   * @returns Product after the requested lifecycle transition.
+   */
   @Remote('transitionServiceProduct')
   transitionServiceProduct(
     productId: string,
@@ -942,25 +1024,260 @@ export class AgriDashboardService extends TypertRemoteService {
     )
   }
 
-  /** Export a service product as Word (.docx) or PDF (.pdf) via Host proxy. */
+  /**
+   * Export a service product as Word (.docx) or PDF (.pdf) via Host proxy.
+   * @param productId - Service product identifier.
+   * @param format - Requested document export format.
+   * @returns Export filename, media type, and encoded file content.
+   */
   @Remote('exportServiceProduct')
   exportServiceProduct(productId: string, format: 'docx' | 'pdf'): Promise<AgriProductExportResult> {
     return exportAgriServiceProduct(this.serviceBaseUrl, this.requestTimeoutMs, productId, format, this.activeAuthToken)
   }
 
-  /** Fetch seed-corn growth-stage governance topic and recent revisions. */
+  /**
+   * Read a production day with both parent lines.
+   * @param day - Local date.
+   * @param template - Include the Excel template.
+   * @returns Versioned stages, transition tasks and attributed daily archive subtotals; no disaster assessment.
+   */
+  @Remote('fetchGrowthMonitor')
+  fetchGrowthMonitor(day: string, template: boolean): Promise<GrowthMonitor> {
+    return readGrowthMonitor(this.serviceBaseUrl, this.requestTimeoutMs, day, template, this.activeAuthToken)
+  }
+
+  /**
+   * Read separate station or plot weather tracks on demand.
+   * @param query - Source target, range, forecast baseline, and monitor revision.
+   * @returns Source tracks and explicit missing-element coverage.
+   */
+  @Remote('fetchGrowthWeatherSeries')
+  fetchGrowthWeatherSeries(query: GrowthWeatherSeriesQuery): Promise<GrowthWeatherSeriesResult> {
+    return readGrowthWeatherSeries(this.serviceBaseUrl, this.requestTimeoutMs, query, this.activeAuthToken)
+  }
+
+  /**
+   * Read scoped daily flowering checks at a fixed forecast baseline.
+   * @param query - Plot scope, baseline, and monitor revision.
+   * @returns Daily checks and independently counted risk, non-risk, and unknown days.
+   */
+  @Remote('fetchGrowthFloweringAnalysis')
+  fetchGrowthFloweringAnalysis(query: GrowthFloweringQuery): Promise<GrowthFloweringResult> {
+    return readGrowthFloweringAnalysis(this.serviceBaseUrl, this.requestTimeoutMs, query, this.activeAuthToken)
+  }
+
+  /**
+   * Read batch read-only stage weather watch judgments shared across growth views.
+   * @param query - Production date, lookahead window, optional revision and plot id.
+   * @returns Four-state stage weather watch results per plot and parent line.
+   */
+  @Remote('fetchGrowthStageWeatherWatch')
+  fetchGrowthStageWeatherWatch(query: StageWeatherWatchQuery): Promise<StageWeatherWatchResult> {
+    return readGrowthStageWeatherWatch(this.serviceBaseUrl, this.requestTimeoutMs, query, this.activeAuthToken)
+  }
+
+  /**
+   * Run or replay an idempotent dual-track batch risk scan across visible plots.
+   * @param request - Optional tracks, windows, scenario, plot filter, and idempotency key.
+   * @returns Scope-filtered scan detail with dual-track triggers and town rollups.
+   */
+  @Remote('runRiskScan')
+  runRiskScan(request?: AgriRiskScanRunRequest): Promise<AgriRiskScanDetail> {
+    return runAgriRiskScan(this.serviceBaseUrl, this.requestTimeoutMs, request ?? {}, this.activeAuthToken)
+  }
+
+  /**
+   * List historical dual-track batch risk scans with scope-filtered counters.
+   * @param query - Optional track, status, scenario, time window, and pagination filters.
+   * @returns Paginated batch risk scan summaries.
+   */
+  @Remote('listRiskScans')
+  listRiskScans(query?: AgriRiskScanListQuery): Promise<AgriRiskScanListResult> {
+    return listAgriRiskScans(this.serviceBaseUrl, this.requestTimeoutMs, query ?? {}, this.activeAuthToken)
+  }
+
+  /**
+   * Read one batch risk scan detail filtered to the caller's visible plots.
+   * @param scanId - Target batch scan identifier.
+   * @returns Scope-filtered scan detail with dual-track triggers, plot summaries, and town rollups.
+   */
+  @Remote('getRiskScan')
+  getRiskScan(scanId: string): Promise<AgriRiskScanDetail> {
+    return getAgriRiskScan(this.serviceBaseUrl, this.requestTimeoutMs, scanId, this.activeAuthToken)
+  }
+
+  /**
+   * Retry visible retryable plot failures inside a partial, failed, or timed_out scan.
+   * @param scanId - Target batch scan identifier.
+   * @param request - Optional subset of plot ids and forecast source preference.
+   * @returns Updated scope-filtered scan detail after retry.
+   */
+  @Remote('retryRiskScanFailed')
+  retryRiskScanFailed(scanId: string, request?: AgriRiskScanRetryRequest): Promise<AgriRiskScanDetail> {
+    return retryAgriRiskScanFailed(this.serviceBaseUrl, this.requestTimeoutMs, scanId, request ?? {}, this.activeAuthToken)
+  }
+
+  /**
+   * List historical immutable risk assessment snapshots filtered by scope and query parameters.
+   * @param query - Optional plot, scan, track, parent role, hazard, level, review, and time filters.
+   * @returns Paginated compact assessment summaries.
+   */
+  @Remote('listRiskAssessments')
+  listRiskAssessments(query?: AgriRiskAssessmentListQuery): Promise<AgriRiskAssessmentListResult> {
+    return listAgriRiskAssessments(this.serviceBaseUrl, this.requestTimeoutMs, query ?? {}, this.activeAuthToken)
+  }
+
+  /**
+   * Read one full immutable risk assessment snapshot including rule-level comparisons and review history.
+   * @param assessmentId - Target assessment snapshot identifier.
+   * @returns Full immutable risk assessment detail.
+   */
+  @Remote('getRiskAssessment')
+  getRiskAssessment(assessmentId: string): Promise<AgriRiskAssessmentDetail> {
+    return getAgriRiskAssessment(this.serviceBaseUrl, this.requestTimeoutMs, assessmentId, this.activeAuthToken)
+  }
+
+  /**
+   * Append a manual review decision and optional override level to an immutable risk assessment.
+   * @param assessmentId - Target assessment snapshot identifier.
+   * @param request - Review status, optional override level, and operator comment.
+   * @returns Updated risk assessment detail with the appended review entry.
+   */
+  @Remote('reviewRiskAssessment')
+  reviewRiskAssessment(assessmentId: string, request: AgriRiskReviewRequest): Promise<AgriRiskAssessmentDetail> {
+    return reviewAgriRiskAssessment(this.serviceBaseUrl, this.requestTimeoutMs, assessmentId, request, this.activeAuthToken)
+  }
+
+  /**
+   * Create a new disaster verification event from a scan, warning, or manual entry.
+   * @param request - Event title, hazard, optional source references, plot ids, and frozen evidence.
+   * @returns Created disaster event detail with frozen plot snapshots.
+   */
+  @Remote('createDisasterEvent')
+  createDisasterEvent(request: AgriDisasterEventCreateRequest): Promise<AgriDisasterEventDetail> {
+    return createAgriDisasterEvent(this.serviceBaseUrl, this.requestTimeoutMs, request, this.activeAuthToken)
+  }
+
+  /**
+   * List scope-filtered disaster verification events.
+   * @param query - Optional status, hazard, scan id, and limit filters.
+   * @returns Paginated disaster event summaries.
+   */
+  @Remote('listDisasterEvents')
+  listDisasterEvents(query?: AgriDisasterEventListQuery): Promise<AgriDisasterEventListResult> {
+    return listAgriDisasterEvents(this.serviceBaseUrl, this.requestTimeoutMs, query ?? {}, this.activeAuthToken)
+  }
+
+  /**
+   * Fetch full detail for one disaster verification event.
+   * @param eventId - Target disaster event identifier.
+   * @returns Disaster event detail including frozen evidence, plot verifications, and Template B draft.
+   */
+  @Remote('getDisasterEvent')
+  getDisasterEvent(eventId: string): Promise<AgriDisasterEventDetail> {
+    return getAgriDisasterEvent(this.serviceBaseUrl, this.requestTimeoutMs, eventId, this.activeAuthToken)
+  }
+
+  /**
+   * Update disaster event metadata, status, or manual Template B sections 4–5.
+   * @param eventId - Target disaster event identifier.
+   * @param patch - Event fields or manual sections to update.
+   * @returns Updated disaster event detail.
+   */
+  @Remote('updateDisasterEvent')
+  updateDisasterEvent(eventId: string, patch: AgriDisasterEventPatchRequest): Promise<AgriDisasterEventDetail> {
+    return updateAgriDisasterEvent(this.serviceBaseUrl, this.requestTimeoutMs, eventId, patch, this.activeAuthToken)
+  }
+
+  /**
+   * Create or update one plot's manual disaster verification record.
+   * @param eventId - Target disaster event identifier.
+   * @param plotId - Target plot identifier.
+   * @param request - Verification status, affected area, severity, growth stage, and field notes.
+   * @returns Updated disaster event detail with recalculated summaries and revision trail.
+   */
+  @Remote('upsertDisasterEventPlot')
+  upsertDisasterEventPlot(
+    eventId: string,
+    plotId: string,
+    request: AgriDisasterEventPlotUpsertRequest,
+  ): Promise<AgriDisasterEventDetail> {
+    return upsertAgriDisasterEventPlot(this.serviceBaseUrl, this.requestTimeoutMs, eventId, plotId, request, this.activeAuthToken)
+  }
+
+  /**
+   * Remove a plot verification row from a disaster event.
+   * @param eventId - Target disaster event identifier.
+   * @param plotId - Target plot identifier to detach.
+   * @returns Updated disaster event detail.
+   */
+  @Remote('deleteDisasterEventPlot')
+  deleteDisasterEventPlot(eventId: string, plotId: string): Promise<AgriDisasterEventDetail> {
+    return deleteAgriDisasterEventPlot(this.serviceBaseUrl, this.requestTimeoutMs, eventId, plotId, this.activeAuthToken)
+  }
+
+  /**
+   * Assemble or refresh Template B sections 1–3 and forecast section 6 without overwriting saved manual sections 4–5.
+   * @param eventId - Target disaster event identifier.
+   * @param request - Optional forecast scan id and manual section overrides.
+   * @returns Updated disaster event detail containing the Template B draft.
+   */
+  @Remote('draftDisasterEventImpact')
+  draftDisasterEventImpact(eventId: string, request?: AgriDisasterImpactDraftRequest): Promise<AgriDisasterEventDetail> {
+    return draftAgriDisasterEventImpact(this.serviceBaseUrl, this.requestTimeoutMs, eventId, request ?? {}, this.activeAuthToken)
+  }
+
+  /**
+   * Submit a completed Template B disaster impact draft to the service product review workflow as a draft.
+   * @param eventId - Target disaster event identifier.
+   * @param request - Optional title, target audience, and idempotency key.
+   * @returns Updated disaster event detail paired with the created draft product summary.
+   */
+  @Remote('submitDisasterEventProduct')
+  submitDisasterEventProduct(
+    eventId: string,
+    request?: AgriDisasterSubmitProductRequest,
+  ): Promise<AgriDisasterSubmitProductResult> {
+    return submitAgriDisasterEventProduct(this.serviceBaseUrl, this.requestTimeoutMs, eventId, request ?? {}, this.activeAuthToken)
+  }
+
+  /**
+   * Commit a monitor edit with optimistic concurrency control.
+   * @param version - Revision last seen by the operator.
+   * @param action - Observation, decision, reminder, report, workbook or rules.
+   * @returns Committed revision.
+   */
+  @Remote('saveGrowthMonitor')
+  saveGrowthMonitor(version: number, action: GrowthAction): Promise<number> {
+    return writeGrowthMonitor(this.serviceBaseUrl, this.requestTimeoutMs, version, action, this.activeAuthToken)
+  }
+
+  /**
+   * Fetch seed-corn growth-stage governance topic and recent revisions.
+   * @param dateValue - Optional date used to select the growth stage.
+   * @returns Growth stage topic and its revision history.
+   */
   @Remote('fetchGrowthTopic')
   fetchGrowthTopic(dateValue?: string): Promise<AgriGrowthTopicResult> {
     return fetchAgriGrowthTopic(this.serviceBaseUrl, this.requestTimeoutMs, dateValue, this.activeAuthToken)
   }
 
-  /** Download seed-corn archive Excel template or full export via Host proxy. */
+  /**
+   * Download seed-corn archive Excel template or full export via Host proxy.
+   * @param isTemplate - True to download the blank import template; otherwise export stored archives.
+   * @returns Excel file metadata and encoded workbook.
+   */
   @Remote('exportArchiveExcel')
   exportArchiveExcel(isTemplate?: boolean): Promise<AgriArchiveExcelExportResult> {
     return exportAgriArchiveExcel(this.serviceBaseUrl, this.requestTimeoutMs, isTemplate === true, this.activeAuthToken)
   }
 
-  /** Upload base64-encoded Excel workbook for validated batch import. */
+  /**
+   * Upload base64-encoded Excel workbook for validated batch import.
+   * @param filename - Original Excel workbook filename.
+   * @param base64Content - Base64-encoded Excel workbook bytes.
+   * @returns Import counts and validation details.
+   */
   @Remote('importArchiveExcel')
   importArchiveExcel(filename: string, base64Content: string): Promise<AgriArchiveExcelImportResult> {
     return importAgriArchiveExcel(this.serviceBaseUrl, this.requestTimeoutMs, filename, base64Content, this.activeAuthToken)
@@ -1005,7 +1322,11 @@ export class AgriDashboardService extends TypertRemoteService {
     return upsertAgriGovernanceGrowthStage(this.serviceBaseUrl, this.requestTimeoutMs, payload, this.activeAuthToken)
   }
 
-  /** List six-hazard JSON/DSL risk rules. */
+  /**
+   * List six-hazard JSON/DSL risk rules.
+   * @param hazard - Optional hazard filter.
+   * @returns Risk rules matching the hazard filter.
+   */
   @Remote('listRiskRules')
   listRiskRules(hazard?: string): Promise<AgriRiskRuleItem[]> {
     return listAgriRiskRules(this.serviceBaseUrl, this.requestTimeoutMs, hazard, this.activeAuthToken)
@@ -1021,13 +1342,59 @@ export class AgriDashboardService extends TypertRemoteService {
     return createAgriRiskRule(this.serviceBaseUrl, this.requestTimeoutMs, payload, this.activeAuthToken)
   }
 
-  /** Toggle a risk rule enabled flag without code changes. */
+  /**
+   * Create a pending, disabled new version of an existing rule without disabling the active version.
+   * @param ruleId - Target rule identifier.
+   * @param payload - Override fields and optional version label / change reason.
+   * @returns Newly created pending rule version.
+   */
+  @Remote('createRiskRuleVersion')
+  createRiskRuleVersion(ruleId: string, payload: AgriRiskRuleVersionCreateRequest): Promise<AgriRiskRuleItem> {
+    return createAgriRiskRuleVersion(this.serviceBaseUrl, this.requestTimeoutMs, ruleId, payload, this.activeAuthToken)
+  }
+
+  /**
+   * Atomically approve and activate one rule version while disabling prior enabled versions.
+   * @param ruleId - Target rule identifier.
+   * @param version - Target version label to activate.
+   * @param request - Required activation reason and optional trace identifier.
+   * @returns Activated rule, deactivated prior versions, and audit identifier.
+   */
+  @Remote('activateRiskRuleVersion')
+  activateRiskRuleVersion(
+    ruleId: string,
+    version: string,
+    request: AgriRuleVersionActivateRequest,
+  ): Promise<AgriRuleVersionActivateResult> {
+    return activateAgriRiskRuleVersion(this.serviceBaseUrl, this.requestTimeoutMs, ruleId, version, request, this.activeAuthToken)
+  }
+
+  /**
+   * List selectable risk-monitoring demonstration scenarios.
+   * @returns Panoramic and single-plot demonstration scenario options.
+   */
+  @Remote('listRiskScenarios')
+  listRiskScenarios(): Promise<AgriRiskScenarioOption[]> {
+    return listAgriRiskScenarios(this.serviceBaseUrl, this.requestTimeoutMs, this.activeAuthToken)
+  }
+
+  /**
+   * Toggle a risk rule enabled flag without code changes.
+   * @param ruleId - Risk rule identifier.
+   * @param enabled - Whether the rule participates in evaluations.
+   * @returns Rule after updating its enabled state.
+   */
   @Remote('patchRiskRuleEnabled')
   patchRiskRuleEnabled(ruleId: string, enabled: boolean): Promise<AgriRiskRuleItem> {
     return patchAgriRiskRuleEnabled(this.serviceBaseUrl, this.requestTimeoutMs, ruleId, enabled, this.activeAuthToken)
   }
 
-  /** Update mutable risk rule fields (threshold DSL, parameter status, level) without code changes. */
+  /**
+   * Update mutable risk rule fields (threshold DSL, parameter status, level) without code changes.
+   * @param ruleId - Risk rule identifier.
+   * @param patch - Fields to update; omitted fields retain their current values.
+   * @returns Rule after applying the requested fields.
+   */
   @Remote('updateRiskRule')
   updateRiskRule(ruleId: string, patch: AgriRiskRulePatch): Promise<AgriRiskRuleItem> {
     return patchAgriRiskRule(this.serviceBaseUrl, this.requestTimeoutMs, ruleId, patch, this.activeAuthToken)
@@ -1037,6 +1404,10 @@ export class AgriDashboardService extends TypertRemoteService {
    * Replay a risk rule deterministically against weather rows. When
    * `overrideConditions` is given, the proposed DSL is evaluated without
    * persisting it, for before/after threshold comparison.
+   * @param ruleId - Risk rule identifier.
+   * @param rows - Weather rows to evaluate without persisting an assessment.
+   * @param overrideConditions - Optional conditions used instead of the saved rule conditions.
+   * @returns Evaluation results for the supplied weather rows.
    */
   @Remote('replayRiskRule')
   replayRiskRule(
