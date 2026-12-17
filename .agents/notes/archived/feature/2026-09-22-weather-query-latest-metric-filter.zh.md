@@ -1,6 +1,7 @@
 # Agent Note: Weather query latest metric filter
 
 Status: implemented
+Archived: 2026-12-11
 
 [English](2026-09-22-weather-query-latest-metric-filter.md) | 中文
 

@@ -150,6 +150,10 @@ flowchart LR
   pkg_session_query["session-query"]
   pkg_session_query_sqlite["session-query-sqlite"]
   pkg_message_feedback["message-feedback"]
+  pkg_agri_dashboard["agri-dashboard"]
+  svc_agriDashboard["ctx.agriDashboard<br/>Agricultural dashboard state"]
+  pkg_client_ui_agri_scene["client-ui-agri-scene"]
+  pkg_experimental_tool_agri_service["experimental-tool-agri-service"]
   pkg_experimental_api_speech_to_text["experimental-api-speech-to-text"]
   svc_speechController["ctx.speechController<br/>Experimental transcription Remote"]
   pkg_read_aloud["read-aloud"]
@@ -386,6 +390,7 @@ flowchart LR
   pkg_agent_loop --> svc_agentLoop
   pkg_agent_preset_registry --> svc_agentPresets
   pkg_agent_team --> svc_agentTeams
+  pkg_agri_dashboard --> svc_agriDashboard
   pkg_api_gateway --> svc_typertGateway
   pkg_api_job_controller --> svc_jobController
   pkg_api_remote_access --> svc_remoteAccess
@@ -592,6 +597,8 @@ flowchart LR
   svc_agents --> pkg_acp
   svc_agents --> pkg_agent_loop
   svc_agents --> pkg_subagent
+  svc_agriDashboard --> pkg_client_ui_agri_scene
+  svc_agriDashboard --> pkg_experimental_tool_agri_service
   svc_approval --> pkg_acp
   svc_approval --> pkg_tool_bash
   svc_approval --> pkg_tools
@@ -828,6 +835,7 @@ flowchart LR
 | `ctx.tokenMeter` | `core` | [`token-meter`](../packages/llm/token-meter) | - | [`compaction-basic`](../packages/compaction/compaction-basic) | - | Owns isolated per-session replay folds; pressure consumers share immutable revisioned measurements. |
 | `ctx.toolResultPruner` | `core` | [`compaction-tool-result-pruner`](../packages/compaction/compaction-tool-result-pruner) | - | [`compaction-basic`](../packages/compaction/compaction-basic) | - | Rewrites oversized current tool results through replayable single-node surface replacements before summary compaction. |
 | `ctx.sessions` | `core` | [`session`](../packages/core/session) | - | [`agent-loop`](../packages/core/agent-loop), [`agent`](../packages/core/agent), [`session-persistence`](../packages/session/session-persistence), [`session-query`](../packages/session-query/session-query), [`session-query-sqlite`](../packages/session-query/session-query-sqlite), [`subagent`](../packages/subagent/subagent), [`message-feedback`](../packages/feedback/message-feedback) | - | Owns append-only Session instances and emits the durable session event feed. |
+| `ctx.agriDashboard` | `core` | [`agri-dashboard`](../packages/session/agri-dashboard) | - | [`client-ui-agri-scene`](../packages/client/ui-agri-scene), [`experimental-tool-agri-service`](../packages/experimental/tool-agri-service) | - | Projects plot, station, query, layout, presentation, undo, and named-view state from Session events, and applies revision-checked browser mutations. |
 | `ctx.speechController` | `core` | [`experimental-api-speech-to-text`](../packages/experimental/api-speech-to-text) | - | - | - | Validates bounded browser audio before provider dispatch. |
 | `ctx.readAloud` | `core` | [`read-aloud`](../packages/experimental/read-aloud) | - | - | - | Plans a stored reply as segments and synthesizes one segment per call, so the browser paces what is submitted. |
 | `ctx.sidechat` | `core` | [`client-ui-sidechat`](../packages/experimental/client-ui-sidechat) | - | [`client-ui-sidechat`](../packages/experimental/client-ui-sidechat) | - | Forks a side conversation at its source's latest event with the inherited queue canceled, records it on its source, and projects the source's list; its Client half calls the fork from `/side` and lists the records in the Session panel. |

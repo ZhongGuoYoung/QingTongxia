@@ -1,6 +1,7 @@
 # Agent Note: Agri-scene weather tool split
 
 Status: implemented
+Archived: 2026-12-11
 
 English | [中文](2026-09-22-agri-scene-weather-tool-split.zh.md)
 

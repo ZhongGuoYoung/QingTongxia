@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write CUstom documents/README.md
+/qingtongxia-seed-corn-agricultural-weather-service-status-of-nine-frontend-capabilities:
+  en: d5f8cb4e17b04647
+  zh: f4ece55df0d557c4
+/qingtongxia-seed-corn-agricultural-weather-service-status-of-nine-frontend-capabilities/1-frontend-status-across-the-nine-business-capabilities:
+  en: 8f54865d07aa3fc7
+  zh: 269802c55fe25d1c
+/qingtongxia-seed-corn-agricultural-weather-service-status-of-nine-frontend-capabilities/2-independent-dashboard-and-risk-assessment-architecture:
+  en: 82e2bccfbdd1ccac
+  zh: f915749076d6b506
+/qingtongxia-seed-corn-agricultural-weather-service-status-of-nine-frontend-capabilities/3-suggested-frontend-implementation-order:
+  en: 465cadc75b03bcf3
+  zh: c3a235b67ca0f791

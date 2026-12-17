@@ -1,0 +1,28 @@
+# Bilingual-pair consistency record for 2026-12-11-agri-workbench.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/persistence-changes/2026-12-11-agri-workbench.md
+/:
+  en: 3d5a424ae7d7e46b
+  zh: c22a8e4a62d8cc1a
+/2026-12-11-agri-workbench:
+  en: f59e6773a7670a00
+  zh: 7043878fdc62098d
+/2026-12-11-agri-workbench/summary:
+  en: 28c9052554b0e3e8
+  zh: ba154e44e17c4667
+/2026-12-11-agri-workbench/table-of-contents:
+  en: 6cf314a069ceb451
+  zh: 9adff678e9ecab3b
+/2026-12-11-agri-workbench/declaration:
+  en: 6907136f28e48c90
+  zh: 02f8298485f3d8e7
+/2026-12-11-agri-workbench/compatibility:
+  en: 08d14ee77b6af84e
+  zh: 72dfc9bac3dca02a
+/2026-12-11-agri-workbench/verification:
+  en: ae27f1d1647b6e33
+  zh: f666ddaa9957163c
+/2026-12-11-agri-workbench/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

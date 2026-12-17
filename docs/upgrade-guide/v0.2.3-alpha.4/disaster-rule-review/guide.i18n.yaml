@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.3-alpha.4/disaster-rule-review/guide.md
+/:
+  en: 7198b81a8938d274
+  zh: b6688f59570a4d84
+/disaster-rule-edits-and-reviewed-levels:
+  en: 84f7f1cc9c7587ff
+  zh: 86f15a25efb7261f
+/disaster-rule-edits-and-reviewed-levels/change:
+  en: e1a5756168270713
+  zh: ddb2b0f67221ab65
+/disaster-rule-edits-and-reviewed-levels/migration:
+  en: 5bf94d77b5de3b06
+  zh: 045abb54886c5dc9

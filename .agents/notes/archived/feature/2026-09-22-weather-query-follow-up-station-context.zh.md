@@ -1,6 +1,7 @@
 # Agent Note: Weather query follow-up station context
 
 Status: implemented
+Archived: 2026-12-11
 
 [English](2026-09-22-weather-query-follow-up-station-context.md) | 中文
 

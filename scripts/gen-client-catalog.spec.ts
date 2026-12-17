@@ -250,6 +250,15 @@ describe('the per-slot report budget', () => {
     expect(problems[0]).toContain('tighten')
   })
 
+  it.each([[146, false], [147, true]] as const)('checks the 147-line limit with %i documentation lines plus one example line', (lines, rejected) => {
+    const [resolved] = resolveSlotEntries([declaration()], [], OWNER_TYPES, new Map())
+    const entry = {
+      ...resolved!, doc: Array.from({ length: lines }, () => 'A required catalog line.').join('\n'), example: '',
+      ownerProps: [], registerOptions: [], standardProps: [], ownerPropsReferences: [], occupants: [],
+    }
+    expect(oversizedSlotReports([entry]).length > 0).toBe(rejected)
+  })
+
   it('passes a slot whose report stays within the budget', () => {
     const entries = resolveSlotEntries([declaration({ ownerType: 'DemoOwnerProps' })], [], OWNER_TYPES, new Map())
     expect(oversizedSlotReports(entries)).toEqual([])

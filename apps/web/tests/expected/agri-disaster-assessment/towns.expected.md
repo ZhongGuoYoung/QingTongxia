@@ -1,0 +1,54 @@
+- region "Forecast town risk summary":
+  - heading "Forecast town risk summary" [level=2]
+  - text: "2"
+  - button "Export thematic map"
+  - table:
+    - rowgroup:
+      - row "Township Highest level Total Assessed Critical High Moderate Low No risk Unassessed Pre-sowing Not applicable Hazards Stages":
+        - columnheader "Township"
+        - columnheader "Highest level"
+        - columnheader "Total"
+        - columnheader "Assessed"
+        - columnheader "Critical"
+        - columnheader "High"
+        - columnheader "Moderate"
+        - columnheader "Low"
+        - columnheader "No risk"
+        - columnheader "Unassessed"
+        - columnheader "Pre-sowing"
+        - columnheader "Not applicable"
+        - columnheader "Hazards"
+        - columnheader "Stages"
+    - rowgroup:
+      - row "叶盛镇 Moderate 1 plots 100 mu 1 plots 100 mu · 100.0% — — 1 plots 100 mu · 100.0% — — — — — Heat stress tasseling_silking":
+        - cell "叶盛镇":
+          - button "叶盛镇"
+        - cell "Moderate"
+        - cell "1 plots 100 mu"
+        - cell "1 plots 100 mu · 100.0%"
+        - cell "—"
+        - cell "—"
+        - cell "1 plots 100 mu · 100.0%"
+        - cell "—"
+        - cell "—"
+        - cell "—"
+        - cell "—"
+        - cell "—"
+        - cell "Heat stress"
+        - cell "tasseling_silking"
+      - row "小坝镇 Insufficient data 1 plots 120 mu — — — — — — 1 plots 120 mu · 100.0% — — — —":
+        - cell "小坝镇":
+          - button "小坝镇"
+        - cell "Insufficient data"
+        - cell "1 plots 120 mu"
+        - cell "—"
+        - cell "—"
+        - cell "—"
+        - cell "—"
+        - cell "—"
+        - cell "—"
+        - cell "1 plots 120 mu · 100.0%"
+        - cell "—"
+        - cell "—"
+        - cell "—"
+        - cell "—"

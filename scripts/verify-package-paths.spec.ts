@@ -65,6 +65,13 @@ describe('historical package references', () => {
       .toEqual([{ file: historicalPath, line: 2, ref: removedReference }])
   })
 
+  it.each(['https', 'http'])('keeps %s source URLs outside local path checks while rejecting a stale local path on the same line', (scheme) => {
+    const file = 'docs/upgrade-guide/v0.2.1-alpha.1/demo/guide.md'
+    const url = `${scheme}://github.com/example/repo/blob/v1/${removedReference}`
+    expect(scan(file, `[historical source](${url}) and \`${removedReference}\``))
+      .toEqual([{ file, line: 1, ref: removedReference }])
+  })
+
   it('retains existing-path and hypothetical-package handling outside historical content', () => {
     const file = 'docs/current.md'
     expect(scan(file, [currentReference, 'packages/hypothetical/unpublished/src/types.ts', removedReference].join('\n')))

@@ -1,0 +1,1483 @@
+{
+  "initial": {
+    "scan": {
+      "scan_id": "SCAN-FIXTURE",
+      "idempotency_key": "disaster-regression",
+      "trigger_mode": "manual",
+      "scope_type": "global",
+      "tracks": [
+        "forecast"
+      ],
+      "anchor_time": "2026-07-18T08:00:00+08:00",
+      "obs_window_hours": null,
+      "forecast_window_hours": 72,
+      "obs_context_hours": 0,
+      "scenario_id": null,
+      "source_kind": "mock",
+      "dataset_version": "s2-test-1",
+      "status": "partial",
+      "started_at": "2026-07-18T08:00:01+08:00",
+      "heartbeat_at": "2026-07-18T08:00:01+08:00",
+      "finished_at": "2026-07-18T08:00:01+08:00",
+      "coverage_note": "当前可用预报最远仅覆盖约 24h，不足请求的 72h",
+      "error_message": null,
+      "input_archive_uri": "local://archive/risk_scans/SCAN-FIXTURE/inputs.json.gz",
+      "input_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "archive_retention_policy": "immutable_retain",
+      "created_by": "u-admin",
+      "created_at": "2026-07-18T08:00:01+08:00",
+      "counters": {
+        "forecast": {
+          "total_assessments": 2,
+          "triggered_count": 2,
+          "approaching_count": 0,
+          "insufficient_data_count": 0,
+          "not_applicable_count": 0,
+          "pre_sowing_count": 0,
+          "failed_count": 2
+        }
+      }
+    },
+    "observation_triggers": [],
+    "forecast_triggers": [
+      {
+        "assessment_id": "ASM-P001-female",
+        "scan_id": "SCAN-FIXTURE",
+        "track": "forecast",
+        "parent_role": "female",
+        "plot_id": "P001",
+        "plot_name": "叶盛 1 号",
+        "town": "叶盛镇",
+        "growth_stage": "tasseling_silking",
+        "stage_window_start": "2026-07-18T08:00:00+08:00",
+        "stage_window_end": "2026-07-21T08:00:00+08:00",
+        "land_status": "sown",
+        "rule_id": "RULE-HEAT-HIGH",
+        "rule_version": "v2.0",
+        "rule_name": "抽雄吐丝期持续高温高风险",
+        "hazard": "heat_stress",
+        "hazard_label": "高温热害",
+        "risk_level": "high",
+        "original_risk_level": "high",
+        "match_tier": "exceeded",
+        "approaching_status": "unconfigured",
+        "proof_state": "proven_triggered",
+        "peak_value": 36.5,
+        "peak_time": "2026-07-18T09:00:00+08:00",
+        "matched_start": "2026-07-18T09:00:00+08:00",
+        "matched_end": "2026-07-19T08:00:00+08:00",
+        "detail": "temperature_c >= 35.0 连续 24 小时（阈值 3 小时）",
+        "review_status": "unreviewed",
+        "parameter_status": "demonstration_unverified"
+      },
+      {
+        "assessment_id": "ASM-P001-male",
+        "scan_id": "SCAN-FIXTURE",
+        "track": "forecast",
+        "parent_role": "male",
+        "plot_id": "P001",
+        "plot_name": "叶盛 1 号",
+        "town": "叶盛镇",
+        "growth_stage": "tasseling_silking",
+        "stage_window_start": "2026-07-18T08:00:00+08:00",
+        "stage_window_end": "2026-07-21T08:00:00+08:00",
+        "land_status": "sown",
+        "rule_id": "RULE-HEAT-HIGH",
+        "rule_version": "v2.0",
+        "rule_name": "抽雄吐丝期持续高温高风险",
+        "hazard": "heat_stress",
+        "hazard_label": "高温热害",
+        "risk_level": "high",
+        "original_risk_level": "high",
+        "match_tier": "exceeded",
+        "approaching_status": "unconfigured",
+        "proof_state": "proven_triggered",
+        "peak_value": 36.5,
+        "peak_time": "2026-07-18T09:00:00+08:00",
+        "matched_start": "2026-07-18T09:00:00+08:00",
+        "matched_end": "2026-07-19T08:00:00+08:00",
+        "detail": "temperature_c >= 35.0 连续 24 小时（阈值 3 小时）",
+        "review_status": "unreviewed",
+        "parameter_status": "demonstration_unverified"
+      },
+      {
+        "assessment_id": "ASM-P001-female",
+        "scan_id": "SCAN-FIXTURE",
+        "track": "forecast",
+        "parent_role": "female",
+        "plot_id": "P001",
+        "plot_name": "叶盛 1 号",
+        "town": "叶盛镇",
+        "growth_stage": "tasseling_silking",
+        "stage_window_start": "2026-07-18T08:00:00+08:00",
+        "stage_window_end": "2026-07-21T08:00:00+08:00",
+        "land_status": "sown",
+        "rule_id": "RULE-HEAT-MOD",
+        "rule_version": "v2.0",
+        "rule_name": "抽雄吐丝期持续高温中风险",
+        "hazard": "heat_stress",
+        "hazard_label": "高温热害",
+        "risk_level": "moderate",
+        "original_risk_level": "moderate",
+        "match_tier": "exceeded",
+        "approaching_status": "unconfigured",
+        "proof_state": "proven_triggered",
+        "peak_value": 36.5,
+        "peak_time": "2026-07-18T09:00:00+08:00",
+        "matched_start": "2026-07-18T09:00:00+08:00",
+        "matched_end": "2026-07-19T08:00:00+08:00",
+        "detail": "temperature_c >= 33.0 连续 24 小时（阈值 3 小时）",
+        "review_status": "unreviewed",
+        "parameter_status": "demonstration_unverified"
+      },
+      {
+        "assessment_id": "ASM-P001-male",
+        "scan_id": "SCAN-FIXTURE",
+        "track": "forecast",
+        "parent_role": "male",
+        "plot_id": "P001",
+        "plot_name": "叶盛 1 号",
+        "town": "叶盛镇",
+        "growth_stage": "tasseling_silking",
+        "stage_window_start": "2026-07-18T08:00:00+08:00",
+        "stage_window_end": "2026-07-21T08:00:00+08:00",
+        "land_status": "sown",
+        "rule_id": "RULE-HEAT-MOD",
+        "rule_version": "v2.0",
+        "rule_name": "抽雄吐丝期持续高温中风险",
+        "hazard": "heat_stress",
+        "hazard_label": "高温热害",
+        "risk_level": "moderate",
+        "original_risk_level": "moderate",
+        "match_tier": "exceeded",
+        "approaching_status": "unconfigured",
+        "proof_state": "proven_triggered",
+        "peak_value": 36.5,
+        "peak_time": "2026-07-18T09:00:00+08:00",
+        "matched_start": "2026-07-18T09:00:00+08:00",
+        "matched_end": "2026-07-19T08:00:00+08:00",
+        "detail": "temperature_c >= 33.0 连续 24 小时（阈值 3 小时）",
+        "review_status": "unreviewed",
+        "parameter_status": "demonstration_unverified"
+      }
+    ],
+    "plot_summaries": [
+      {
+        "plot_id": "P001",
+        "track": "forecast",
+        "plot_snapshot": {
+          "plot_id": "P001",
+          "plot_name": "叶盛 1 号",
+          "town": "叶盛镇",
+          "village": "测试村",
+          "area_mu": 100.0,
+          "crop_type": "制种玉米",
+          "variety": "测试组合",
+          "enterprise_id": null,
+          "primary_station_id": "S-P001"
+        },
+        "land_status": "sown",
+        "overall_risk_level": "high",
+        "overall_status": "evaluated",
+        "triggered_hazard_count": 1,
+        "hazards": [
+          "heat_stress"
+        ],
+        "assessment_ids": [
+          "ASM-P001-female",
+          "ASM-P001-male"
+        ],
+        "female_assessment_ids": [
+          "ASM-P001-female"
+        ],
+        "male_assessment_ids": [
+          "ASM-P001-male"
+        ],
+        "has_cross_stage_split": false,
+        "missing_elements": [],
+        "review_status": "unreviewed"
+      },
+      {
+        "plot_id": "P002",
+        "track": "forecast",
+        "plot_snapshot": {
+          "plot_id": "P002",
+          "plot_name": "小坝 2 号",
+          "town": "小坝镇",
+          "village": "测试村",
+          "area_mu": 120.0,
+          "crop_type": "制种玉米",
+          "variety": "测试组合",
+          "enterprise_id": null,
+          "primary_station_id": "S-P002"
+        },
+        "land_status": null,
+        "overall_risk_level": "pending_missing_data",
+        "overall_status": "partial",
+        "triggered_hazard_count": 0,
+        "hazards": [],
+        "assessment_ids": [],
+        "female_assessment_ids": [],
+        "male_assessment_ids": [],
+        "has_cross_stage_split": false,
+        "missing_elements": [],
+        "review_status": "unreviewed"
+      }
+    ],
+    "town_summaries": [
+      {
+        "town": "叶盛镇",
+        "track": "forecast",
+        "total_plot_count": 1,
+        "total_area_mu": 100.0,
+        "highest_risk_level": "high",
+        "by_level": {
+          "high": {
+            "plot_count": 1,
+            "area_mu": 100.0,
+            "area_ratio": 1.0
+          }
+        },
+        "assessed_plot_count": 1,
+        "assessed_area_mu": 100.0,
+        "unassessed_plot_count": 0,
+        "unassessed_area_mu": 0.0,
+        "pre_sowing_plot_count": 0,
+        "pre_sowing_area_mu": 0.0,
+        "not_applicable_plot_count": 0,
+        "not_applicable_area_mu": 0.0,
+        "hazards": [
+          "heat_stress"
+        ],
+        "stages": [
+          "tasseling_silking"
+        ]
+      },
+      {
+        "town": "小坝镇",
+        "track": "forecast",
+        "total_plot_count": 1,
+        "total_area_mu": 120.0,
+        "highest_risk_level": "pending_missing_data",
+        "by_level": {
+          "pending_missing_data": {
+            "plot_count": 1,
+            "area_mu": 120.0,
+            "area_ratio": 1.0
+          }
+        },
+        "assessed_plot_count": 0,
+        "assessed_area_mu": 0.0,
+        "unassessed_plot_count": 1,
+        "unassessed_area_mu": 120.0,
+        "pre_sowing_plot_count": 0,
+        "pre_sowing_area_mu": 0.0,
+        "not_applicable_plot_count": 0,
+        "not_applicable_area_mu": 0.0,
+        "hazards": [],
+        "stages": []
+      }
+    ],
+    "assessments": [
+      {
+        "assessment_id": "ASM-P001-female",
+        "scan_id": "SCAN-FIXTURE",
+        "track": "forecast",
+        "parent_role": "female",
+        "plot_id": "P001",
+        "plot_snapshot": {
+          "plot_id": "P001",
+          "plot_name": "叶盛 1 号",
+          "town": "叶盛镇",
+          "village": "测试村",
+          "area_mu": 100.0,
+          "crop_type": "制种玉米",
+          "variety": "测试组合",
+          "enterprise_id": null,
+          "primary_station_id": "S-P001"
+        },
+        "station_id": "S-P001",
+        "growth_stage": "tasseling_silking",
+        "stage_window_start": "2026-07-18T08:00:00+08:00",
+        "stage_window_end": "2026-07-21T08:00:00+08:00",
+        "land_status": "sown",
+        "stage_source": "模型推算",
+        "window_start": "2026-07-18T09:00:00+08:00",
+        "window_end": "2026-07-19T08:00:00+08:00",
+        "window_hours": 72,
+        "overall_status": "evaluated",
+        "overall_risk_level": "high",
+        "triggered_count": 2,
+        "approaching_count": 0,
+        "missing_elements": [],
+        "parameter_status": "demonstration_unverified",
+        "source_kind": "mock",
+        "scenario_id": null,
+        "review_status": "unreviewed",
+        "override_level": null,
+        "created_at": "2026-07-18T08:00:01+08:00"
+      },
+      {
+        "assessment_id": "ASM-P001-male",
+        "scan_id": "SCAN-FIXTURE",
+        "track": "forecast",
+        "parent_role": "male",
+        "plot_id": "P001",
+        "plot_snapshot": {
+          "plot_id": "P001",
+          "plot_name": "叶盛 1 号",
+          "town": "叶盛镇",
+          "village": "测试村",
+          "area_mu": 100.0,
+          "crop_type": "制种玉米",
+          "variety": "测试组合",
+          "enterprise_id": null,
+          "primary_station_id": "S-P001"
+        },
+        "station_id": "S-P001",
+        "growth_stage": "tasseling_silking",
+        "stage_window_start": "2026-07-18T08:00:00+08:00",
+        "stage_window_end": "2026-07-21T08:00:00+08:00",
+        "land_status": "sown",
+        "stage_source": "模型推算",
+        "window_start": "2026-07-18T09:00:00+08:00",
+        "window_end": "2026-07-19T08:00:00+08:00",
+        "window_hours": 72,
+        "overall_status": "evaluated",
+        "overall_risk_level": "high",
+        "triggered_count": 2,
+        "approaching_count": 0,
+        "missing_elements": [],
+        "parameter_status": "demonstration_unverified",
+        "source_kind": "mock",
+        "scenario_id": null,
+        "review_status": "unreviewed",
+        "override_level": null,
+        "created_at": "2026-07-18T08:00:01+08:00"
+      }
+    ],
+    "plot_failures": [
+      {
+        "plot_id": "P002",
+        "town": "小坝镇",
+        "plot_snapshot": {
+          "plot_id": "P002",
+          "plot_name": "小坝 2 号",
+          "town": "小坝镇",
+          "village": "测试村",
+          "area_mu": 120.0,
+          "crop_type": "制种玉米",
+          "variety": "测试组合",
+          "enterprise_id": null,
+          "primary_station_id": "S-P002"
+        },
+        "land_status": null,
+        "parent_role": "female",
+        "track": "forecast",
+        "error_code": "FORECAST_FETCH_FAILED",
+        "error_message": "upstream timeout for P002",
+        "retryable": true,
+        "attempts": 1,
+        "last_failed_at": "2026-07-18T08:00:01+08:00"
+      },
+      {
+        "plot_id": "P002",
+        "town": "小坝镇",
+        "plot_snapshot": {
+          "plot_id": "P002",
+          "plot_name": "小坝 2 号",
+          "town": "小坝镇",
+          "village": "测试村",
+          "area_mu": 120.0,
+          "crop_type": "制种玉米",
+          "variety": "测试组合",
+          "enterprise_id": null,
+          "primary_station_id": "S-P002"
+        },
+        "land_status": null,
+        "parent_role": "male",
+        "track": "forecast",
+        "error_code": "FORECAST_FETCH_FAILED",
+        "error_message": "upstream timeout for P002",
+        "retryable": true,
+        "attempts": 1,
+        "last_failed_at": "2026-07-18T08:00:01+08:00"
+      }
+    ]
+  },
+  "reviewed": {
+    "scan": {
+      "scan_id": "SCAN-FIXTURE",
+      "idempotency_key": "disaster-regression",
+      "trigger_mode": "manual",
+      "scope_type": "global",
+      "tracks": [
+        "forecast"
+      ],
+      "anchor_time": "2026-07-18T08:00:00+08:00",
+      "obs_window_hours": null,
+      "forecast_window_hours": 72,
+      "obs_context_hours": 0,
+      "scenario_id": null,
+      "source_kind": "mock",
+      "dataset_version": "s2-test-1",
+      "status": "partial",
+      "started_at": "2026-07-18T08:00:01+08:00",
+      "heartbeat_at": "2026-07-18T08:00:01+08:00",
+      "finished_at": "2026-07-18T08:00:01+08:00",
+      "coverage_note": "当前可用预报最远仅覆盖约 24h，不足请求的 72h",
+      "error_message": null,
+      "input_archive_uri": "local://archive/risk_scans/SCAN-FIXTURE/inputs.json.gz",
+      "input_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "archive_retention_policy": "immutable_retain",
+      "created_by": "u-admin",
+      "created_at": "2026-07-18T08:00:01+08:00",
+      "counters": {
+        "forecast": {
+          "total_assessments": 2,
+          "triggered_count": 2,
+          "approaching_count": 0,
+          "insufficient_data_count": 0,
+          "not_applicable_count": 0,
+          "pre_sowing_count": 0,
+          "failed_count": 2
+        }
+      }
+    },
+    "observation_triggers": [],
+    "forecast_triggers": [
+      {
+        "assessment_id": "ASM-P001-female",
+        "scan_id": "SCAN-FIXTURE",
+        "track": "forecast",
+        "parent_role": "female",
+        "plot_id": "P001",
+        "plot_name": "叶盛 1 号",
+        "town": "叶盛镇",
+        "growth_stage": "tasseling_silking",
+        "stage_window_start": "2026-07-18T08:00:00+08:00",
+        "stage_window_end": "2026-07-21T08:00:00+08:00",
+        "land_status": "sown",
+        "rule_id": "RULE-HEAT-HIGH",
+        "rule_version": "v2.0",
+        "rule_name": "抽雄吐丝期持续高温高风险",
+        "hazard": "heat_stress",
+        "hazard_label": "高温热害",
+        "risk_level": "moderate",
+        "original_risk_level": "high",
+        "match_tier": "exceeded",
+        "approaching_status": "unconfigured",
+        "proof_state": "proven_triggered",
+        "peak_value": 36.5,
+        "peak_time": "2026-07-18T09:00:00+08:00",
+        "matched_start": "2026-07-18T09:00:00+08:00",
+        "matched_end": "2026-07-19T08:00:00+08:00",
+        "detail": "temperature_c >= 35.0 连续 24 小时（阈值 3 小时）",
+        "review_status": "overridden",
+        "parameter_status": "demonstration_unverified"
+      },
+      {
+        "assessment_id": "ASM-P001-female",
+        "scan_id": "SCAN-FIXTURE",
+        "track": "forecast",
+        "parent_role": "female",
+        "plot_id": "P001",
+        "plot_name": "叶盛 1 号",
+        "town": "叶盛镇",
+        "growth_stage": "tasseling_silking",
+        "stage_window_start": "2026-07-18T08:00:00+08:00",
+        "stage_window_end": "2026-07-21T08:00:00+08:00",
+        "land_status": "sown",
+        "rule_id": "RULE-HEAT-MOD",
+        "rule_version": "v2.0",
+        "rule_name": "抽雄吐丝期持续高温中风险",
+        "hazard": "heat_stress",
+        "hazard_label": "高温热害",
+        "risk_level": "moderate",
+        "original_risk_level": "moderate",
+        "match_tier": "exceeded",
+        "approaching_status": "unconfigured",
+        "proof_state": "proven_triggered",
+        "peak_value": 36.5,
+        "peak_time": "2026-07-18T09:00:00+08:00",
+        "matched_start": "2026-07-18T09:00:00+08:00",
+        "matched_end": "2026-07-19T08:00:00+08:00",
+        "detail": "temperature_c >= 33.0 连续 24 小时（阈值 3 小时）",
+        "review_status": "overridden",
+        "parameter_status": "demonstration_unverified"
+      },
+      {
+        "assessment_id": "ASM-P001-male",
+        "scan_id": "SCAN-FIXTURE",
+        "track": "forecast",
+        "parent_role": "male",
+        "plot_id": "P001",
+        "plot_name": "叶盛 1 号",
+        "town": "叶盛镇",
+        "growth_stage": "tasseling_silking",
+        "stage_window_start": "2026-07-18T08:00:00+08:00",
+        "stage_window_end": "2026-07-21T08:00:00+08:00",
+        "land_status": "sown",
+        "rule_id": "RULE-HEAT-HIGH",
+        "rule_version": "v2.0",
+        "rule_name": "抽雄吐丝期持续高温高风险",
+        "hazard": "heat_stress",
+        "hazard_label": "高温热害",
+        "risk_level": "moderate",
+        "original_risk_level": "high",
+        "match_tier": "exceeded",
+        "approaching_status": "unconfigured",
+        "proof_state": "proven_triggered",
+        "peak_value": 36.5,
+        "peak_time": "2026-07-18T09:00:00+08:00",
+        "matched_start": "2026-07-18T09:00:00+08:00",
+        "matched_end": "2026-07-19T08:00:00+08:00",
+        "detail": "temperature_c >= 35.0 连续 24 小时（阈值 3 小时）",
+        "review_status": "overridden",
+        "parameter_status": "demonstration_unverified"
+      },
+      {
+        "assessment_id": "ASM-P001-male",
+        "scan_id": "SCAN-FIXTURE",
+        "track": "forecast",
+        "parent_role": "male",
+        "plot_id": "P001",
+        "plot_name": "叶盛 1 号",
+        "town": "叶盛镇",
+        "growth_stage": "tasseling_silking",
+        "stage_window_start": "2026-07-18T08:00:00+08:00",
+        "stage_window_end": "2026-07-21T08:00:00+08:00",
+        "land_status": "sown",
+        "rule_id": "RULE-HEAT-MOD",
+        "rule_version": "v2.0",
+        "rule_name": "抽雄吐丝期持续高温中风险",
+        "hazard": "heat_stress",
+        "hazard_label": "高温热害",
+        "risk_level": "moderate",
+        "original_risk_level": "moderate",
+        "match_tier": "exceeded",
+        "approaching_status": "unconfigured",
+        "proof_state": "proven_triggered",
+        "peak_value": 36.5,
+        "peak_time": "2026-07-18T09:00:00+08:00",
+        "matched_start": "2026-07-18T09:00:00+08:00",
+        "matched_end": "2026-07-19T08:00:00+08:00",
+        "detail": "temperature_c >= 33.0 连续 24 小时（阈值 3 小时）",
+        "review_status": "overridden",
+        "parameter_status": "demonstration_unverified"
+      }
+    ],
+    "plot_summaries": [
+      {
+        "plot_id": "P001",
+        "track": "forecast",
+        "plot_snapshot": {
+          "plot_id": "P001",
+          "plot_name": "叶盛 1 号",
+          "town": "叶盛镇",
+          "village": "测试村",
+          "area_mu": 100.0,
+          "crop_type": "制种玉米",
+          "variety": "测试组合",
+          "enterprise_id": null,
+          "primary_station_id": "S-P001"
+        },
+        "land_status": "sown",
+        "overall_risk_level": "moderate",
+        "overall_status": "evaluated",
+        "triggered_hazard_count": 1,
+        "hazards": [
+          "heat_stress"
+        ],
+        "assessment_ids": [
+          "ASM-P001-female",
+          "ASM-P001-male"
+        ],
+        "female_assessment_ids": [
+          "ASM-P001-female"
+        ],
+        "male_assessment_ids": [
+          "ASM-P001-male"
+        ],
+        "has_cross_stage_split": false,
+        "missing_elements": [],
+        "review_status": "overridden"
+      },
+      {
+        "plot_id": "P002",
+        "track": "forecast",
+        "plot_snapshot": {
+          "plot_id": "P002",
+          "plot_name": "小坝 2 号",
+          "town": "小坝镇",
+          "village": "测试村",
+          "area_mu": 120.0,
+          "crop_type": "制种玉米",
+          "variety": "测试组合",
+          "enterprise_id": null,
+          "primary_station_id": "S-P002"
+        },
+        "land_status": null,
+        "overall_risk_level": "pending_missing_data",
+        "overall_status": "partial",
+        "triggered_hazard_count": 0,
+        "hazards": [],
+        "assessment_ids": [],
+        "female_assessment_ids": [],
+        "male_assessment_ids": [],
+        "has_cross_stage_split": false,
+        "missing_elements": [],
+        "review_status": "unreviewed"
+      }
+    ],
+    "town_summaries": [
+      {
+        "town": "叶盛镇",
+        "track": "forecast",
+        "total_plot_count": 1,
+        "total_area_mu": 100.0,
+        "highest_risk_level": "moderate",
+        "by_level": {
+          "moderate": {
+            "plot_count": 1,
+            "area_mu": 100.0,
+            "area_ratio": 1.0
+          }
+        },
+        "assessed_plot_count": 1,
+        "assessed_area_mu": 100.0,
+        "unassessed_plot_count": 0,
+        "unassessed_area_mu": 0.0,
+        "pre_sowing_plot_count": 0,
+        "pre_sowing_area_mu": 0.0,
+        "not_applicable_plot_count": 0,
+        "not_applicable_area_mu": 0.0,
+        "hazards": [
+          "heat_stress"
+        ],
+        "stages": [
+          "tasseling_silking"
+        ]
+      },
+      {
+        "town": "小坝镇",
+        "track": "forecast",
+        "total_plot_count": 1,
+        "total_area_mu": 120.0,
+        "highest_risk_level": "pending_missing_data",
+        "by_level": {
+          "pending_missing_data": {
+            "plot_count": 1,
+            "area_mu": 120.0,
+            "area_ratio": 1.0
+          }
+        },
+        "assessed_plot_count": 0,
+        "assessed_area_mu": 0.0,
+        "unassessed_plot_count": 1,
+        "unassessed_area_mu": 120.0,
+        "pre_sowing_plot_count": 0,
+        "pre_sowing_area_mu": 0.0,
+        "not_applicable_plot_count": 0,
+        "not_applicable_area_mu": 0.0,
+        "hazards": [],
+        "stages": []
+      }
+    ],
+    "assessments": [
+      {
+        "assessment_id": "ASM-P001-female",
+        "scan_id": "SCAN-FIXTURE",
+        "track": "forecast",
+        "parent_role": "female",
+        "plot_id": "P001",
+        "plot_snapshot": {
+          "plot_id": "P001",
+          "plot_name": "叶盛 1 号",
+          "town": "叶盛镇",
+          "village": "测试村",
+          "area_mu": 100.0,
+          "crop_type": "制种玉米",
+          "variety": "测试组合",
+          "enterprise_id": null,
+          "primary_station_id": "S-P001"
+        },
+        "station_id": "S-P001",
+        "growth_stage": "tasseling_silking",
+        "stage_window_start": "2026-07-18T08:00:00+08:00",
+        "stage_window_end": "2026-07-21T08:00:00+08:00",
+        "land_status": "sown",
+        "stage_source": "模型推算",
+        "window_start": "2026-07-18T09:00:00+08:00",
+        "window_end": "2026-07-19T08:00:00+08:00",
+        "window_hours": 72,
+        "overall_status": "evaluated",
+        "overall_risk_level": "high",
+        "triggered_count": 2,
+        "approaching_count": 0,
+        "missing_elements": [],
+        "parameter_status": "demonstration_unverified",
+        "source_kind": "mock",
+        "scenario_id": null,
+        "review_status": "overridden",
+        "override_level": "moderate",
+        "created_at": "2026-07-18T08:00:01+08:00"
+      },
+      {
+        "assessment_id": "ASM-P001-male",
+        "scan_id": "SCAN-FIXTURE",
+        "track": "forecast",
+        "parent_role": "male",
+        "plot_id": "P001",
+        "plot_snapshot": {
+          "plot_id": "P001",
+          "plot_name": "叶盛 1 号",
+          "town": "叶盛镇",
+          "village": "测试村",
+          "area_mu": 100.0,
+          "crop_type": "制种玉米",
+          "variety": "测试组合",
+          "enterprise_id": null,
+          "primary_station_id": "S-P001"
+        },
+        "station_id": "S-P001",
+        "growth_stage": "tasseling_silking",
+        "stage_window_start": "2026-07-18T08:00:00+08:00",
+        "stage_window_end": "2026-07-21T08:00:00+08:00",
+        "land_status": "sown",
+        "stage_source": "模型推算",
+        "window_start": "2026-07-18T09:00:00+08:00",
+        "window_end": "2026-07-19T08:00:00+08:00",
+        "window_hours": 72,
+        "overall_status": "evaluated",
+        "overall_risk_level": "high",
+        "triggered_count": 2,
+        "approaching_count": 0,
+        "missing_elements": [],
+        "parameter_status": "demonstration_unverified",
+        "source_kind": "mock",
+        "scenario_id": null,
+        "review_status": "overridden",
+        "override_level": "moderate",
+        "created_at": "2026-07-18T08:00:01+08:00"
+      }
+    ],
+    "plot_failures": [
+      {
+        "plot_id": "P002",
+        "town": "小坝镇",
+        "plot_snapshot": {
+          "plot_id": "P002",
+          "plot_name": "小坝 2 号",
+          "town": "小坝镇",
+          "village": "测试村",
+          "area_mu": 120.0,
+          "crop_type": "制种玉米",
+          "variety": "测试组合",
+          "enterprise_id": null,
+          "primary_station_id": "S-P002"
+        },
+        "land_status": null,
+        "parent_role": "female",
+        "track": "forecast",
+        "error_code": "FORECAST_FETCH_FAILED",
+        "error_message": "upstream timeout for P002",
+        "retryable": true,
+        "attempts": 1,
+        "last_failed_at": "2026-07-18T08:00:01+08:00"
+      },
+      {
+        "plot_id": "P002",
+        "town": "小坝镇",
+        "plot_snapshot": {
+          "plot_id": "P002",
+          "plot_name": "小坝 2 号",
+          "town": "小坝镇",
+          "village": "测试村",
+          "area_mu": 120.0,
+          "crop_type": "制种玉米",
+          "variety": "测试组合",
+          "enterprise_id": null,
+          "primary_station_id": "S-P002"
+        },
+        "land_status": null,
+        "parent_role": "male",
+        "track": "forecast",
+        "error_code": "FORECAST_FETCH_FAILED",
+        "error_message": "upstream timeout for P002",
+        "retryable": true,
+        "attempts": 1,
+        "last_failed_at": "2026-07-18T08:00:01+08:00"
+      }
+    ]
+  },
+  "assessment": {
+    "assessment_id": "ASM-P001-female",
+    "scan_id": "SCAN-FIXTURE",
+    "track": "forecast",
+    "parent_role": "female",
+    "plot_id": "P001",
+    "plot_snapshot": {
+      "plot_id": "P001",
+      "plot_name": "叶盛 1 号",
+      "town": "叶盛镇",
+      "village": "测试村",
+      "area_mu": 100.0,
+      "crop_type": "制种玉米",
+      "variety": "测试组合",
+      "enterprise_id": null,
+      "primary_station_id": "S-P001"
+    },
+    "station_id": "S-P001",
+    "growth_record_id": "GR-P001",
+    "growth_stage": "tasseling_silking",
+    "stage_window_start": "2026-07-18T08:00:00+08:00",
+    "stage_window_end": "2026-07-21T08:00:00+08:00",
+    "land_status": "sown",
+    "stage_source": "模型推算",
+    "forecast_run_id": "FC-P001",
+    "window_start": "2026-07-18T09:00:00+08:00",
+    "window_end": "2026-07-19T08:00:00+08:00",
+    "window_hours": 72,
+    "obs_lookback_hours": 0,
+    "hazards_requested": [
+      "heat_stress",
+      "continuous_rain",
+      "high_wind",
+      "heavy_rain",
+      "drought",
+      "early_frost",
+      "low_temperature",
+      "wind_rain_lodging"
+    ],
+    "overall_status": "evaluated",
+    "overall_risk_level": "high",
+    "has_conflict": true,
+    "conflict_details": [
+      {
+        "conflict_type": "same_hazard_multi_level",
+        "hazard": "heat_stress",
+        "hazard_label": "高温热害",
+        "rule_ids": [
+          "RULE-HEAT-HIGH",
+          "RULE-HEAT-MOD"
+        ],
+        "risk_levels": [
+          "high",
+          "moderate"
+        ],
+        "description": "高温热害同时命中 2 条不同等级规则，已分别保留展示"
+      }
+    ],
+    "triggered_rules": [
+      {
+        "rule_id": "RULE-HEAT-HIGH",
+        "rule_version": "v2.0",
+        "rule_name": "抽雄吐丝期持续高温高风险",
+        "hazard": "heat_stress",
+        "hazard_label": "高温热害",
+        "risk_level": "high",
+        "priority": 300,
+        "recommendation_codes": [
+          "REC-IRR-01",
+          "REC-MON-01"
+        ],
+        "parameter_status": "demonstration_unverified",
+        "status": "triggered",
+        "proof_state": "proven_triggered",
+        "match_tier": "exceeded",
+        "approaching_status": "unconfigured",
+        "missing_elements": [],
+        "matched_start": "2026-07-18T09:00:00+08:00",
+        "matched_end": "2026-07-19T08:00:00+08:00",
+        "matched_hours": 24,
+        "matched_days": 0,
+        "peak_value": 36.5,
+        "peak_time": "2026-07-18T09:00:00+08:00",
+        "resolution_notes": [
+          "仅统计延伸至预报锚点 2026-07-18T08:00:00+08:00 之后的过程，已结束的实况过程不重复计入未来预报触发"
+        ],
+        "source_ref": null,
+        "assumption_notes": [],
+        "advisory_conditions": [],
+        "detail": "temperature_c >= 35.0 连续 24 小时（阈值 3 小时）"
+      },
+      {
+        "rule_id": "RULE-HEAT-MOD",
+        "rule_version": "v2.0",
+        "rule_name": "抽雄吐丝期持续高温中风险",
+        "hazard": "heat_stress",
+        "hazard_label": "高温热害",
+        "risk_level": "moderate",
+        "priority": 200,
+        "recommendation_codes": [
+          "REC-MON-01"
+        ],
+        "parameter_status": "demonstration_unverified",
+        "status": "triggered",
+        "proof_state": "proven_triggered",
+        "match_tier": "exceeded",
+        "approaching_status": "unconfigured",
+        "missing_elements": [],
+        "matched_start": "2026-07-18T09:00:00+08:00",
+        "matched_end": "2026-07-19T08:00:00+08:00",
+        "matched_hours": 24,
+        "matched_days": 0,
+        "peak_value": 36.5,
+        "peak_time": "2026-07-18T09:00:00+08:00",
+        "resolution_notes": [
+          "仅统计延伸至预报锚点 2026-07-18T08:00:00+08:00 之后的过程，已结束的实况过程不重复计入未来预报触发"
+        ],
+        "source_ref": null,
+        "assumption_notes": [],
+        "advisory_conditions": [],
+        "detail": "temperature_c >= 33.0 连续 24 小时（阈值 3 小时）"
+      }
+    ],
+    "approaching_rules": [],
+    "all_rule_results": [
+      {
+        "rule_id": "RULE-CONT-RAIN-MOD",
+        "rule_version": "v2.0",
+        "rule_name": "授粉灌浆期连阴雨中风险",
+        "hazard": "continuous_rain",
+        "hazard_label": "连阴雨",
+        "risk_level": "moderate",
+        "priority": 200,
+        "recommendation_codes": [
+          "REC-DRAIN-01",
+          "REC-MON-01"
+        ],
+        "parameter_status": "demonstration_unverified",
+        "status": "not_triggered",
+        "proof_state": "proven_not_triggered",
+        "match_tier": "not_met",
+        "approaching_status": "unconfigured",
+        "missing_elements": [],
+        "matched_start": null,
+        "matched_end": null,
+        "matched_hours": 0,
+        "matched_days": 0,
+        "peak_value": 0.0,
+        "peak_time": "2026-07-18",
+        "resolution_notes": [
+          "仅统计延伸至预报锚点 2026-07-18T08:00:00+08:00 之后的过程，已结束的实况过程不重复计入未来预报触发"
+        ],
+        "source_ref": null,
+        "assumption_notes": [],
+        "advisory_conditions": [],
+        "detail": "最长连续满足 0 天，未达 3 天"
+      },
+      {
+        "rule_id": "RULE-DROUGHT-MOD",
+        "rule_version": "v2.1",
+        "rule_name": "关键生育期农田干旱中风险",
+        "hazard": "drought",
+        "hazard_label": "干旱",
+        "risk_level": "moderate",
+        "priority": 200,
+        "recommendation_codes": [
+          "REC-IRR-01"
+        ],
+        "parameter_status": "demonstration_unverified",
+        "status": "not_triggered",
+        "proof_state": "proven_not_triggered",
+        "match_tier": "not_met",
+        "approaching_status": "unconfigured",
+        "missing_elements": [],
+        "matched_start": null,
+        "matched_end": null,
+        "matched_hours": 0,
+        "matched_days": 0,
+        "peak_value": 65.0,
+        "peak_time": "2026-07-19T08:00:00+08:00",
+        "resolution_notes": [
+          "仅统计延伸至预报锚点 2026-07-18T08:00:00+08:00 之后的过程，已结束的实况过程不重复计入未来预报触发"
+        ],
+        "source_ref": null,
+        "assumption_notes": [],
+        "advisory_conditions": [],
+        "detail": "未同时满足全部子条件"
+      },
+      {
+        "rule_id": "RULE-HEAT-HIGH",
+        "rule_version": "v2.0",
+        "rule_name": "抽雄吐丝期持续高温高风险",
+        "hazard": "heat_stress",
+        "hazard_label": "高温热害",
+        "risk_level": "high",
+        "priority": 300,
+        "recommendation_codes": [
+          "REC-IRR-01",
+          "REC-MON-01"
+        ],
+        "parameter_status": "demonstration_unverified",
+        "status": "triggered",
+        "proof_state": "proven_triggered",
+        "match_tier": "exceeded",
+        "approaching_status": "unconfigured",
+        "missing_elements": [],
+        "matched_start": "2026-07-18T09:00:00+08:00",
+        "matched_end": "2026-07-19T08:00:00+08:00",
+        "matched_hours": 24,
+        "matched_days": 0,
+        "peak_value": 36.5,
+        "peak_time": "2026-07-18T09:00:00+08:00",
+        "resolution_notes": [
+          "仅统计延伸至预报锚点 2026-07-18T08:00:00+08:00 之后的过程，已结束的实况过程不重复计入未来预报触发"
+        ],
+        "source_ref": null,
+        "assumption_notes": [],
+        "advisory_conditions": [],
+        "detail": "temperature_c >= 35.0 连续 24 小时（阈值 3 小时）"
+      },
+      {
+        "rule_id": "RULE-HEAT-MOD",
+        "rule_version": "v2.0",
+        "rule_name": "抽雄吐丝期持续高温中风险",
+        "hazard": "heat_stress",
+        "hazard_label": "高温热害",
+        "risk_level": "moderate",
+        "priority": 200,
+        "recommendation_codes": [
+          "REC-MON-01"
+        ],
+        "parameter_status": "demonstration_unverified",
+        "status": "triggered",
+        "proof_state": "proven_triggered",
+        "match_tier": "exceeded",
+        "approaching_status": "unconfigured",
+        "missing_elements": [],
+        "matched_start": "2026-07-18T09:00:00+08:00",
+        "matched_end": "2026-07-19T08:00:00+08:00",
+        "matched_hours": 24,
+        "matched_days": 0,
+        "peak_value": 36.5,
+        "peak_time": "2026-07-18T09:00:00+08:00",
+        "resolution_notes": [
+          "仅统计延伸至预报锚点 2026-07-18T08:00:00+08:00 之后的过程，已结束的实况过程不重复计入未来预报触发"
+        ],
+        "source_ref": null,
+        "assumption_notes": [],
+        "advisory_conditions": [],
+        "detail": "temperature_c >= 33.0 连续 24 小时（阈值 3 小时）"
+      },
+      {
+        "rule_id": "RULE-HEAVY-RAIN-HIGH",
+        "rule_version": "v2.1",
+        "rule_name": "24小时强降水暴雨高风险",
+        "hazard": "heavy_rain",
+        "hazard_label": "暴雨",
+        "risk_level": "high",
+        "priority": 300,
+        "recommendation_codes": [
+          "REC-DRAIN-01",
+          "REC-MON-01"
+        ],
+        "parameter_status": "demonstration_unverified",
+        "status": "not_triggered",
+        "proof_state": "insufficient_data",
+        "match_tier": "insufficient_data",
+        "approaching_status": "unconfigured",
+        "missing_elements": [],
+        "matched_start": null,
+        "matched_end": null,
+        "matched_hours": 0,
+        "matched_days": 0,
+        "peak_value": 0.0,
+        "peak_time": "2026-07-18T09:00:00+08:00",
+        "resolution_notes": [
+          "仅统计延伸至预报锚点 2026-07-18T08:00:00+08:00 之后的过程，已结束的实况过程不重复计入未来预报触发"
+        ],
+        "source_ref": null,
+        "assumption_notes": [],
+        "advisory_conditions": [],
+        "detail": "precipitation_mm window_sum=0.00 未达 >= 50.0"
+      },
+      {
+        "rule_id": "RULE-HIGH-WIND-HIGH",
+        "rule_version": "v2.1",
+        "rule_name": "拔节抽雄期大风倒伏高风险",
+        "hazard": "high_wind",
+        "hazard_label": "大风",
+        "risk_level": "high",
+        "priority": 300,
+        "recommendation_codes": [
+          "REC-LODGE-01",
+          "REC-MON-01"
+        ],
+        "parameter_status": "demonstration_unverified",
+        "status": "not_triggered",
+        "proof_state": "proven_not_triggered",
+        "match_tier": "not_met",
+        "approaching_status": "unconfigured",
+        "missing_elements": [],
+        "matched_start": null,
+        "matched_end": null,
+        "matched_hours": 0,
+        "matched_days": 0,
+        "peak_value": 2.0,
+        "peak_time": "2026-07-18T09:00:00+08:00",
+        "resolution_notes": [
+          "仅统计延伸至预报锚点 2026-07-18T08:00:00+08:00 之后的过程，已结束的实况过程不重复计入未来预报触发"
+        ],
+        "source_ref": null,
+        "assumption_notes": [],
+        "advisory_conditions": [],
+        "detail": "wind_speed_ms window_max=2.00 未达 >= 13.9"
+      },
+      {
+        "rule_id": "RULE-HIGH-WIND-MOD",
+        "rule_version": "v2.1",
+        "rule_name": "拔节抽雄期大风中风险",
+        "hazard": "high_wind",
+        "hazard_label": "大风",
+        "risk_level": "moderate",
+        "priority": 200,
+        "recommendation_codes": [
+          "REC-LODGE-01"
+        ],
+        "parameter_status": "demonstration_unverified",
+        "status": "not_triggered",
+        "proof_state": "proven_not_triggered",
+        "match_tier": "not_met",
+        "approaching_status": "unconfigured",
+        "missing_elements": [],
+        "matched_start": null,
+        "matched_end": null,
+        "matched_hours": 0,
+        "matched_days": 0,
+        "peak_value": 2.0,
+        "peak_time": "2026-07-18T09:00:00+08:00",
+        "resolution_notes": [
+          "仅统计延伸至预报锚点 2026-07-18T08:00:00+08:00 之后的过程，已结束的实况过程不重复计入未来预报触发"
+        ],
+        "source_ref": null,
+        "assumption_notes": [],
+        "advisory_conditions": [],
+        "detail": "wind_speed_ms window_max=2.00 未达 >= 10.8"
+      }
+    ],
+    "rule_snapshots": [
+      {
+        "id": "RULE-CONT-RAIN-MOD@v2.0",
+        "rule_id": "RULE-CONT-RAIN-MOD",
+        "version": "v2.0",
+        "rule_name": "授粉灌浆期连阴雨中风险",
+        "hazard": "continuous_rain",
+        "risk_level": "moderate",
+        "conditions": {
+          "type": "consecutive_days",
+          "day_conditions": [
+            {
+              "agg": "sum",
+              "field": "precipitation_mm",
+              "operator": ">=",
+              "value": 0.1
+            },
+            {
+              "agg": "mean",
+              "field": "relative_humidity_pct",
+              "operator": ">=",
+              "value": 75.0
+            }
+          ],
+          "min_days": 3,
+          "min_hours_per_day": 1
+        },
+        "approaching_spec": null,
+        "source_ref": null,
+        "assumption_notes": [],
+        "advisory_conditions": [],
+        "parameter_status": "demonstration_unverified"
+      },
+      {
+        "id": "RULE-DROUGHT-MOD@v2.1",
+        "rule_id": "RULE-DROUGHT-MOD",
+        "version": "v2.1",
+        "rule_name": "关键生育期农田干旱中风险",
+        "hazard": "drought",
+        "risk_level": "moderate",
+        "conditions": {
+          "type": "all_of",
+          "clauses": [
+            {
+              "type": "window_mean",
+              "field": "soil_moisture_pct",
+              "operator": "<=",
+              "value": 45.0
+            },
+            {
+              "type": "consecutive_days",
+              "day_conditions": [
+                {
+                  "agg": "sum",
+                  "field": "precipitation_mm",
+                  "operator": "<",
+                  "value": 1.0
+                }
+              ],
+              "min_days": 3,
+              "min_hours_per_day": 1
+            }
+          ]
+        },
+        "approaching_spec": null,
+        "source_ref": null,
+        "assumption_notes": [],
+        "advisory_conditions": [],
+        "parameter_status": "demonstration_unverified"
+      },
+      {
+        "id": "RULE-HEAT-HIGH@v2.0",
+        "rule_id": "RULE-HEAT-HIGH",
+        "version": "v2.0",
+        "rule_name": "抽雄吐丝期持续高温高风险",
+        "hazard": "heat_stress",
+        "risk_level": "high",
+        "conditions": {
+          "type": "consecutive_hours",
+          "field": "temperature_c",
+          "operator": ">=",
+          "value": 35.0,
+          "min_hours": 3
+        },
+        "approaching_spec": null,
+        "source_ref": null,
+        "assumption_notes": [],
+        "advisory_conditions": [],
+        "parameter_status": "demonstration_unverified"
+      },
+      {
+        "id": "RULE-HEAT-MOD@v2.0",
+        "rule_id": "RULE-HEAT-MOD",
+        "version": "v2.0",
+        "rule_name": "抽雄吐丝期持续高温中风险",
+        "hazard": "heat_stress",
+        "risk_level": "moderate",
+        "conditions": {
+          "type": "consecutive_hours",
+          "field": "temperature_c",
+          "operator": ">=",
+          "value": 33.0,
+          "min_hours": 3
+        },
+        "approaching_spec": null,
+        "source_ref": null,
+        "assumption_notes": [],
+        "advisory_conditions": [],
+        "parameter_status": "demonstration_unverified"
+      },
+      {
+        "id": "RULE-HEAVY-RAIN-HIGH@v2.1",
+        "rule_id": "RULE-HEAVY-RAIN-HIGH",
+        "version": "v2.1",
+        "rule_name": "24小时强降水暴雨高风险",
+        "hazard": "heavy_rain",
+        "risk_level": "high",
+        "conditions": {
+          "type": "window_sum",
+          "field": "precipitation_mm",
+          "operator": ">=",
+          "value": 50.0,
+          "window_hours": 24
+        },
+        "approaching_spec": null,
+        "source_ref": null,
+        "assumption_notes": [],
+        "advisory_conditions": [],
+        "parameter_status": "demonstration_unverified"
+      },
+      {
+        "id": "RULE-HIGH-WIND-HIGH@v2.1",
+        "rule_id": "RULE-HIGH-WIND-HIGH",
+        "version": "v2.1",
+        "rule_name": "拔节抽雄期大风倒伏高风险",
+        "hazard": "high_wind",
+        "risk_level": "high",
+        "conditions": {
+          "type": "window_max",
+          "field": "wind_speed_ms",
+          "operator": ">=",
+          "value": 13.9
+        },
+        "approaching_spec": null,
+        "source_ref": null,
+        "assumption_notes": [],
+        "advisory_conditions": [],
+        "parameter_status": "demonstration_unverified"
+      },
+      {
+        "id": "RULE-HIGH-WIND-MOD@v2.1",
+        "rule_id": "RULE-HIGH-WIND-MOD",
+        "version": "v2.1",
+        "rule_name": "拔节抽雄期大风中风险",
+        "hazard": "high_wind",
+        "risk_level": "moderate",
+        "conditions": {
+          "type": "window_max",
+          "field": "wind_speed_ms",
+          "operator": ">=",
+          "value": 10.8
+        },
+        "approaching_spec": null,
+        "source_ref": null,
+        "assumption_notes": [],
+        "advisory_conditions": [],
+        "parameter_status": "demonstration_unverified"
+      }
+    ],
+    "missing_elements": [],
+    "metrics_summary": {
+      "row_count": 24,
+      "max_temperature_c": 36.5,
+      "min_temperature_c": 36.5,
+      "max_wind_speed_ms": 2.0,
+      "total_precipitation_mm": 0.0,
+      "max_hourly_precipitation_mm": 0.0,
+      "mean_relative_humidity_pct": 55.0,
+      "mean_soil_moisture_pct": 65.0
+    },
+    "resolution_notes": [
+      "仅统计延伸至预报锚点 2026-07-18T08:00:00+08:00 之后的过程，已结束的实况过程不重复计入未来预报触发"
+    ],
+    "input_ref": {
+      "input_archive_uri": "local://archive/risk_scans/SCAN-FIXTURE/inputs.json.gz",
+      "input_archive_key": "forecasts.P001",
+      "input_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "archive_retention_policy": "immutable_retain",
+      "forecast_run_id": "FC-P001",
+      "station_id": "S-P001",
+      "obs_time_range": null,
+      "forecast_time_range": [
+        "2026-07-18T08:00:00+08:00",
+        "2026-07-21T08:00:00+08:00"
+      ],
+      "obs_context_hours": 0
+    },
+    "evidence": [
+      {
+        "source_type": "plot",
+        "source_id": "P001",
+        "description": "叶盛 1 号（female，代表站 S-P001）"
+      },
+      {
+        "source_type": "rule",
+        "source_id": "RULE-HEAT-HIGH@v2.0",
+        "description": "抽雄吐丝期持续高温高风险（high，temperature_c >= 35.0 连续 24 小时（阈值 3 小时））"
+      },
+      {
+        "source_type": "rule",
+        "source_id": "RULE-HEAT-MOD@v2.0",
+        "description": "抽雄吐丝期持续高温中风险（moderate，temperature_c >= 33.0 连续 24 小时（阈值 3 小时））"
+      }
+    ],
+    "parameter_status": "demonstration_unverified",
+    "source_kind": "mock",
+    "scenario_id": null,
+    "dataset_version": "s2-test-1",
+    "trace_id": null,
+    "created_by": "u-admin",
+    "created_at": "2026-07-18T08:00:01+08:00",
+    "review": {
+      "review_status": "overridden",
+      "reviewed_by": "reviewer",
+      "reviewed_at": "2026-07-18T08:00:01+08:00",
+      "override_level": "moderate",
+      "comment": "田间复核",
+      "history": [
+        {
+          "reviewed_by": "reviewer",
+          "reviewed_at": "2026-07-18T08:00:01+08:00",
+          "review_status": "overridden",
+          "override_level": "moderate",
+          "comment": "田间复核"
+        }
+      ]
+    }
+  },
+  "catalog": [
+    {
+      "type": "Feature",
+      "id": "P001",
+      "properties": {
+        "plot_id": "P001",
+        "plot_name": "叶盛 1 号",
+        "town": "叶盛镇",
+        "area_mu": 100.0,
+        "primary_station_id": "S-P001",
+        "crop_type": "制种玉米",
+        "village": "测试村",
+        "variety": "测试组合"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              105.95,
+              38.0
+            ],
+            [
+              105.96000000000001,
+              38.0
+            ],
+            [
+              105.96000000000001,
+              38.01
+            ],
+            [
+              105.95,
+              38.01
+            ],
+            [
+              105.95,
+              38.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "P002",
+      "properties": {
+        "plot_id": "P002",
+        "plot_name": "小坝 2 号",
+        "town": "小坝镇",
+        "area_mu": 120.0,
+        "primary_station_id": "S-P002",
+        "crop_type": "制种玉米",
+        "village": "测试村",
+        "variety": "测试组合"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              105.97,
+              38.0
+            ],
+            [
+              105.98,
+              38.0
+            ],
+            [
+              105.98,
+              38.01
+            ],
+            [
+              105.97,
+              38.01
+            ],
+            [
+              105.97,
+              38.0
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

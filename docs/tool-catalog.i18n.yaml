@@ -9,8 +9,8 @@
   en: 066f9812e4654a0e
   zh: 856d14e1884d4efe
 /tool-schema-catalog/tool-package-map:
-  en: 2926d5d05ee11830
-  zh: 128c3180c57295e4
+  en: 71431cba11f4be56
+  zh: 9cb14a30f5af4efe
 /tool-schema-catalog/deepseek-ai-dsh-im:
   en: 707c35f0d3451baa
   zh: 707c35f0d3451baa
@@ -351,8 +351,137 @@
   en: 8001eda7e9ff6a25
   zh: 2414761029f21404
 /tool-schema-catalog/deepseek-ai-dsh-tool-agent-team/team-task-update:
-  en: 3c25013abbe19446
-  zh: 9552eaab1a25adb2
+  en: 5bafc32e900a112e
+  zh: 6846661c3a81e262
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service:
+  en: 23d4f264e45d7073
+  zh: 23d4f264e45d7073
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/assess-plot:
+  en: 5c54aad937fe7698
+  zh: baff12ac1e4daeb1
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/compare-station-observations:
+  en: ccb3b900fdb7d6f7
+  zh: a7a22afb30993634
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/compare-station-precipitation-totals:
+  en: 2c2d11238665f0d9
+  zh: 8eb54f5c41b0e2e7
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/control-agri-map:
+  en: af984b4c917ded8a
+  zh: d000d2b07fe060c0
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/evaluate-agri-risk:
+  en: 8b473eabfae24353
+  zh: 8f856531fcad628a
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/find-nearby-stations:
+  en: a54bd20fdaf988fe
+  zh: ad4a6942459a559b
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/generate-service-product-draft:
+  en: 89d6e826e8f03fe6
+  zh: 94a9b326da29e814
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/get-agri-case:
+  en: 432464cf652434a9
+  zh: dbd367faa2b33848
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/get-agri-case-source:
+  en: 274519bacb3fd809
+  zh: 9bc588bec8501c86
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/get-agri-data-availability:
+  en: 7e7b29327f2f179e
+  zh: 9aca7c037622eddf
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/get-dashboard-state:
+  en: 6c6269a91fa8e314
+  zh: cf81a65675803bd4
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/get-growth-stage:
+  en: d225dfd3c9392c81
+  zh: b16ba82b8afcb484
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/get-growth-stage-topic:
+  en: 97841d8be31d79ee
+  zh: d11157ae29c61efa
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/get-official-weather-warnings:
+  en: d3451e6d07981d62
+  zh: 07117e486a9dcfc0
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/get-plot-details:
+  en: a60b5e689fb50b84
+  zh: 4b4ca8e9df1888ec
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/get-product-detail:
+  en: ef852528df2c41ba
+  zh: 212f0bf5b7e35d7c
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/get-product-status:
+  en: 22fcede90438debd
+  zh: 45d9db88a89c824a
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/get-station-observations:
+  en: 50fcebc5ce1429f1
+  zh: 835eda2beeb9aea6
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/get-station-statistics:
+  en: b4ff19350859f65e
+  zh: 4f3c6782b65f41d9
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/get-weather-forecast:
+  en: a1d21c972de92696
+  zh: 404aac9429df4ec5
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/list-agri-stations:
+  en: e3fcf332ac607434
+  zh: 7e555f66aedfd901
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/list-plots:
+  en: 24e4b05aa9a77226
+  zh: 112ad0d451b4a91f
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/list-service-templates:
+  en: 289a61b30c47fe18
+  zh: 50e9837ef58937a6
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/list-weather-grids:
+  en: 2445f6098b471d0f
+  zh: b17bad20b3da5d60
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/open-dashboard-view:
+  en: 6f63e8260df95588
+  zh: 2a6fceef70fc4f94
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/present-agri-analysis:
+  en: cd67cee559d70297
+  zh: e4880a5377f733e3
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/propose-product-section-patch:
+  en: 19ae54ead3194768
+  zh: ac067e2202334aff
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/read-assessment:
+  en: e558eb48e39f6f06
+  zh: b192edbce8d4c316
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/read-forecast:
+  en: f3050d04506cc1b1
+  zh: e539cf0d5538a5a1
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/read-grid-point-forecast:
+  en: 67ff6b0b9e619cbf
+  zh: 9634419eefad5cde
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/render-agri-thematic-map:
+  en: ad4aa0442e6a419c
+  zh: 92143924b250f02b
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/save-dashboard-view:
+  en: 336106678616eea8
+  zh: 899eb7b759c1f680
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/search-agri-cases:
+  en: 60de54eb5300d55d
+  zh: e806c7ceb0228868
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/search-agrometeorological-knowledge:
+  en: 2263459c79be580a
+  zh: 9a1700dbc06e5097
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/show-agricultural-overview:
+  en: 983bffddb5b15878
+  zh: def4251b20e06ef0
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/show-latest-station-weather:
+  en: c0d8d6766f66a3c7
+  zh: de1f29b323042151
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/show-seed-base-stations:
+  en: 591471d9f030e702
+  zh: 5411f210cc3ce05a
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/show-station-data-status:
+  en: 0f619947736c8823
+  zh: a30ded9a573ed1f9
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/undo-dashboard-change:
+  en: 7edf218543818fb6
+  zh: 4114a3a514cee6d0
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-agri-service/update-dashboard-state:
+  en: d9e526a6df86fd22
+  zh: 8a6451d7634c70f7
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-rag-search:
+  en: 896985348e00658d
+  zh: 896985348e00658d
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-rag-search/rag-search:
+  en: 9d38edfd02a0491f
+  zh: f482794142c4f828
 /tool-schema-catalog/deepseek-ai-dsh-tool-todo:
   en: dea62d26fb18ff68
   zh: dea62d26fb18ff68

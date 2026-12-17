@@ -27,7 +27,6 @@
 | `event:action-cards/decision` | event | `492fa1aa4c50b0476e236570fe9865de7959d2a4eeffc044ec47dcedf02909ec` | [`{ type: "action-cards/decision" }`](#persistence-type-sha256-492fa1aa4c50b0476e236570fe9865de7959d2a4eeffc044ec47dcedf02909ec) |
 | `event:agent-preset/selected` | event | `a10c17474eaf2ddab7095a099e0fe3d046fc18e56c3e344fc8894c05ff9ef97b` | [`{ type: "agent-preset/selected" }`](#persistence-type-sha256-a10c17474eaf2ddab7095a099e0fe3d046fc18e56c3e344fc8894c05ff9ef97b) |
 | `event:agent/inbox/spliced` | event | `b8f729e11dc4e0da33168bd8a6a569ba2af6b864da5cdff4d2ab03526be8f8f1` | [`{ type: "agent/inbox/spliced" }`](#persistence-type-sha256-b8f729e11dc4e0da33168bd8a6a569ba2af6b864da5cdff4d2ab03526be8f8f1) |
-
 | `event:agri-dashboard/change` | event | `0b0d7fb04812b5db09b00f5a69db5eb7505116072c48d2311383aa532f9c098b` | [`{ type: "agri-dashboard/change" }`](#persistence-type-sha256-0b0d7fb04812b5db09b00f5a69db5eb7505116072c48d2311383aa532f9c098b) |
 | `event:agri-workbench/audience-set` | event | `8b1a56d477436abd58793a51c8eb13816322d39e38bbda23d6da1ad8134aa4c1` | [`{ type: "agri-workbench/audience-set" }`](#persistence-type-sha256-8b1a56d477436abd58793a51c8eb13816322d39e38bbda23d6da1ad8134aa4c1) |
 | `event:agri-workbench/context-pinned` | event | `2577e0766e4c380fd65346e0e52a0000c844bf6fab62efa5d2eda4ce6e3d281d` | [`{ type: "agri-workbench/context-pinned" }`](#persistence-type-sha256-2577e0766e4c380fd65346e0e52a0000c844bf6fab62efa5d2eda4ce6e3d281d) |
@@ -2214,14 +2213,6 @@ SHA-256: `bb94f3217aa56c8876bbff0b8460d6a73cbead545659abb29e76cd0cf2cb92d6`
 
 `"hooks-codex"`
 
-<a id="persistence-type-sha256-b8cce99008f6354056db88916f496253e5a85a151339eccba55a87fc07430fbe"></a>
-
-### `"im"`
-
-SHA-256: `b8cce99008f6354056db88916f496253e5a85a151339eccba55a87fc07430fbe`
-
-`"im"`
-
 <a id="persistence-type-sha256-436f250642de87273c31c1f24fad0541952cbdac3993c996037c3570dbab3ca8"></a>
 
 ### `"hourly"`
@@ -2237,6 +2228,14 @@ SHA-256: `436f250642de87273c31c1f24fad0541952cbdac3993c996037c3570dbab3ca8`
 SHA-256: `d5a712bcd5dfd499234b44f1aebf659d1e9ba946d2370c0c873c5d58da0bfabb`
 
 `"humidity"`
+
+<a id="persistence-type-sha256-b8cce99008f6354056db88916f496253e5a85a151339eccba55a87fc07430fbe"></a>
+
+### `"im"`
+
+SHA-256: `b8cce99008f6354056db88916f496253e5a85a151339eccba55a87fc07430fbe`
+
+`"im"`
 
 <a id="persistence-type-sha256-fb8b6a2e53cb9cf44c551176de0fb77d1ddc60037b99a891ff8a860b6d5c29a0"></a>
 
@@ -2612,14 +2611,6 @@ SHA-256: `f634871d1e18b1eb199497ac8ab72d3964f48d03fbf611dc7521a1970cf429d9`
 
 `"plan/mode"`
 
-<a id="persistence-type-sha256-f9b3db5578007c00d73a80baebeb23d46c35adbf9f2389afa9177ea71cccf058"></a>
-
-### `"plugin-reference"`
-
-SHA-256: `f9b3db5578007c00d73a80baebeb23d46c35adbf9f2389afa9177ea71cccf058`
-
-`"plugin-reference"`
-
 <a id="persistence-type-sha256-870a4420d8807dea1c8a3f8da797fc47268d9843e12ca62e2367397c0503c7ec"></a>
 
 ### `"plot"`
@@ -2627,6 +2618,14 @@ SHA-256: `f9b3db5578007c00d73a80baebeb23d46c35adbf9f2389afa9177ea71cccf058`
 SHA-256: `870a4420d8807dea1c8a3f8da797fc47268d9843e12ca62e2367397c0503c7ec`
 
 `"plot"`
+
+<a id="persistence-type-sha256-f9b3db5578007c00d73a80baebeb23d46c35adbf9f2389afa9177ea71cccf058"></a>
+
+### `"plugin-reference"`
+
+SHA-256: `f9b3db5578007c00d73a80baebeb23d46c35adbf9f2389afa9177ea71cccf058`
+
+`"plugin-reference"`
 
 <a id="persistence-type-sha256-df5d9709b7db2a72510dc52052a23f0c38f39730af1504bab8bccabc14fae528"></a>
 
@@ -3794,7 +3793,7 @@ SHA-256: `4a9bef9f27a942520cc2279ca7dd3082556e4bff543f66b5c0333e1bbed1cd86`
 
 SHA-256: `408d87b2b4fadb2e790676c4b1a6aa5ac7f1dca837802274d0b634cc845756fb`
 
-来源：[`packages/session/agri-dashboard/src/types.ts:1251`](../packages/session/agri-dashboard/src/types.ts)
+来源：[`packages/session/agri-dashboard/src/types.ts:1255`](../packages/session/agri-dashboard/src/types.ts)
 
 以下类型之一：
 
@@ -3812,7 +3811,7 @@ SHA-256: `408d87b2b4fadb2e790676c4b1a6aa5ac7f1dca837802274d0b634cc845756fb`
 
 SHA-256: `5e1e940f5a920effd3c60783837d1e00210dddcb658af87d61c350651dba00ff`
 
-来源：[`packages/session/agri-dashboard/src/types.ts:44`](../packages/session/agri-dashboard/src/types.ts)
+来源：[`packages/session/agri-dashboard/src/types.ts:46`](../packages/session/agri-dashboard/src/types.ts)
 
 以下类型之一：
 
@@ -3829,7 +3828,7 @@ SHA-256: `5e1e940f5a920effd3c60783837d1e00210dddcb658af87d61c350651dba00ff`
 
 SHA-256: `0f528cbefd28c148a132a1961fcd92a008cc6ee33702e15f4ddd1c7d3b0af0a2`
 
-来源：[`packages/session/agri-dashboard/src/types.ts:60`](../packages/session/agri-dashboard/src/types.ts)
+来源：[`packages/session/agri-dashboard/src/types.ts:62`](../packages/session/agri-dashboard/src/types.ts)
 
 | 属性 | 存在性 | 类型 |
 |---|---|---|
@@ -3912,7 +3911,7 @@ SHA-256: `090cecb3e017c52b24b5adb15a1459403057517fb496e0383d9a740d8d533522`
 
 SHA-256: `cd18791b4be3e98738a40b1690e00a83d3b23a55ffb29d98957cc49e379fdcc4`
 
-来源：[`packages/session/agri-dashboard/src/types.ts:68`](../packages/session/agri-dashboard/src/types.ts)
+来源：[`packages/session/agri-dashboard/src/types.ts:70`](../packages/session/agri-dashboard/src/types.ts)
 
 | 属性 | 存在性 | 类型 |
 |---|---|---|
@@ -3930,7 +3929,7 @@ SHA-256: `cd18791b4be3e98738a40b1690e00a83d3b23a55ffb29d98957cc49e379fdcc4`
 
 SHA-256: `fcc290b2a56685af1464c65963b6fa593ce4ba2bb8f05bedf428cd20fd99758c`
 
-来源：[`packages/session/agri-dashboard/src/types.ts:102`](../packages/session/agri-dashboard/src/types.ts)
+来源：[`packages/session/agri-dashboard/src/types.ts:104`](../packages/session/agri-dashboard/src/types.ts)
 
 | 属性 | 存在性 | 类型 |
 |---|---|---|
@@ -3958,7 +3957,7 @@ SHA-256: `fcc290b2a56685af1464c65963b6fa593ce4ba2bb8f05bedf428cd20fd99758c`
 
 SHA-256: `174f14c5aa04bb079fbc2f83e3e196d84d56506044f958ece2536af822da3353`
 
-来源：[`packages/session/agri-dashboard/src/types.ts:78`](../packages/session/agri-dashboard/src/types.ts)
+来源：[`packages/session/agri-dashboard/src/types.ts:80`](../packages/session/agri-dashboard/src/types.ts)
 
 | 属性 | 存在性 | 类型 |
 |---|---|---|
@@ -3991,7 +3990,7 @@ SHA-256: `49cb75cb6f2f940878d2541ce13ad8b769fa94f8dad311414da92e34463fb357`
 
 SHA-256: `ae867d3ea41293d94fbd4cc5b29257b3385286e279d8de213cd40b07763a6c4c`
 
-来源：[`packages/session/agri-dashboard/src/types.ts:41`](../packages/session/agri-dashboard/src/types.ts)
+来源：[`packages/session/agri-dashboard/src/types.ts:43`](../packages/session/agri-dashboard/src/types.ts)
 
 以下类型之一：
 
@@ -4008,7 +4007,7 @@ SHA-256: `ae867d3ea41293d94fbd4cc5b29257b3385286e279d8de213cd40b07763a6c4c`
 
 SHA-256: `a653b1951aa9b5cb47d8ffe9e44630f019e878b7c72c29c2aabe2c492122ff6c`
 
-来源：[`packages/session/agri-dashboard/src/types.ts:38`](../packages/session/agri-dashboard/src/types.ts)
+来源：[`packages/session/agri-dashboard/src/types.ts:40`](../packages/session/agri-dashboard/src/types.ts)
 
 以下类型之一：
 
@@ -4036,7 +4035,7 @@ SHA-256: `88b4559e2c3677788c59f75063ec4848b51bef078474b18907bc1ead90a061ca`
 
 SHA-256: `0eea2eea10f113bc0baedde3ae7392d323ea2c2b3aeb0e5dc4153589faf98e58`
 
-来源：[`packages/session/agri-dashboard/src/types.ts:1248`](../packages/session/agri-dashboard/src/types.ts)
+来源：[`packages/session/agri-dashboard/src/types.ts:1252`](../packages/session/agri-dashboard/src/types.ts)
 
 以下类型之一：
 
@@ -4057,7 +4056,7 @@ SHA-256: `0eea2eea10f113bc0baedde3ae7392d323ea2c2b3aeb0e5dc4153589faf98e58`
 
 SHA-256: `4f5ae5e66a5f0320a5796c533cb603a5edbb102f464361215e2d9c605ab6bdc3`
 
-来源：[`packages/session/agri-dashboard/src/types.ts:1277`](../packages/session/agri-dashboard/src/types.ts)
+来源：[`packages/session/agri-dashboard/src/types.ts:1281`](../packages/session/agri-dashboard/src/types.ts)
 
 | 属性 | 存在性 | 类型 |
 |---|---|---|
@@ -4082,7 +4081,7 @@ SHA-256: `4f5ae5e66a5f0320a5796c533cb603a5edbb102f464361215e2d9c605ab6bdc3`
 
 SHA-256: `4611ef30e2cfe01cf3e321ceab373fe2208bda2381745ad2cc8a362412af2aed`
 
-来源：[`packages/session/agri-dashboard/src/types.ts:1267`](../packages/session/agri-dashboard/src/types.ts)
+来源：[`packages/session/agri-dashboard/src/types.ts:1271`](../packages/session/agri-dashboard/src/types.ts)
 
 以下类型之一：
 
@@ -4102,7 +4101,7 @@ SHA-256: `4611ef30e2cfe01cf3e321ceab373fe2208bda2381745ad2cc8a362412af2aed`
 
 SHA-256: `57d92c0298ac432aac88e1a20632d4607d411f547564645025ce2040447dda27`
 
-来源：[`packages/session/agri-dashboard/src/types.ts:1291`](../packages/session/agri-dashboard/src/types.ts)
+来源：[`packages/session/agri-dashboard/src/types.ts:1295`](../packages/session/agri-dashboard/src/types.ts)
 
 | 属性 | 存在性 | 类型 |
 |---|---|---|
@@ -4127,7 +4126,7 @@ SHA-256: `57d92c0298ac432aac88e1a20632d4607d411f547564645025ce2040447dda27`
 
 SHA-256: `b4b467ad625cd3c9193f955e1a5107e5adf3dc985bd46525f9087684d8a0cdd9`
 
-来源：[`packages/session/agri-dashboard/src/types.ts:47`](../packages/session/agri-dashboard/src/types.ts)
+来源：[`packages/session/agri-dashboard/src/types.ts:49`](../packages/session/agri-dashboard/src/types.ts)
 
 以下类型之一：
 
@@ -4144,7 +4143,7 @@ SHA-256: `b4b467ad625cd3c9193f955e1a5107e5adf3dc985bd46525f9087684d8a0cdd9`
 
 SHA-256: `e5acfd3d7fef23023fee03d3e914dc6cbf05bb31dba3712aacd7f609e654eba7`
 
-来源：[`packages/session/agri-dashboard/src/types.ts:50`](../packages/session/agri-dashboard/src/types.ts)
+来源：[`packages/session/agri-dashboard/src/types.ts:52`](../packages/session/agri-dashboard/src/types.ts)
 
 | 属性 | 存在性 | 类型 |
 |---|---|---|
@@ -4222,7 +4221,7 @@ SHA-256: `aa14efb91c65fa0163c7e300add77e5c4569b02f2ad6f6bda867544b7d4980f6`
 
 SHA-256: `3dce94268977b68e7e8db0223fe4f48f231ca80bae69e3bc4df6dbbbbc53f89e`
 
-来源：[`packages/session/agri-dashboard/src/types.ts:1257`](../packages/session/agri-dashboard/src/types.ts)
+来源：[`packages/session/agri-dashboard/src/types.ts:1261`](../packages/session/agri-dashboard/src/types.ts)
 
 以下类型之一：
 
@@ -4241,7 +4240,7 @@ SHA-256: `3dce94268977b68e7e8db0223fe4f48f231ca80bae69e3bc4df6dbbbbc53f89e`
 
 SHA-256: `e4eb0558f766af69485a6652d91ca9d3df4f19e9334cdbfcbc7cf718c1295b70`
 
-来源：[`packages/session/agri-dashboard/src/types.ts:1270`](../packages/session/agri-dashboard/src/types.ts)
+来源：[`packages/session/agri-dashboard/src/types.ts:1274`](../packages/session/agri-dashboard/src/types.ts)
 
 | 属性 | 存在性 | 类型 |
 |---|---|---|
@@ -4259,7 +4258,7 @@ SHA-256: `e4eb0558f766af69485a6652d91ca9d3df4f19e9334cdbfcbc7cf718c1295b70`
 
 SHA-256: `65fecc58827cce522986f1905f110d2be93c4d3686d980b2ba74f6ef864a7a12`
 
-来源：[`packages/session/agri-dashboard/src/types.ts:1254`](../packages/session/agri-dashboard/src/types.ts)
+来源：[`packages/session/agri-dashboard/src/types.ts:1258`](../packages/session/agri-dashboard/src/types.ts)
 
 以下类型之一：
 
@@ -6816,7 +6815,7 @@ SHA-256: `5d03ba38734809bcbd2a55221bd938b3b3fc34b49bb686c6113e9e4931e3aa78`
 
 SHA-256: `4cd48f3e5108bd6ebedf7301c3638839b8b2b9db8dbd493974177fbdeb91a01b`
 
-来源：[`packages/api/session-controller/src/types.ts:321`](../packages/api/session-controller/src/types.ts) · [`packages/attachment/attachment/src/brand.ts:6`](../packages/attachment/attachment/src/brand.ts) · [`packages/compaction/compaction/src/brand.ts:4`](../packages/compaction/compaction/src/brand.ts) · [`packages/core/session/src/types.ts:23`](../packages/core/session/src/types.ts) · [`packages/experimental/webhook/src/brand.ts:12`](../packages/experimental/webhook/src/brand.ts) · [`packages/experimental/webhook/src/brand.ts:6`](../packages/experimental/webhook/src/brand.ts) · [`packages/experimental/webhook/src/brand.ts:9`](../packages/experimental/webhook/src/brand.ts) · [`packages/feedback/message-feedback/src/types.ts:14`](../packages/feedback/message-feedback/src/types.ts) · [`packages/goal/goal/src/types.ts:17`](../packages/goal/goal/src/types.ts) · [`packages/interaction/action-cards/src/types.ts:12`](../packages/interaction/action-cards/src/types.ts) · [`packages/interaction/commands/src/brand.ts:22`](../packages/interaction/commands/src/brand.ts) · [`packages/interaction/user-approval/src/types.ts:17`](../packages/interaction/user-approval/src/types.ts) · [`packages/jobs/jobs/src/brand.ts:9`](../packages/jobs/jobs/src/brand.ts) · [`packages/llm/llm-retry/src/brand.ts:4`](../packages/llm/llm-retry/src/brand.ts) · [`packages/llm/llm/src/brand.ts:16`](../packages/llm/llm/src/brand.ts) · [`packages/llm/llm/src/brand.ts:31`](../packages/llm/llm/src/brand.ts) · [`packages/llm/llm/src/brand.ts:43`](../packages/llm/llm/src/brand.ts) · [`packages/llm/llm/src/brand.ts:67`](../packages/llm/llm/src/brand.ts) · [`packages/schedule/schedule/src/types.ts:14`](../packages/schedule/schedule/src/types.ts) · [`packages/session/session-title/src/types.ts:17`](../packages/session/session-title/src/types.ts) · [`packages/team/agent-team/src/types.ts:20`](../packages/team/agent-team/src/types.ts) · [`packages/team/agent-team/src/types.ts:32`](../packages/team/agent-team/src/types.ts) · [`packages/team/agent-team/src/types.ts:8`](../packages/team/agent-team/src/types.ts) · [`packages/workflow/workflow/src/types.ts:14`](../packages/workflow/workflow/src/types.ts)
+来源：[`packages/api/session-controller/src/types.ts:321`](../packages/api/session-controller/src/types.ts) · [`packages/attachment/attachment/src/brand.ts:6`](../packages/attachment/attachment/src/brand.ts) · [`packages/compaction/compaction/src/brand.ts:4`](../packages/compaction/compaction/src/brand.ts) · [`packages/core/session/src/types.ts:23`](../packages/core/session/src/types.ts) · [`packages/experimental/webhook/src/brand.ts:12`](../packages/experimental/webhook/src/brand.ts) · [`packages/experimental/webhook/src/brand.ts:6`](../packages/experimental/webhook/src/brand.ts) · [`packages/experimental/webhook/src/brand.ts:9`](../packages/experimental/webhook/src/brand.ts) · [`packages/feedback/message-feedback/src/types.ts:14`](../packages/feedback/message-feedback/src/types.ts) · [`packages/goal/goal/src/types.ts:17`](../packages/goal/goal/src/types.ts) · [`packages/interaction/action-cards/src/types.ts:12`](../packages/interaction/action-cards/src/types.ts) · [`packages/interaction/commands/src/brand.ts:22`](../packages/interaction/commands/src/brand.ts) · [`packages/interaction/user-approval/src/types.ts:17`](../packages/interaction/user-approval/src/types.ts) · [`packages/jobs/jobs/src/brand.ts:9`](../packages/jobs/jobs/src/brand.ts) · [`packages/llm/llm-retry/src/brand.ts:4`](../packages/llm/llm-retry/src/brand.ts) · [`packages/llm/llm/src/brand.ts:16`](../packages/llm/llm/src/brand.ts) · [`packages/llm/llm/src/brand.ts:31`](../packages/llm/llm/src/brand.ts) · [`packages/llm/llm/src/brand.ts:43`](../packages/llm/llm/src/brand.ts) · [`packages/llm/llm/src/brand.ts:67`](../packages/llm/llm/src/brand.ts) · [`packages/schedule/schedule/src/types.ts:14`](../packages/schedule/schedule/src/types.ts) · [`packages/session/agri-dashboard/src/types.ts:12`](../packages/session/agri-dashboard/src/types.ts) · [`packages/session/agri-dashboard/src/types.ts:15`](../packages/session/agri-dashboard/src/types.ts) · [`packages/session/session-title/src/types.ts:17`](../packages/session/session-title/src/types.ts) · [`packages/team/agent-team/src/types.ts:20`](../packages/team/agent-team/src/types.ts) · [`packages/team/agent-team/src/types.ts:32`](../packages/team/agent-team/src/types.ts) · [`packages/team/agent-team/src/types.ts:8`](../packages/team/agent-team/src/types.ts) · [`packages/workflow/workflow/src/types.ts:14`](../packages/workflow/workflow/src/types.ts)
 
 `string`
 
@@ -6877,17 +6876,6 @@ SHA-256: `1ab2ef1296f157ba96998f179bb5daa9d21a82480da2901127aeab2730797c92`
 - `"error"`
 - `"success"`
 
-<a id="persistence-type-sha256-408c748a4653a35622cc843d46171fc22f62e369488fee36cc92247a3ebf8c4f"></a>
-
-### `union (2 variants)`
-
-SHA-256: `408c748a4653a35622cc843d46171fc22f62e369488fee36cc92247a3ebf8c4f`
-
-以下类型之一：
-
-- `"side"`
-- `"subagent"`
-
 <a id="persistence-type-sha256-3471fb7b57f060d03d6866c688bcbb1cee6c70ea6f066e3f4b50710a2e24a11d"></a>
 
 ### `union (2 variants)`
@@ -6898,6 +6886,17 @@ SHA-256: `3471fb7b57f060d03d6866c688bcbb1cee6c70ea6f066e3f4b50710a2e24a11d`
 
 - [`AgriDashboardPresentation`](#persistence-type-sha256-cd18791b4be3e98738a40b1690e00a83d3b23a55ffb29d98957cc49e379fdcc4)
 - `null`
+
+<a id="persistence-type-sha256-408c748a4653a35622cc843d46171fc22f62e369488fee36cc92247a3ebf8c4f"></a>
+
+### `union (2 variants)`
+
+SHA-256: `408c748a4653a35622cc843d46171fc22f62e369488fee36cc92247a3ebf8c4f`
+
+以下类型之一：
+
+- `"side"`
+- `"subagent"`
 
 <a id="persistence-type-sha256-50cf02d875f8a1f1411f4a6fbcffab9120ccef5f74a47331fbf29480e5f68f48"></a>
 
@@ -7485,6 +7484,19 @@ SHA-256: `f4c87ddbba2ef55c4a7d7beded7c205ab0ee9c346785b4030b795f32bdcd2577`
 | `cwd` | 必需 | `string` |
 | `id` | 必需 | `string` |
 
+<a id="persistence-type-sha256-d0fc65a3152a3f2991faab14d87e412d4c843708f72bba5f16aa31cfea67950f"></a>
+
+### `{ datasetVersion?, forecastRunId? }`
+
+SHA-256: `d0fc65a3152a3f2991faab14d87e412d4c843708f72bba5f16aa31cfea67950f`
+
+来源：[`packages/session/agri-dashboard/src/types.ts:1291`](../packages/session/agri-dashboard/src/types.ts)
+
+| 属性 | 存在性 | 类型 |
+|---|---|---|
+| `datasetVersion` | 可选 | `string` |
+| `forecastRunId` | 可选 | `string` |
+
 <a id="persistence-type-sha256-8ad45ad053b4d89f8865c17cc9ff3b8748e86045f3f0fb816269a34af2619141"></a>
 
 ### `{ decision, durationMs, exitCode?, handlerId, … }`
@@ -7641,7 +7653,7 @@ SHA-256: `bcf0caf62d964b2fcf5404bd5c909cfa9a21c3f3c96e6b7e36d9e33565223825`
 
 SHA-256: `c8f46fb2efd7514c806d9f77d49848158e0558b903ba57123dd0b20c7322ae53`
 
-来源：[`packages/session/agri-dashboard/src/types.ts:1286`](../packages/session/agri-dashboard/src/types.ts)
+来源：[`packages/session/agri-dashboard/src/types.ts:1290`](../packages/session/agri-dashboard/src/types.ts)
 
 | 属性 | 存在性 | 类型 |
 |---|---|---|

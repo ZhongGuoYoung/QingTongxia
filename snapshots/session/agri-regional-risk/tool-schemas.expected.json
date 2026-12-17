@@ -363,7 +363,7 @@
     },
     {
       "name": "generate_service_product_draft",
-      "description": "仅在用户明确要求生成专报或服务产品草稿时调用。可挂载已生成的 thematic_map_artifact 专题图、risk_assessment 评估编号（单地块 assessment_id 或多地块 assessment_ids）与知识库引用 knowledge_citations。仅生成草稿，严禁由 AI 执行签发或发布，须由人工在「产品定稿与审核发布台」完成三栏核查与签发。",
+      "description": "仅在用户明确要求生成专报、服务产品草稿或同源派生其他服务对象版本时调用。可挂载已生成的 thematic_map_artifact 专题图、risk_assessment 评估编号与知识库引用；同源派生时须传 source_product_id 与目标 audience（meteorology/agriculture/grower），服务端会强制校验并继承原产品同源事实。仅生成草稿，严禁由 AI 执行签发或发布，须由人工在「服务产品管理」完成三栏核查与签发。",
       "parameters": {
         "type": "object",
         "properties": {
@@ -379,6 +379,23 @@
           "title": {
             "type": "string",
             "description": "可选自定义标题。"
+          },
+          "audience": {
+            "type": "string",
+            "description": "目标服务对象：meteorology（气象业务）、agriculture（农业部门）、grower（种植户/企业）。",
+            "enum": [
+              "meteorology",
+              "agriculture",
+              "grower"
+            ]
+          },
+          "source_product_id": {
+            "type": "string",
+            "description": "同源派生时的源产品编号（如气象母稿 PRD-XXXX），服务端将校验并继承同源事实与附图。"
+          },
+          "bundle_group_id": {
+            "type": "string",
+            "description": "可选同源多对象生产批次号。"
           },
           "assessment_id": {
             "type": "string",
@@ -533,7 +550,7 @@
     },
     {
       "name": "get_growth_stage_topic",
-      "description": "查询制种玉米指定地块的当前生育期专题信息（生育期名称、起止日期、敏感灾害提示）。",
+      "description": "按地块和日期查询生育期、父母本下一阶段、散粉与吐丝时段、重叠天数和人工核定状态。",
       "parameters": {
         "type": "object",
         "properties": {
@@ -581,6 +598,26 @@
         },
         "required": [
           "plot_id"
+        ]
+      }
+    },
+    {
+      "name": "get_product_detail",
+      "description": "按需读取指定服务产品的元数据、版本号、乐观锁 lock_version、章节基线摘要 local_digest、事实依据、知识引用与指定章节正文（只读）。注意：当用户消息中附带 <unsaved-section-draft> 不可变未保存正文快照时，须以该快照作为目标章节的编辑基线，本工具仅用于核对事实、其他章节和最新 lock_version。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "product_id": {
+            "type": "string",
+            "description": "服务产品编号，如 PRD-XXXX。"
+          },
+          "section_code": {
+            "type": "string",
+            "description": "可选章节编码；提供时返回该章节完整正文与 local_digest，不提供时返回各章节目录摘要与 local_digest。"
+          }
+        },
+        "required": [
+          "product_id"
         ]
       }
     },
@@ -1010,6 +1047,54 @@
           "summary",
           "columns",
           "rows"
+        ]
+      }
+    },
+    {
+      "name": "propose_product_section_patch",
+      "description": "针对处于 draft 或 returned 状态的服务产品章节提出结构化改写建议（严禁直接写入数据库）。工具会先向后端校验产品权限、可编辑状态与 base_lock_version；若产品已在后端更新，会报错提示先调用 get_product_detail 读取最新版再重试。必须提供可信的 base_local_digest（来自 <unsaved-section-draft>、[agri-context] 或 get_product_detail），严禁省略。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "product_id": {
+            "type": "string",
+            "description": "目标服务产品编号，如 PRD-XXXX。"
+          },
+          "section_code": {
+            "type": "string",
+            "description": "目标章节编码。"
+          },
+          "base_lock_version": {
+            "type": "number",
+            "description": "基线服务端乐观锁版本号 lock_version（须来自指针或 get_product_detail）。"
+          },
+          "base_local_digest": {
+            "type": "string",
+            "description": "必填：目标章节正文 16 位十六进制基线摘要（来自 [agri-context]、<unsaved-section-draft> 或 get_product_detail）。"
+          },
+          "proposed_body": {
+            "type": "string",
+            "description": "建议替换该章节的完整正文。"
+          },
+          "summary": {
+            "type": "string",
+            "description": "简明改动要点说明（供审签员在采纳前 Diff 条中审阅）。"
+          },
+          "evidence_refs": {
+            "type": "array",
+            "description": "可选引用的评估编号或知识锚点（如 KDOC-XXX#c0）。",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "product_id",
+          "section_code",
+          "base_lock_version",
+          "base_local_digest",
+          "proposed_body",
+          "summary"
         ]
       }
     },

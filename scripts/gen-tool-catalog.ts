@@ -990,7 +990,8 @@ function toolSource(entry: ToolPackage, toolName: string): string {
 /** Render one tool's entry: name, description, JSON-Schema parameters, source. */
 function renderTool(schema: ToolSchema, source: string): string[] {
   const out = [`### \`${schema.name}\``, '']
-  if (schema.description) out.push(schema.description, '')
+  if (schema.description) out.push(schema.description.replace(/`+[^`]*`+|[<>]/g, text =>
+    text.startsWith('`') ? text : text === '<' ? '&lt;' : '&gt;'), '')
   out.push('```json', JSON.stringify(schema.parameters, null, 2), '```', '')
   out.push(`Source: [\`${source}\`](../${source})`, '')
   return out

@@ -1,0 +1,66 @@
+- region "Forecast threshold triggers":
+  - heading "Forecast threshold triggers" [level=2]
+  - text: 4 Projected to meet thresholds; used for preventive defense.
+  - table:
+    - rowgroup:
+      - row "Plot Stage Hazard / rule Level / tier Metric / detail Matched window Actions":
+        - columnheader "Plot"
+        - columnheader "Stage"
+        - columnheader "Hazard / rule"
+        - columnheader "Level / tier"
+        - columnheader "Metric / detail"
+        - columnheader "Matched window"
+        - columnheader "Actions"
+    - rowgroup:
+      - 'row "叶盛 1 号 叶盛镇 · P001 tasseling_silking Female · 07-18 08:00 ~ 07-21 08:00 高温热害 抽雄吐丝期持续高温高风险 (v2.0) Moderate · Exceeded Overridden Approaching: unconfigured Original rule level: High 36.5 temperature_c >= 35.0 连续 24 小时（阈值 3 小时） 07-18 09:00 ~ 07-19 08:00 Inspect Farming Trigger brief"':
+        - cell "叶盛 1 号 叶盛镇 · P001":
+          - button "叶盛 1 号"
+          - text: 叶盛镇 · P001
+        - cell "tasseling_silking Female · 07-18 08:00 ~ 07-21 08:00"
+        - cell "高温热害 抽雄吐丝期持续高温高风险 (v2.0)"
+        - 'cell "Moderate · Exceeded Overridden Approaching: unconfigured Original rule level: High"'
+        - cell "36.5 temperature_c >= 35.0 连续 24 小时（阈值 3 小时）"
+        - cell "07-18 09:00 ~ 07-19 08:00"
+        - cell "Inspect Farming Trigger brief":
+          - button "Inspect"
+          - button "Farming"
+          - button "Trigger brief"
+      - 'row "叶盛 1 号 叶盛镇 · P001 tasseling_silking Female · 07-18 08:00 ~ 07-21 08:00 高温热害 抽雄吐丝期持续高温中风险 (v2.0) Moderate · Exceeded Overridden Approaching: unconfigured 36.5 temperature_c >= 33.0 连续 24 小时（阈值 3 小时） 07-18 09:00 ~ 07-19 08:00 Inspect Farming Trigger brief"':
+        - cell "叶盛 1 号 叶盛镇 · P001":
+          - button "叶盛 1 号"
+          - text: 叶盛镇 · P001
+        - cell "tasseling_silking Female · 07-18 08:00 ~ 07-21 08:00"
+        - cell "高温热害 抽雄吐丝期持续高温中风险 (v2.0)"
+        - 'cell "Moderate · Exceeded Overridden Approaching: unconfigured"'
+        - cell "36.5 temperature_c >= 33.0 连续 24 小时（阈值 3 小时）"
+        - cell "07-18 09:00 ~ 07-19 08:00"
+        - cell "Inspect Farming Trigger brief":
+          - button "Inspect"
+          - button "Farming"
+          - button "Trigger brief"
+      - 'row "叶盛 1 号 叶盛镇 · P001 tasseling_silking Male · 07-18 08:00 ~ 07-21 08:00 高温热害 抽雄吐丝期持续高温高风险 (v2.0) Moderate · Exceeded Overridden Approaching: unconfigured Original rule level: High 36.5 temperature_c >= 35.0 连续 24 小时（阈值 3 小时） 07-18 09:00 ~ 07-19 08:00 Inspect Farming Trigger brief"':
+        - cell "叶盛 1 号 叶盛镇 · P001":
+          - button "叶盛 1 号"
+          - text: 叶盛镇 · P001
+        - cell "tasseling_silking Male · 07-18 08:00 ~ 07-21 08:00"
+        - cell "高温热害 抽雄吐丝期持续高温高风险 (v2.0)"
+        - 'cell "Moderate · Exceeded Overridden Approaching: unconfigured Original rule level: High"'
+        - cell "36.5 temperature_c >= 35.0 连续 24 小时（阈值 3 小时）"
+        - cell "07-18 09:00 ~ 07-19 08:00"
+        - cell "Inspect Farming Trigger brief":
+          - button "Inspect"
+          - button "Farming"
+          - button "Trigger brief"
+      - 'row "叶盛 1 号 叶盛镇 · P001 tasseling_silking Male · 07-18 08:00 ~ 07-21 08:00 高温热害 抽雄吐丝期持续高温中风险 (v2.0) Moderate · Exceeded Overridden Approaching: unconfigured 36.5 temperature_c >= 33.0 连续 24 小时（阈值 3 小时） 07-18 09:00 ~ 07-19 08:00 Inspect Farming Trigger brief"':
+        - cell "叶盛 1 号 叶盛镇 · P001":
+          - button "叶盛 1 号"
+          - text: 叶盛镇 · P001
+        - cell "tasseling_silking Male · 07-18 08:00 ~ 07-21 08:00"
+        - cell "高温热害 抽雄吐丝期持续高温中风险 (v2.0)"
+        - 'cell "Moderate · Exceeded Overridden Approaching: unconfigured"'
+        - cell "36.5 temperature_c >= 33.0 连续 24 小时（阈值 3 小时）"
+        - cell "07-18 09:00 ~ 07-19 08:00"
+        - cell "Inspect Farming Trigger brief":
+          - button "Inspect"
+          - button "Farming"
+          - button "Trigger brief"

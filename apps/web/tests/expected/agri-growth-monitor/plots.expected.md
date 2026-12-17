@@ -1,0 +1,9 @@
+- region "Plots":
+  - text: Plots 2plots · 2026-07-01
+  - heading "Xiaoba · 2plots" [level=3]
+  - article:
+    - button "Paired observations"
+    - text: Good overlap 100mu · A Female Flowering Male Flowering Next stage — Weather on selected day：Weather data unavailable
+  - article:
+    - button "Missing flowering dates"
+    - text: Missing observations 50mu · B Female Flowering Male Flowering Next stage — Weather on selected day：Weather data unavailable

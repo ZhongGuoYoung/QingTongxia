@@ -1,0 +1,21 @@
+- region "Parent flowering and pollination weather check":
+  - heading "Parent flowering and pollination weather check" [level=2]
+  - text: 1 plots · 2026-07-01
+  - button "Select rows by dragging"
+  - paragraph: Inspect pollen/silk overlap and overlap weather evidence side by side. Select a plot to open the verification panel.
+  - button "Mismatch risk 0 plots"
+  - button "Pending review 0 plots"
+  - button "Good overlap 1 plots"
+  - button "Missing data only": Missing observations 1 plots
+  - region "Legend": Pollen shed Silking Summary covers all plots in scope; the list shows matching plots. Missing flowering dates and missing stage observations are counted separately.
+  - text: Overlap = risk + checked non-risk + unknown. Watch is included in checked non-risk; weather does not establish pollination success.
+  - text: Sort flowering analysis
+  - combobox "Sort flowering analysis":
+    - option "Risk days first" [selected]
+    - option "Shortest overlap first"
+    - option "Largest timing difference first"
+    - option "Missing data first"
+    - option "By town"
+  - text: Pollination outcome：Pending field verification Plot 06-26 06-29 07-02 07-05 Flowering match · Pollination weather risk Xiaoba · 1 · 100.0 mu
+  - button "Paired observations"
+  - text: 100mu · A Overlap 6d · 0d Good overlap Weather data unavailable Pending field verification

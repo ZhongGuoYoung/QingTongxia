@@ -1,6 +1,7 @@
 # Agent Note: Tool scene parcel fly-to
 
 Status: implemented
+Archived: 2026-12-11
 
 English | [中文](2026-09-21-tool-scene-parcel-fly-to.zh.md)
 

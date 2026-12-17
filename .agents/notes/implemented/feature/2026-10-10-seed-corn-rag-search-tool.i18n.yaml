@@ -1,6 +1,22 @@
-# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
-# side as of the last confirmed-consistent state. Both languages carry equal authority;
-# after editing either side, bring the other along and re-record with:
+# Bilingual-pair consistency record for 2026-10-10-seed-corn-rag-search-tool.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-10-10-seed-corn-rag-search-tool.md
-2026-10-10-seed-corn-rag-search-tool.md: dfa7431408c1eb8f25b0169cb89e5f7001810def
-2026-10-10-seed-corn-rag-search-tool.zh.md: 5e7800dc3fac24bea1c898b60385aace5f3b98a1
+/agent-note-seed-corn-rag-retrieval-as-one-validated-tool:
+  en: b34da657195c4bf6
+  zh: 25f02d01a58d2f16
+/agent-note-seed-corn-rag-retrieval-as-one-validated-tool/problem:
+  en: cb8baf1b9dbac575
+  zh: bc63ac8c11a0491a
+/agent-note-seed-corn-rag-retrieval-as-one-validated-tool/decision:
+  en: 583ab7a431ba28da
+  zh: 4f6bfa179a25705b
+/agent-note-seed-corn-rag-retrieval-as-one-validated-tool/alternatives-considered:
+  en: 664d36cf5a72a0e0
+  zh: 960c863dbc5bf78c
+/agent-note-seed-corn-rag-retrieval-as-one-validated-tool/verification:
+  en: 09cc7a99b0916687
+  zh: 436236dc2674ced1
+/agent-note-seed-corn-rag-retrieval-as-one-validated-tool/consequences:
+  en: 4cc4270bc0f272ef
+  zh: af8bb1e322e5cb17

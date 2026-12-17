@@ -1,40 +1,42 @@
-# 青铜峡制种玉米气象智慧服务系统 — 前端 9 类功能实现现状对照表
+# Qingtongxia seed-corn agricultural weather service — status of nine frontend capabilities
 
-> 更新日期：2026-11-19  
-> 依据文档：《青铜峡市制种玉米气象智慧服务提升工程项目初步设计报告》与《青铜峡市制种玉米气象智慧服务提升项目》第 6.1 节九类业务功能。  
-> 对应前端工程：DeepSeek Harness Web 定制包 [`packages/client/ui-agri-scene`](../packages/client/ui-agri-scene) + Host 代理与状态包 [`packages/session/agri-dashboard`](../packages/session/agri-dashboard) + 工具包 [`packages/experimental/tool-agri-service`](../packages/experimental/tool-agri-service) / [`tool-rag-search`](../packages/experimental/tool-rag-search)。
+English | [中文](README.zh.md)
+
+> Updated: 2026-11-19
+> Source documents: the preliminary design report for the Qingtongxia seed-corn agricultural weather service improvement project and the nine business capabilities in section 6.1 of its project specification.
+> Frontend implementation: the DeepSeek Harness Web customization [`packages/client/ui-agri-scene`](../packages/client/ui-agri-scene), Host proxy and state package [`packages/session/agri-dashboard`](../packages/session/agri-dashboard), and tools [`packages/experimental/tool-agri-service`](../packages/experimental/tool-agri-service) / [`tool-rag-search`](../packages/experimental/tool-rag-search).
 
 ---
 
-## 一、9 类业务功能前端实现总览
+## 1. Frontend status across the nine business capabilities
 
-| 序号 | 招标 9 类功能 | 当前状态 | 估算进度 | 已实现能力 | 尚未实现 / 待补齐能力 |
+| No. | Tender capability | Status | Estimated progress | Implemented capabilities | Missing capabilities |
 |---|---|---|---:|---|---|
-| **1** | **气象数据看板**（6.1.1） | **核心已独立可用** | ~80% | ① 左侧导航独立主页面「气象看板与研判」（`AgriWorkbenchPage`，不依赖对话/大模型直连 FastAPI）；<br>② 站点健康 KPI 总览（在线/告警/离线/地块/快照时刻）与状态筛选、名称/编号搜索；<br>③ 实况单站监测（24h/7d）、多站共享时段对比（叠加/分图）、统计极值与样本完整率卡片；<br>④ 预报趋势升级为真实时间轴（`xAxis: type='time'`）与缺测断线（`connectNulls: false`），支持多要素切换；<br>⑤ **CSV 数据导出**（UTF-8 BOM，缺测留空不补 0）；<br>⑥ 右侧 3D Scene Tab 保留 Cesium 地图与人机共享状态/撤销。 | 官方气象灾害预警信号叠加展示；数据延迟/过期分级强告警；自定义任意起止日期选择器；独立看板内可选联动地图视图；接入真实天擎与 `data/fcst` 多步长网格数据源。 |
-| **2** | **制种玉米专题服务**（6.1.2） | **起步阶段** | ~20% | ① 独立看板地块清单按乡镇/企业/编号筛选，预报与风险视图展示当前生育期及起止日期；<br>② 3D 地图点击地块查看基础档案（位置、亩数、品种、企业、主站）并快捷发起查询。 | 独立的生育期专题工作台；企业/地块/品种/播期档案增删改查；全生育期进度日历与**生育期人工修订**；关键生育期历史/当前气象过程对比与农事建议精准匹配视图。 |
-| **3** | **风险研判**（6.1.3） | **核心已独立可用** | ~65% | ① 独立主页面「风险研判」直连后端规则引擎（不经过大模型，模型故障时可独立运行）；<br>② 支持按地块、时窗（24h/48h/72h）、灾种（自动匹配 / 高温 / 低温 / 风雨倒伏）发起确定性研判，并明示连阴雨/暴雨/干旱待接入状态；<br>③ 结构化展示风险等级、当前生育期、触发阈值与实测极值、持续时长、触发时段、规则编号/版本/权威属性、`trace_id`；<br>④ 同源预报曲线叠加规则阈值参考线 + 可追溯证据列表；<br>⑤ 一键「带结果去对话生成专报」无缝衔接 AI 文本起草。 | 补齐连阴雨、暴雨、干旱 3 类灾种计算与展示；前端**规则与阈值配置管理界面**；分段缺测/规则冲突专项提示与**人工复核修正操作**；历史风险研判回溯列表与影响区域/对象清单。 |
-| **4** | **知识问答（含知识库管理）**（6.1.4） | **前台部分 / 后台未做** | ~25% | ① DSH 对话工作台支持接入 `rag_search` 开展问答；<br>② 对话内专用历史案例卡片（`CaseToolRow`），支持查看匹配条件、缺失项、引用片段与原文。 | **问答前台缺口**：`rag_search` 专用引用溯源卡片（文档名、版本、章节/页码原文高亮定位）、无依据/低置信/高风险转人工标识、回答纠错与反馈标记；<br>**知识库管理后台（0%）**：7 类子库上传解析、父子分块预览、标签元数据标注、**待审核 → 审核入库 / 停用 / 冲突标记 / 版本切换**与命中统计。 |
-| **5** | **产品生成**（6.1.5） | **仅只读初稿预览** | ~25% | ① 对话右侧面板 `ReportDraftPanel` 只读展示服务生成的专报初稿、章节、来源清单、模拟数据徽章与「需人工审核」标识；<br>② 独立风险研判页支持携带精确 `forecast_run_id` / `growth_record_id` / `trace_id` 一键跳转生成专报。 | 独立的产品生成发起表单（选专报/企业建议/乡镇简报/短信/领导材料、选对象/时段/模板）；**在线富文本/章节编辑器**；模板管理；版本保存与重生成；**Word/PDF 导出**；异步长任务队列进度显示。 |
-| **6** | **审核发布**（6.1.6） | **未实现** | 0% | 仅在专报初稿与风险研判卡上展示静态「需人工审核」合规标识，暂无审核流转交互。 | 审核待办列表；**规则结论 + 知识原文 + 初稿三栏并排核查页**；草稿→待审→退回→多级复核→签发→撤回/作废状态机；**修改前后 diff 留痕与审核意见**；高风险未审强制拦截；对接“我来办理”小程序及短信渠道的幂等发布任务、失败重试与回执追踪。 |
-| **7** | **用户权限与对象管理**（6.1.7） | **未实现** | 0% | 暂无（当前为单人本地工作台模式）。 | 乡镇/村组/企业/合作社/地块/种植大户名录及订阅关系维护（含批量导入）；5 类业务角色（系统管理员/业务人员/审核员/知识管理员/运维人员）RBAC 权限配置；菜单/操作/数据范围隔离；与宁夏气象统一身份认证衔接。 |
-| **8** | **统计复盘**（6.1.8） | **未实现** | 0% | 暂无。 | 服务台账与多维统计大盘（按时间/区域/生育期/灾种/企业统计风险提示、产品数、覆盖率、阅读率、反馈、知识命中、人工修改率、审核时效）；典型天气过程复盘页（天气→风险→产品→反馈→知识修订闭环）；月报/季报导出。 |
-| **9** | **运行监控与日志审计**（6.1.9） | **未实现** | 0% | 暂无（仅 DSH 通用开发设置，非业务运维监控）。 | 自动站到报率、天擎接口、RAG、70B/32B GPU 与 vLLM 队列健康监控大盘；分级告警与处置记录；**70B→32B→无模型降级切换控制**；按 `trace_id` / 请求编号检索与导出全链路操作审计日志。 |
+| **1** | **Weather dashboard** (6.1.1) | **Core usable independently** | ~80% | ① Standalone “Weather dashboard and assessment” page (`AgriWorkbenchPage`, connects directly to FastAPI without chat or a model);<br>② Station health KPIs (online, warning, offline, plots, snapshot time), status filters, and name/id search;<br>③ Single-station observations (24h/7d), multi-station comparison over a shared interval (overlay/separate charts), extremes, and sample completeness;<br>④ Forecasts use a real time axis (`xAxis: type='time'`) and missing-data gaps (`connectNulls: false`), with selectable elements;<br>⑤ **CSV export** (UTF-8 BOM, missing values left empty);<br>⑥ The right 3D Scene Tab retains the Cesium map, shared human/agent state, and undo. | Official weather warning overlays; graded delay/staleness alerts; arbitrary start/end date selection; optional linked dashboard map; real Tianqing and multi-step `data/fcst` grid sources. |
+| **2** | **Seed-corn services** (6.1.2) | **Initial stage** | ~20% | ① Plot lists filter by township, company, and id; forecast/risk views show the current growth stage and dates;<br>② Clicking a 3D plot opens its location, area, variety, company, and primary station, with query shortcuts. | Dedicated growth-stage workspace; company, plot, variety, and sowing-date record management; full growth calendar and **manual stage corrections**; historical/current weather comparison for key stages and matched farming advice. |
+| **3** | **Risk assessment** (6.1.3) | **Core usable independently** | ~65% | ① Standalone risk page connects directly to the rules engine and remains usable without a model;<br>② Deterministic assessment by plot, window (24h/48h/72h), and hazard (automatic/high temperature/low temperature/wind-rain lodging), with prolonged rain, heavy rain, and drought explicitly marked pending integration;<br>③ Structured risk level, growth stage, thresholds and observed extremes, duration/window, rule id/version/authority, and `trace_id`;<br>④ Forecast curves and rule thresholds share sources and cited evidence;<br>⑤ One action carries results into chat for AI report drafting. | Calculations and presentation for prolonged rain, heavy rain, and drought; frontend **rule/threshold management**; missing-segment and conflicting-rule warnings with **human correction**; historical assessments and affected-area/entity lists. |
+| **4** | **Knowledge Q&A and management** (6.1.4) | **Partial frontend / no backend UI** | ~25% | ① Chat can use `rag_search` for questions;<br>② Dedicated historical case cards (`CaseToolRow`) show matched filters, missing fields, cited fragments, and source text. | **Q&A gaps**: `rag_search` source cards with document/version/section/page highlighting; missing-evidence, low-confidence, and high-risk human handoff indicators; corrections and feedback;<br>**Knowledge management (0%)**: upload/parsing for seven collections, parent/child chunk previews, metadata/tagging, **pending review → approval / disabling / conflict marking / version switching**, and hit statistics. |
+| **5** | **Product generation** (6.1.5) | **Read-only draft preview** | ~25% | ① The right-side `ReportDraftPanel` shows service-generated drafts, sections, sources, simulated-data badges, and human-review notices;<br>② The risk page carries exact `forecast_run_id` / `growth_record_id` / `trace_id` values into report generation. | Dedicated generation form (report/company advice/township brief/SMS/leadership material, entity/window/template); **online rich-text/section editor**; template management; version saving and regeneration; **Word/PDF export**; asynchronous job progress. |
+| **6** | **Review and publication** (6.1.6) | **Not implemented** | 0% | Static human-review notices on draft and risk cards; no review workflow interaction. | Review queue; **rules + knowledge sources + draft in three parallel columns**; draft/review/return/multilevel review/sign-off/withdrawal/void lifecycle; **edit diffs and review comments**; high-risk review enforcement; idempotent publication jobs, retries, and receipts for the “我来办理” mini-program and SMS. |
+| **7** | **Permissions and service entities** (6.1.7) | **Not implemented** | 0% | None (a single-user local workspace). | Township/village/company/cooperative/plot/large-grower lists and subscriptions, including bulk import; RBAC for administrators, operators, reviewers, knowledge managers, and maintainers; menu/action/data access separation; integration with Ningxia meteorological unified identity. |
+| **8** | **Statistics and retrospective analysis** (6.1.8) | **Not implemented** | 0% | None. | Service records and dashboards by time, area, growth stage, hazard, and company, covering risk notices, products, coverage, reading, feedback, retrieval hits, manual edits, and review latency; weather → risk → product → feedback → knowledge-revision retrospectives; monthly/seasonal exports. |
+| **9** | **Operations and audit logs** (6.1.9) | **Not implemented** | 0% | None (only generic DSH developer settings). | Station reporting rates, Tianqing interfaces, RAG, 70B/32B GPU and vLLM queue health; graded alerts and incident records; **70B → 32B → no-model fallback controls**; end-to-end audit search/export by `trace_id` or request id. |
 
 ---
 
-## 二、本次新增的独立化架构说明（气象看板 + 风险研判）
+## 2. Independent dashboard and risk-assessment architecture
 
-本次将「气象数据看板」与「风险研判」从“必须发聊天消息触发大模型”改造为**独立全屏业务工作台**，直接满足初设报告第 4.5.2.3 节（确定性查询不走大模型）与第 4.5.5.3 节（大模型故障时核心监测与规则研判独立可用）的要求：
+The weather dashboard and risk assessment are **standalone full-screen business workspaces** instead of requiring a chat message to invoke a model, meeting preliminary-design sections 4.5.2.3 (deterministic queries bypass the model) and 4.5.5.3 (monitoring and rules remain usable during model failure):
 
-- **Host 确定性直连代理**：[`packages/session/agri-dashboard/src/service-client.ts`](../packages/session/agri-dashboard/src/service-client.ts) 与 [`src/index.ts`](../packages/session/agri-dashboard/src/index.ts) 新增 5 个无会话依赖的 `@Remote` 方法（`fetchCatalog`、`fetchStationObservations`、`fetchStationComparison`、`fetchPlotForecast`、`assessPlotRisk`），通过配置的 `serviceBaseUrl`（默认 `http://127.0.0.1:9000`）代理访问 FastAPI 业务服务并进行 Zod 响应校验。
-- **前端独立主页面**：[`packages/client/ui-agri-scene/src/client/workbench/AgriWorkbenchPage.tsx`](../packages/client/ui-agri-scene/src/client/workbench/AgriWorkbenchPage.tsx) 挂载至左侧导航 `sidebar.panellist` 与全局 `main` 插槽，提供实况监测、预报趋势、多站对比、风险研判四视图及 UTF-8 BOM CSV 导出。
-- **多天/缺测兼容预报图**：[`packages/client/ui-agri-scene/src/client/weather/charts.tsx`](../packages/client/ui-agri-scene/src/client/weather/charts.tsx) 新增 `forecastTimeseriesOption` / `ForecastTimeseriesChart`，采用真实时间轴（`type: 'time'`）与 `connectNulls: false`，解决跨多天同钟点冲突并为下一步接入 1h/3h/6h/12h 真实网格及缺测断线做好准备。
+- **Deterministic Host proxy**: [`packages/session/agri-dashboard/src/service-client.ts`](../packages/session/agri-dashboard/src/service-client.ts) and [`src/index.ts`](../packages/session/agri-dashboard/src/index.ts) add five Session-independent `@Remote` methods (`fetchCatalog`, `fetchStationObservations`, `fetchStationComparison`, `fetchPlotForecast`, `assessPlotRisk`), proxying FastAPI through configured `serviceBaseUrl` (default `http://127.0.0.1:9000`) with Zod response validation.
+- **Standalone primary frontend page**: [`packages/client/ui-agri-scene/src/client/workbench/AgriWorkbenchPage.tsx`](../packages/client/ui-agri-scene/src/client/workbench/AgriWorkbenchPage.tsx) mounts in `sidebar.panellist` and the global `main` slot, offering observations, forecasts, multi-station comparison, risk assessment, and UTF-8 BOM CSV export.
+- **Forecast charts across days and missing data**: [`packages/client/ui-agri-scene/src/client/weather/charts.tsx`](../packages/client/ui-agri-scene/src/client/weather/charts.tsx) adds `forecastTimeseriesOption` / `ForecastTimeseriesChart` with `type: 'time'` and `connectNulls: false`, distinguishing matching clock times on different days and supporting future 1h/3h/6h/12h grids and missing-data gaps.
 
 ---
 
-## 三、建议下一步前端推进顺序
+## 3. Suggested frontend implementation order
 
-1. **产品生成与人工审核发布工作台**（补齐第 5、6 类）：把现有只读专报卡片扩成可编辑初稿、并排核对 `rule_result` + 知识依据、支持草稿/待审/退回/签发留痕的正式闭环（满足“高风险人工审核率 100%”红线）。
-2. **制种玉米生育期专题服务页**（补齐第 2 类）：复用现有 5 地块 × 35 条生育期数据，落地按企业/地块/生育期维度的专题日历与人工修订界面。
-3. **知识库管理后台 + RAG 溯源卡片**（补齐第 4 类）：落地 7 类知识子库审核入库、版本/冲突管理与对话内原文页码高亮定位。
-4. **权限对象管理、统计复盘与运行监控**（补齐第 7、8、9 类）：随正式后端 PostgreSQL 数据库与运维接口同步接入。
+1. **Product generation and human review/publication workspace** (capabilities 5–6): extend read-only report cards into editable drafts, compare `rule_result` and knowledge evidence, and record draft/review/return/sign-off transitions, enforcing 100% human review for high-risk products.
+2. **Seed-corn growth-stage service page** (capability 2): reuse five plots × 35 stage records for company/plot/stage calendars and manual corrections.
+3. **Knowledge management and RAG source cards** (capability 4): add approval workflows for seven collections, version/conflict management, and highlighted source passages/page references in chat.
+4. **Permissions/entities, retrospective statistics, and monitoring** (capabilities 7–9): integrate with the production PostgreSQL database and operations APIs.

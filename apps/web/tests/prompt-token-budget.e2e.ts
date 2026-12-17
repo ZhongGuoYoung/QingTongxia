@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+import { ToolStep } from '@deepseek-ai/dsh-tools/pipeline'
 import type {} from '@deepseek-ai/dsh-agent-default-model'
 import { assembleContextFor } from '@deepseek-ai/dsh-agent'
 import { brandString } from '@deepseek-ai/dsh-brand'
@@ -26,11 +27,11 @@ it('keeps each shipped preset prompt and tool catalog within budget', async () =
       try {
         const selection = ctx.agentDefaultModel.currentSelection()
         const signal = new AbortController().signal
-        const toolSet = await ctx.tools.resolve({ agent: handle.agent, modelSelection: selection, signal })
+        const toolStep = ToolStep.capture(ctx.tools, handle.agent)
         const assembly = await ctx.systemPrompt.assemble({
           ...assembleContextFor(handle.agent, signal),
           modelSelection: selection,
-          toolSet,
+          toolStep,
         })
         const systemText = assembly.sections.map(section => section.text).filter(Boolean).join('\n\n')
         const systemTokens = systemText.length === 0 ? 0 : Math.ceil(systemText.length / 4) + 4

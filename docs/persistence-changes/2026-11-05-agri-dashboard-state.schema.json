@@ -1,493 +1,61 @@
 {
   "formatVersion": 2,
   "roots": [
-    {
-      "key": "event:agri-dashboard/change",
-      "kind": "event",
-      "event": "agri-dashboard/change",
-      "surface": false,
-      "digest": "41047efad73dbf6dea559d1230089e3171dbb624a5982dec030bf600a990417f",
-      "schema": {
-        "root": 0,
-        "nodes": [
-          {
-            "kind": "object",
-            "properties": [
-              {
-                "name": "data",
-                "type": 1,
-                "optional": false
-              },
-              {
-                "name": "ignorable",
-                "type": 51,
-                "optional": true
-              },
-              {
-                "name": "seq",
-                "type": 32,
-                "optional": false
-              },
-              {
-                "name": "time",
-                "type": 32,
-                "optional": false
-              },
-              {
-                "name": "type",
-                "type": 2,
-                "optional": false
-              }
-            ],
-            "indices": []
-          },
-          {
-            "kind": "object",
-            "properties": [
-              {
-                "name": "kind",
-                "type": 2,
-                "optional": false
-              },
-              {
-                "name": "operation",
-                "type": 3,
-                "optional": false
-              },
-              {
-                "name": "snapshot",
-                "type": 8,
-                "optional": false
-              },
-              {
-                "name": "source",
-                "type": 45,
-                "optional": false
-              },
-              {
-                "name": "undo",
-                "type": 49,
-                "optional": false
-              },
-              {
-                "name": "version",
-                "type": 50,
-                "optional": false
-              }
-            ],
-            "indices": []
-          },
-          {
-            "kind": "literal",
-            "value": "agri-dashboard/change"
-          },
-          {
-            "kind": "union",
-            "types": [
-              4,
-              5,
-              6,
-              7
-            ]
-          },
-          {
-            "kind": "literal",
-            "value": "save-view"
-          },
-          {
-            "kind": "literal",
-            "value": "open-view"
-          },
-          {
-            "kind": "literal",
-            "value": "undo"
-          },
-          {
-            "kind": "literal",
-            "value": "update"
-          },
-          {
-            "kind": "object",
-            "properties": [
-              {
-                "name": "dataKind",
-                "type": 9,
-                "optional": false
-              },
-              {
-                "name": "layout",
-                "type": 12,
-                "optional": false
-              },
-              {
-                "name": "metrics",
-                "type": 15,
-                "optional": false
-              },
-              {
-                "name": "panelOpen",
-                "type": 22,
-                "optional": false
-              },
-              {
-                "name": "presentation",
-                "type": 23,
-                "optional": false
-              },
-              {
-                "name": "refreshMode",
-                "type": 33,
-                "optional": false
-              },
-              {
-                "name": "revision",
-                "type": 32,
-                "optional": false
-              },
-              {
-                "name": "savedViews",
-                "type": 36,
-                "optional": false
-              },
-              {
-                "name": "soilDepthCm",
-                "type": 38,
-                "optional": false
-              },
-              {
-                "name": "stationIds",
-                "type": 39,
-                "optional": false
-              },
-              {
-                "name": "timeRange",
-                "type": 40,
-                "optional": false
-              },
-              {
-                "name": "updatedAt",
-                "type": 32,
-                "optional": false
-              }
-            ],
-            "indices": []
-          },
-          {
-            "kind": "union",
-            "types": [
-              10,
-              11
-            ]
-          },
-          {
-            "kind": "literal",
-            "value": "forecast"
-          },
-          {
-            "kind": "literal",
-            "value": "observation"
-          },
-          {
-            "kind": "union",
-            "types": [
-              13,
-              14
-            ]
-          },
-          {
-            "kind": "literal",
-            "value": "split"
-          },
-          {
-            "kind": "literal",
-            "value": "overlay"
-          },
-          {
-            "kind": "array",
-            "element": 16
-          },
-          {
-            "kind": "union",
-            "types": [
-              17,
-              18,
-              19,
-              20,
-              21
-            ]
-          },
-          {
-            "kind": "literal",
-            "value": "windSpeed"
-          },
-          {
-            "kind": "literal",
-            "value": "soilMoisture"
-          },
-          {
-            "kind": "literal",
-            "value": "humidity"
-          },
-          {
-            "kind": "literal",
-            "value": "temperature"
-          },
-          {
-            "kind": "literal",
-            "value": "precipitation"
-          },
-          {
-            "kind": "primitive",
-            "type": "boolean"
-          },
-          {
-            "kind": "union",
-            "types": [
-              24,
-              31
-            ]
-          },
-          {
-            "kind": "object",
-            "properties": [
-              {
-                "name": "actions",
-                "type": 25,
-                "optional": false
-              },
-              {
-                "name": "datasets",
-                "type": 27,
-                "optional": false
-              },
-              {
-                "name": "message",
-                "type": 28,
-                "optional": false
-              }
-            ],
-            "indices": []
-          },
-          {
-            "kind": "array",
-            "element": 26
-          },
-          {
-            "kind": "object",
-            "properties": [
-              {
-                "name": "payload",
-                "type": 27,
-                "optional": false
-              },
-              {
-                "name": "type",
-                "type": 28,
-                "optional": false
-              }
-            ],
-            "indices": []
-          },
-          {
-            "kind": "object",
-            "properties": [],
-            "indices": [
-              {
-                "key": 28,
-                "value": 29
-              }
-            ]
-          },
-          {
-            "kind": "primitive",
-            "type": "string"
-          },
-          {
-            "kind": "union",
-            "types": [
-              22,
-              27,
-              28,
-              30,
-              31,
-              32
-            ]
-          },
-          {
-            "kind": "array",
-            "element": 29
-          },
-          {
-            "kind": "primitive",
-            "type": "null"
-          },
-          {
-            "kind": "primitive",
-            "type": "number"
-          },
-          {
-            "kind": "union",
-            "types": [
-              34,
-              35
-            ]
-          },
-          {
-            "kind": "literal",
-            "value": "hourly"
-          },
-          {
-            "kind": "literal",
-            "value": "manual"
-          },
-          {
-            "kind": "object",
-            "properties": [],
-            "indices": [
-              {
-                "key": 28,
-                "value": 37
-              }
-            ]
-          },
-          {
-            "kind": "object",
-            "properties": [
-              {
-                "name": "dataKind",
-                "type": 9,
-                "optional": false
-              },
-              {
-                "name": "layout",
-                "type": 12,
-                "optional": false
-              },
-              {
-                "name": "metrics",
-                "type": 15,
-                "optional": false
-              },
-              {
-                "name": "panelOpen",
-                "type": 22,
-                "optional": false
-              },
-              {
-                "name": "presentation",
-                "type": 23,
-                "optional": false
-              },
-              {
-                "name": "refreshMode",
-                "type": 33,
-                "optional": false
-              },
-              {
-                "name": "soilDepthCm",
-                "type": 38,
-                "optional": false
-              },
-              {
-                "name": "stationIds",
-                "type": 39,
-                "optional": false
-              },
-              {
-                "name": "timeRange",
-                "type": 40,
-                "optional": false
-              }
-            ],
-            "indices": []
-          },
-          {
-            "kind": "union",
-            "types": [
-              31,
-              32
-            ]
-          },
-          {
-            "kind": "array",
-            "element": 28
-          },
-          {
-            "kind": "object",
-            "properties": [
-              {
-                "name": "endTime",
-                "type": 28,
-                "optional": false
-              },
-              {
-                "name": "preset",
-                "type": 41,
-                "optional": false
-              },
-              {
-                "name": "startTime",
-                "type": 28,
-                "optional": false
-              }
-            ],
-            "indices": []
-          },
-          {
-            "kind": "union",
-            "types": [
-              42,
-              43,
-              44
-            ]
-          },
-          {
-            "kind": "literal",
-            "value": "24h"
-          },
-          {
-            "kind": "literal",
-            "value": "custom"
-          },
-          {
-            "kind": "literal",
-            "value": "7d"
-          },
-          {
-            "kind": "union",
-            "types": [
-              46,
-              47,
-              48
-            ]
-          },
-          {
-            "kind": "literal",
-            "value": "mouse"
-          },
-          {
-            "kind": "literal",
-            "value": "model"
-          },
-          {
-            "kind": "literal",
-            "value": "toolbar"
-          },
-          {
-            "kind": "array",
-            "element": 37
-          },
-          {
-            "kind": "literal",
-            "value": 1
-          },
-          {
-            "kind": "literal",
-            "value": true
-          }
-        ]
-      }
-    }
+    {"key":"event:agri-dashboard/change","kind":"event","event":"agri-dashboard/change","surface":false,"digest":"41047efad73dbf6dea559d1230089e3171dbb624a5982dec030bf600a990417f"}
   ],
-  "types": []
+  "types": [],
+  "nodes": {
+    "010ab595510be794": {"kind":"literal","value":"toolbar"},
+    "02fd7ada053ddd6d": {"kind":"literal","value":"7d"},
+    "05a3c06181bfd3f0": {"kind":"literal","value":"overlay"},
+    "05c8d92982f59fdf": {"kind":"literal","value":"temperature"},
+    "0657d3ca5ac4e7bf": {"kind":"primitive","type":"number"},
+    "06850d430d851a70": {"kind":"union","types":["010ab595510be794","235492e9e21b221a","2765e9119edf5816"]},
+    "090cecb3e017c52b": {"kind":"union","types":["3546f94aed77cac1","71e422ec47510060","c66c561db80e334d","f1f9fc8522454c21"]},
+    "0f528cbefd28c148": {"kind":"object","properties":[{"name":"payload","type":"529e0ccd0e34079a","optional":false},{"name":"type","type":"4cd48f3e5108bd6e","optional":false}],"indices":[]},
+    "15fccd879afd0fa7": {"kind":"union","types":["02fd7ada053ddd6d","a27aa4cc9275deb9","fe9b0b6938b3a2ad"]},
+    "1db409fd07fccc03": {"kind":"literal","value":"forecast"},
+    "235492e9e21b221a": {"kind":"literal","value":"mouse"},
+    "2765e9119edf5816": {"kind":"literal","value":"model"},
+    "3471fb7b57f060d0": {"kind":"union","types":["938f7c7357bc403e","cd18791b4be3e987"]},
+    "3546f94aed77cac1": {"kind":"literal","value":"open-view"},
+    "3bd652ebfa8726b3": {"kind":"union","types":["0657d3ca5ac4e7bf","938f7c7357bc403e"]},
+    "4052faafea85ecb0": {"kind":"literal","value":"split"},
+    "41047efad73dbf6d": {"kind":"object","properties":[{"name":"data","type":"ed68f3fd7dbcca92","optional":false},{"name":"ignorable","type":"dacf3d5f3e4ff619","optional":true},{"name":"seq","type":"0657d3ca5ac4e7bf","optional":false},{"name":"time","type":"0657d3ca5ac4e7bf","optional":false},{"name":"type","type":"50900335cff1bbe9","optional":false}],"indices":[]},
+    "436f250642de8727": {"kind":"literal","value":"hourly"},
+    "4cd48f3e5108bd6e": {"kind":"primitive","type":"string"},
+    "50900335cff1bbe9": {"kind":"literal","value":"agri-dashboard/change"},
+    "529e0ccd0e34079a": {"kind":"object","properties":[],"indices":[{"key":"4cd48f3e5108bd6e","value":"c592ce75aab73fca"}]},
+    "5de4ea3c0e409fab": {"kind":"object","properties":[{"name":"dataKind","type":"ae867d3ea41293d9","optional":false},{"name":"layout","type":"5e1e940f5a920eff","optional":false},{"name":"metrics","type":"88b4559e2c367778","optional":false},{"name":"panelOpen","type":"aa93010d0e521ad7","optional":false},{"name":"presentation","type":"3471fb7b57f060d0","optional":false},{"name":"refreshMode","type":"b4b467ad625cd3c9","optional":false},{"name":"soilDepthCm","type":"3bd652ebfa8726b3","optional":false},{"name":"stationIds","type":"93c33d9687613293","optional":false},{"name":"timeRange","type":"e5acfd3d7fef2302","optional":false}],"indices":[]},
+    "5e1e940f5a920eff": {"kind":"union","types":["05a3c06181bfd3f0","4052faafea85ecb0"]},
+    "5f4349a8d9d3fbb3": {"kind":"literal","value":"manual"},
+    "71e422ec47510060": {"kind":"literal","value":"undo"},
+    "72ec79127a9c0d02": {"kind":"array","element":"c592ce75aab73fca"},
+    "88b4559e2c367778": {"kind":"array","element":"a653b1951aa9b5cb"},
+    "938f7c7357bc403e": {"kind":"primitive","type":"null"},
+    "93c33d9687613293": {"kind":"array","element":"4cd48f3e5108bd6e"},
+    "9d072fa28c222c03": {"kind":"array","element":"5de4ea3c0e409fab"},
+    "a27aa4cc9275deb9": {"kind":"literal","value":"custom"},
+    "a653b1951aa9b5cb": {"kind":"union","types":["05c8d92982f59fdf","a7b28448911628ef","d5a712bcd5dfd499","dce1ce42a1bb40e8","f46dd5043ec232dc"]},
+    "a7b28448911628ef": {"kind":"literal","value":"windSpeed"},
+    "aa93010d0e521ad7": {"kind":"primitive","type":"boolean"},
+    "ad38aab874505082": {"kind":"object","properties":[{"name":"dataKind","type":"ae867d3ea41293d9","optional":false},{"name":"layout","type":"5e1e940f5a920eff","optional":false},{"name":"metrics","type":"88b4559e2c367778","optional":false},{"name":"panelOpen","type":"aa93010d0e521ad7","optional":false},{"name":"presentation","type":"3471fb7b57f060d0","optional":false},{"name":"refreshMode","type":"b4b467ad625cd3c9","optional":false},{"name":"revision","type":"0657d3ca5ac4e7bf","optional":false},{"name":"savedViews","type":"da006096846f1e0c","optional":false},{"name":"soilDepthCm","type":"3bd652ebfa8726b3","optional":false},{"name":"stationIds","type":"93c33d9687613293","optional":false},{"name":"timeRange","type":"e5acfd3d7fef2302","optional":false},{"name":"updatedAt","type":"0657d3ca5ac4e7bf","optional":false}],"indices":[]},
+    "ae867d3ea41293d9": {"kind":"union","types":["1db409fd07fccc03","c6d5c62cae8e8153"]},
+    "b4b467ad625cd3c9": {"kind":"union","types":["436f250642de8727","5f4349a8d9d3fbb3"]},
+    "c592ce75aab73fca": {"kind":"union","types":["0657d3ca5ac4e7bf","4cd48f3e5108bd6e","529e0ccd0e34079a","72ec79127a9c0d02","938f7c7357bc403e","aa93010d0e521ad7"]},
+    "c66c561db80e334d": {"kind":"literal","value":"update"},
+    "c6d5c62cae8e8153": {"kind":"literal","value":"observation"},
+    "cd18791b4be3e987": {"kind":"object","properties":[{"name":"actions","type":"f6d68a9e6b593b10","optional":false},{"name":"datasets","type":"529e0ccd0e34079a","optional":false},{"name":"message","type":"4cd48f3e5108bd6e","optional":false}],"indices":[]},
+    "d5a712bcd5dfd499": {"kind":"literal","value":"humidity"},
+    "da006096846f1e0c": {"kind":"object","properties":[],"indices":[{"key":"4cd48f3e5108bd6e","value":"5de4ea3c0e409fab"}]},
+    "dacf3d5f3e4ff619": {"kind":"literal","value":true},
+    "dce1ce42a1bb40e8": {"kind":"literal","value":"soilMoisture"},
+    "e5acfd3d7fef2302": {"kind":"object","properties":[{"name":"endTime","type":"4cd48f3e5108bd6e","optional":false},{"name":"preset","type":"15fccd879afd0fa7","optional":false},{"name":"startTime","type":"4cd48f3e5108bd6e","optional":false}],"indices":[]},
+    "ed68f3fd7dbcca92": {"kind":"object","properties":[{"name":"kind","type":"50900335cff1bbe9","optional":false},{"name":"operation","type":"090cecb3e017c52b","optional":false},{"name":"snapshot","type":"ad38aab874505082","optional":false},{"name":"source","type":"06850d430d851a70","optional":false},{"name":"undo","type":"9d072fa28c222c03","optional":false},{"name":"version","type":"f88f1b7b6bb733f6","optional":false}],"indices":[]},
+    "f1f9fc8522454c21": {"kind":"literal","value":"save-view"},
+    "f46dd5043ec232dc": {"kind":"literal","value":"precipitation"},
+    "f6d68a9e6b593b10": {"kind":"array","element":"0f528cbefd28c148"},
+    "f88f1b7b6bb733f6": {"kind":"literal","value":1},
+    "fe9b0b6938b3a2ad": {"kind":"literal","value":"24h"}
+  }
 }

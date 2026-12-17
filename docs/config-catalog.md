@@ -223,6 +223,29 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-agent-tool-presentation -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-agri-dashboard -->
+<a id="deepseek-aidsh-agri-dashboard"></a>
+
+## `@deepseek-ai/dsh-agri-dashboard`
+
+- `inject`: `agents` · `sessionProjections`
+- `source`: [`packages/session/agri-dashboard/src/index.ts:286`](../packages/session/agri-dashboard/src/index.ts)
+
+```ts config-catalog
+/** Deployment configuration. */
+export interface Config {
+  /** Maximum number of prior views retained by future changes. */
+  maxUndoDepth?: number
+  /** Base URL of the agricultural weather FastAPI service for direct standalone queries. */
+  serviceBaseUrl?: string
+  /** HTTP request timeout in milliseconds for direct agricultural service queries. */
+  requestTimeoutMs?: number
+  /** Optional Bearer token for authenticated internal workbench sessions. */
+  authToken?: string
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-agri-dashboard -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-api-gateway -->
 <a id="deepseek-aidsh-api-gateway"></a>
 
@@ -714,6 +737,33 @@ export interface ContextMenuConfig {
 }
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-client-ui-context-menu -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-client-ui-layout -->
+<a id="deepseek-aidsh-client-ui-layout"></a>
+
+## `@deepseek-ai/dsh-client-ui-layout`
+
+- `refs`: `Volatile` (`@deepseek-ai/cordis`)
+- `source`: [`packages/client/ui-layout/src/index.ts:9`](../packages/client/ui-layout/src/index.ts)
+
+```ts config-catalog
+/** Validated layout configuration synced to the browser. */
+export type Config = LayoutConfig
+
+/** Validated layout plugin configuration synced to the browser. */
+export interface LayoutConfig {
+  /** Default column placement for the secondary panel when no browser-local override is saved. */
+  rightbarPosition: Volatile<RightbarPosition>
+}
+
+/**
+ * Column placement for the secondary panel (`rightbar` slot).
+ * - `'right'`: left sidebar | conversation (center) | side panel (right).
+ * - `'center'`: left sidebar | side panel (middle) | conversation (right).
+ */
+export type RightbarPosition = 'right' | 'center'
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-client-ui-layout -->
 
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-client-ui-office-frame-forwarding -->
 <a id="deepseek-aidsh-client-ui-office-frame-forwarding"></a>
@@ -1931,6 +1981,54 @@ export interface Config {
 }
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-experimental-subagent-oar -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-experimental-tool-agri-service -->
+<a id="deepseek-aidsh-experimental-tool-agri-service"></a>
+
+## `@deepseek-ai/dsh-experimental-tool-agri-service`
+
+- `inject`: `tools` · `agriDashboard`
+- `source`: [`packages/experimental/tool-agri-service/src/index.ts:40`](../packages/experimental/tool-agri-service/src/index.ts)
+
+```ts config-catalog
+/** Deployment configuration for the agricultural-weather tools. */
+export interface Config {
+  /** Base URL of the FastAPI business service. */
+  baseUrl?: string
+  /** Deadline for each HTTP request. */
+  requestTimeoutMs?: number
+  /** Maximum rows persisted in one analysis presentation. */
+  maxAnalysisRows?: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-experimental-tool-agri-service -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-experimental-tool-rag-search -->
+<a id="deepseek-aidsh-experimental-tool-rag-search"></a>
+
+## `@deepseek-ai/dsh-experimental-tool-rag-search`
+
+- `inject`: `tools`
+- `source`: [`packages/experimental/tool-rag-search/src/index.ts:39`](../packages/experimental/tool-rag-search/src/index.ts)
+
+```ts config-catalog
+/** Deployment configuration for the RAG Tool and its HTTP client. */
+export interface Config {
+  /** Base URL of the FastAPI retrieval service. */
+  baseUrl?: string
+  /** Evidence count used when the model omits `top_k`; accepted values are 5 through 8. */
+  defaultTopK?: number
+  /** Deadline in milliseconds for one HTTP attempt. */
+  requestTimeoutMs?: number
+  /** Cooperative timeout budget in milliseconds for the complete Tool call. */
+  timeoutMs?: number
+  /** Retries after a network fault, per-attempt timeout, or HTTP 500. */
+  retryCount?: number
+  /** Maximum response body bytes accepted before JSON parsing. */
+  maxResponseBytes?: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-experimental-tool-rag-search -->
 
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-experimental-tool-subagent-oar -->
 <a id="deepseek-aidsh-experimental-tool-subagent-oar"></a>
@@ -6361,6 +6459,7 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 | `@deepseek-ai/dsh-client-ui-action-cards` | — | [`packages/client/ui-action-cards/src/index.ts`](../packages/client/ui-action-cards/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-agent-preset` | — | [`packages/client/ui-agent-preset/src/index.ts`](../packages/client/ui-agent-preset/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-agent-team` | — | [`packages/client/ui-agent-team/src/index.ts`](../packages/client/ui-agent-team/src/index.ts) |
+| `@deepseek-ai/dsh-client-ui-agri-scene` | — | [`packages/client/ui-agri-scene/src/index.ts`](../packages/client/ui-agri-scene/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-approval` | — | [`packages/client/ui-approval/src/index.ts`](../packages/client/ui-approval/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-attachment` | — | [`packages/client/ui-attachment/src/index.ts`](../packages/client/ui-attachment/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-brand-official` | — | [`packages/client/ui-brand-official/src/index.ts`](../packages/client/ui-brand-official/src/index.ts) |
@@ -6383,7 +6482,6 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 | `@deepseek-ai/dsh-client-ui-im-connector` | `imConnector` | [`packages/experimental/client-ui-im-connector/src/index.ts`](../packages/experimental/client-ui-im-connector/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-input-trigger` | — | [`packages/client/ui-input-trigger/src/index.ts`](../packages/client/ui-input-trigger/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-jobs` | — | [`packages/client/ui-jobs/src/index.ts`](../packages/client/ui-jobs/src/index.ts) |
-| `@deepseek-ai/dsh-client-ui-layout` | — | [`packages/client/ui-layout/src/index.ts`](../packages/client/ui-layout/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-message-feedback` | — | [`packages/client/ui-message-feedback/src/index.ts`](../packages/client/ui-message-feedback/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-model-selection` | — | [`packages/client/ui-model-selection/src/index.ts`](../packages/client/ui-model-selection/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-open-in-app` | — | [`packages/client/ui-open-in-app/src/index.ts`](../packages/client/ui-open-in-app/src/index.ts) |
