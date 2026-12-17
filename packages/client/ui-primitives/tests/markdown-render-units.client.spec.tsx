@@ -8,7 +8,7 @@ import { StrictMode } from 'react'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type * as Md from 'mdast'
-import { MarkdownDelegateProvider } from '../src/index.ts'
+import { MarkdownDelegateProvider } from '../src/client/index.ts'
 import { MarkdownText } from './markdown-test-components.tsx'
 import { markdownLabels } from './labels.client.ts'
 import {

@@ -54,6 +54,7 @@ import {
 import { CaseToolRow } from './CaseToolRow.tsx'
 import { RiskMapToolCard, type RiskMapToolCardInjected } from './RiskMapToolCard.tsx'
 import { SceneTitle } from './SceneTitle.tsx'
+import { ShellHeaderBar } from './ShellHeaderBar.tsx'
 import {
   KnowledgeSourcePanel,
   renderKnowledgeCitations,
@@ -70,15 +71,17 @@ import {
 } from './definition.tsx'
 import { AgriWorkbenchPage, type AgriWorkbenchInjected } from './workbench/AgriWorkbenchPage.tsx'
 import { AgriWorkbenchIcon } from './workbench/AgriWorkbenchIcon.tsx'
+import { GrowthMonitorPage, type GrowthInjected } from './workbench/growth/GrowthMonitorPage.tsx'
+import { DisasterAssessPage } from './workbench/disaster/DisasterAssessPage.tsx'
+import type { DisasterInjected } from './workbench/disaster/types.ts'
+import type { MonitorActions } from './workbench/growth/monitor.ts'
 import { BusinessConfigPage, type BusinessConfigInjected } from './workbench/BusinessConfigPage.tsx'
 import {
   BusinessConfigIcon,
   DisasterAssessIcon,
-  DisasterAssessPage,
   FarmingGuideIcon,
   FarmingGuidePage,
   GrowthMonitorIcon,
-  GrowthMonitorPage,
 } from './workbench/ModuleShellPlaceholder.tsx'
 import { ProductWorkbenchIcon } from './workbench/products/ProductWorkbenchIcon.tsx'
 import { ProductWorkbenchPage, type ProductWorkbenchInjected } from './workbench/products/ProductWorkbenchPage.tsx'
@@ -131,6 +134,15 @@ export function apply(ctx: ClientContext): void {
   let disposed = false
   let scheduled = false
   let pendingOpen: SessionId | undefined
+  let lastModuleKind: string = WEATHER_BOARD_KIND
+  const BUSINESS_MODULE_KINDS = new Set<string>([
+    WEATHER_BOARD_KIND,
+    GROWTH_MONITOR_KIND,
+    DISASTER_ASSESS_KIND,
+    FARMING_GUIDE_KIND,
+    SERVICE_PRODUCTS_KIND,
+    BUSINESS_CONFIG_KIND,
+  ])
   const scheduleOpen = (sessionId: SessionId): void => {
     pendingOpen = sessionId
     if (scheduled) return
@@ -230,6 +242,7 @@ export function apply(ctx: ClientContext): void {
   let triggersAvailable = false
 
   const openTargetInCenter = (module: AgriModuleId, targetId?: string, subKey?: string): void => {
+    lastModuleKind = moduleToTabKind(module)
     ctx.layout.selectPanel(null)
     if (module === 'products') {
       ctx.sidebarRight.openTab(SERVICE_PRODUCTS_KIND, {
@@ -238,6 +251,12 @@ export function apply(ctx: ClientContext): void {
           ...(targetId === undefined ? {} : { productId: targetId }),
           ...(subKey === undefined ? {} : { sectionCode: subKey }),
         },
+      })
+      return
+    }
+    if (module === 'growth') {
+      ctx.sidebarRight.openTab(GROWTH_MONITOR_KIND, {
+        params: { ...(targetId ? { plotId: targetId } : {}), ...(subKey ? { subTab: subKey } : {}) },
       })
       return
     }
@@ -320,7 +339,7 @@ export function apply(ctx: ClientContext): void {
     const frozen = buildSubmitSnapshotFromFocus(focus, workbench.audience, String(request.sessionId))
     if (frozen === null) return baseText
     await bridge.pinContext(snapshotToPinnedContext(frozen))
-    return `${serializeAgriEntitySnapshot(frozen)}\n${baseText}`
+    return `${baseText}\n${serializeAgriEntitySnapshot(frozen)}`
   })
 
   const bridgeFor = (sessionId: SessionId): WorkbenchSessionBridge => {
@@ -429,6 +448,7 @@ export function apply(ctx: ClientContext): void {
     const conversation = actx?.get('conversation', false)
     const binding = ctx.sessions.binding(sessionId)
     if (actx === undefined || conversation === undefined) return
+    ctx.layout.openAiDrawer?.()
     const refInsert = entityRegistry.createReference({
       ...snapshotInput,
       sessionId: String(sessionId),
@@ -600,6 +620,7 @@ export function apply(ctx: ClientContext): void {
   registerToolview('search_agrometeorological_knowledge', 'row.weatherTitle')
 
   const openCenterModule = (kind: string): void => {
+    if (BUSINESS_MODULE_KINDS.has(kind)) lastModuleKind = kind
     ctx.layout.selectPanel(null)
     if (ctx.sidebarRight.mounted.getSnapshot() !== undefined) {
       ctx.sidebarRight.openTab(kind)
@@ -667,7 +688,12 @@ export function apply(ctx: ClientContext): void {
         unwrapRemote(await ctx.remote.agriDashboard.submitQaFeedback(taskId, rating, comment)),
       createQaManualTicket: async (query, riskCategory, taskId) =>
         unwrapRemote(await ctx.remote.agriDashboard.createQaManualTicket(query, riskCategory, taskId)),
-      ...(conversation === undefined ? {} : { sendPrompt: (text: string) => conversation.send(text) }),
+      ...(conversation === undefined ? {} : {
+        sendPrompt: (text: string) => {
+          ctx.layout.openAiDrawer?.()
+          return conversation.send(text)
+        },
+      }),
     }
   }
 
@@ -786,7 +812,12 @@ export function apply(ctx: ClientContext): void {
     const bridge = bridgeFor(sessionId)
     return {
       controller: storeFor(sessionId),
-      ...(conversation === undefined ? {} : { sendPrompt: text => conversation.send(text) }),
+      ...(conversation === undefined ? {} : {
+        sendPrompt: (text: string) => {
+          ctx.layout.openAiDrawer?.()
+          return conversation.send(text)
+        },
+      }),
       reportFocus: (focus) => { bridge.reportFocus(focus) },
       listForecastGrids: async productCode => unwrapRemote(await ctx.remote.agriDashboard.listForecastGrids(productCode)),
       fetchGridOverlay: async (gridId, validTime, timeIndex) =>
@@ -802,6 +833,8 @@ export function apply(ctx: ClientContext): void {
         unwrapRemote(await ctx.remote.agriDashboard.fetchStationComparison([...stationIds], windowHours)),
       fetchPlotForecast: async (plotId: string, hours?: number, sourcePreference?: 'auto' | 'grid_forecast' | 'mock') =>
         unwrapRemote(await ctx.remote.agriDashboard.fetchPlotForecast(plotId, hours, sourcePreference)),
+      fetchClimateAvailability: async stationId => unwrapRemote(await ctx.remote.agriDashboard.fetchClimateAvailability(stationId)),
+      fetchClimateComparison: async query => unwrapRemote(await ctx.remote.agriDashboard.fetchClimateComparison(query)),
       fetchWeatherWarnings: async (areaCode?: string) =>
         unwrapRemote(await ctx.remote.agriDashboard.fetchWeatherWarnings(areaCode)),
       updatePlotStationRelation: async (plotId: string, primaryStationId: string, status?: 'confirmed' | 'pending') =>
@@ -849,7 +882,88 @@ export function apply(ctx: ClientContext): void {
   }
   ctx.provide('chatMarkdownInlineText', inlineCitations)
 
+  const monitorActions: MonitorActions = {
+    fetchGrowthMonitor: async (day, template) => unwrapRemote(await ctx.remote.agriDashboard.fetchGrowthMonitor(day, template)),
+    saveGrowthMonitor: async (version, action) => unwrapRemote(await ctx.remote.agriDashboard.saveGrowthMonitor(version, action)),
+  }
+  const growthInject = (sessionId: SessionId): GrowthInjected => {
+    const scope = ctx.get('sessions', false)?.scope(sessionId)
+    const input = scope?.get('conversation', false)?.input
+    const binding = ctx.get('sessions', false)?.binding(sessionId)
+    return {
+      ...(binding && input?.requestDraftInitialization ? {
+        draft: (prompt: string) => {
+          ctx.layout.openAiDrawer?.()
+          input.requestDraftInitialization(binding, { prompt, whenDraftExists: 'append' })
+        },
+      } : {}),
+      ...monitorActions,
+      fetchGrowthWeatherSeries: async query => unwrapRemote(await ctx.remote.agriDashboard.fetchGrowthWeatherSeries(query)),
+      fetchGrowthFloweringAnalysis: async query => unwrapRemote(await ctx.remote.agriDashboard.fetchGrowthFloweringAnalysis(query)),
+      fetchCatalog: async () => unwrapRemote(await ctx.remote.agriDashboard.fetchCatalog()),
+      reportFocus: focus => { bridgeFor(sessionId).reportFocus(focus) },
+      weather: id => { openTargetInCenter('weather', id) },
+      disaster: params => { ctx.sidebarRight.openTab(DISASTER_ASSESS_KIND, { params }) },
+    }
+  }
+  const disasterInject = (sessionId: SessionId): DisasterInjected => {
+    const scope = ctx.get('sessions', false)?.scope(sessionId)
+    const input = scope?.get('conversation', false)?.input
+    const binding = ctx.get('sessions', false)?.binding(sessionId)
+    return {
+      fetchCatalog: async () => unwrapRemote(await ctx.remote.agriDashboard.fetchCatalog()),
+      fetchWeatherWarnings: async (areaCode?: string, scenarioId?: string) =>
+        unwrapRemote(await ctx.remote.agriDashboard.fetchWeatherWarnings(areaCode, scenarioId)),
+      listRiskScenarios: async () => unwrapRemote(await ctx.remote.agriDashboard.listRiskScenarios()),
+      ...(binding && input?.requestDraftInitialization ? {
+        draftPrompt: (prompt: string) => {
+          ctx.layout.openAiDrawer?.()
+          input.requestDraftInitialization(binding, { prompt, whenDraftExists: 'append' })
+        },
+      } : {}),
+      runRiskScan: async request => unwrapRemote(await ctx.remote.agriDashboard.runRiskScan(request)),
+      listRiskScans: async query => unwrapRemote(await ctx.remote.agriDashboard.listRiskScans(query)),
+      getRiskScan: async scanId => unwrapRemote(await ctx.remote.agriDashboard.getRiskScan(scanId)),
+      retryRiskScanFailed: async (scanId, request) => unwrapRemote(await ctx.remote.agriDashboard.retryRiskScanFailed(scanId, request)),
+      listRiskAssessments: async query => unwrapRemote(await ctx.remote.agriDashboard.listRiskAssessments(query)),
+      getRiskAssessment: async assessmentId => unwrapRemote(await ctx.remote.agriDashboard.getRiskAssessment(assessmentId)),
+      reviewRiskAssessment: async (assessmentId, request) => unwrapRemote(await ctx.remote.agriDashboard.reviewRiskAssessment(assessmentId, request)),
+      exportRiskThematicMap: async (title, region, hours) => {
+        const artifact = unwrapRemote(await ctx.remote.agriDashboard.renderThematicMap(
+          'official_report',
+          undefined,
+          title,
+          undefined,
+          region,
+          'risk_distribution',
+          undefined,
+          hours,
+        ))
+        return unwrapRemote(await ctx.remote.agriDashboard.fetchThematicMapImage(artifact.artifactId))
+      },
+      reportFocus: focus => { bridgeFor(sessionId).reportFocus(focus) },
+      openGrowth: params => { ctx.sidebarRight.openTab(GROWTH_MONITOR_KIND, { params }) },
+      openFarming: params => { ctx.sidebarRight.openTab(FARMING_GUIDE_KIND, { params }) },
+      openProducts: productId => {
+        if (productId) openServiceProduct(productId)
+        else openTargetInCenter('products')
+      },
+      createDisasterEvent: async request => unwrapRemote(await ctx.remote.agriDashboard.createDisasterEvent(request)),
+      listDisasterEvents: async query => unwrapRemote(await ctx.remote.agriDashboard.listDisasterEvents(query)),
+      getDisasterEvent: async eventId => unwrapRemote(await ctx.remote.agriDashboard.getDisasterEvent(eventId)),
+      updateDisasterEvent: async (eventId, patch) => unwrapRemote(await ctx.remote.agriDashboard.updateDisasterEvent(eventId, patch)),
+      upsertDisasterEventPlot: async (eventId, plotId, request) =>
+        unwrapRemote(await ctx.remote.agriDashboard.upsertDisasterEventPlot(eventId, plotId, request)),
+      deleteDisasterEventPlot: async (eventId, plotId) =>
+        unwrapRemote(await ctx.remote.agriDashboard.deleteDisasterEventPlot(eventId, plotId)),
+      draftDisasterEventImpact: async (eventId, request) =>
+        unwrapRemote(await ctx.remote.agriDashboard.draftDisasterEventImpact(eventId, request)),
+      submitDisasterEventProduct: async (eventId, request) =>
+        unwrapRemote(await ctx.remote.agriDashboard.submitDisasterEventProduct(eventId, request)),
+    }
+  }
   const businessConfigInject = (): BusinessConfigInjected => ({
+    ...monitorActions,
     listKnowledgeDocuments: async query =>
       unwrapRemote(await ctx.remote.agriDashboard.listKnowledgeDocuments(query)),
     uploadKnowledgeDocument: async request =>
@@ -898,6 +1012,10 @@ export function apply(ctx: ClientContext): void {
       unwrapRemote(await ctx.remote.agriDashboard.listRiskRules(hazard)),
     createRiskRule: async payload =>
       unwrapRemote(await ctx.remote.agriDashboard.createRiskRule(payload)),
+    createRiskRuleVersion: async (ruleId, payload) =>
+      unwrapRemote(await ctx.remote.agriDashboard.createRiskRuleVersion(ruleId, payload)),
+    activateRiskRuleVersion: async (ruleId, version, request) =>
+      unwrapRemote(await ctx.remote.agriDashboard.activateRiskRuleVersion(ruleId, version, request)),
     patchRiskRuleEnabled: async (ruleId: string, enabled: boolean) =>
       unwrapRemote(await ctx.remote.agriDashboard.patchRiskRuleEnabled(ruleId, enabled)),
     updateRiskRule: async (ruleId: string, patch) =>
@@ -965,6 +1083,7 @@ export function apply(ctx: ClientContext): void {
           },
         })
         if (conversation !== undefined) {
+          ctx.layout.openAiDrawer?.()
           await conversation.send(prompt)
         }
       },
@@ -992,8 +1111,8 @@ export function apply(ctx: ClientContext): void {
   }
 
   ctx.slots.inject('sidebar.right.pane.tab', function* () {
-    yield ctx.slots.register({ name: 'sidebar.right.pane.tab', key: GROWTH_MONITOR_TAB_ID, locale: NS }, GrowthMonitorPage)
-    yield ctx.slots.register({ name: 'sidebar.right.pane.tab', key: DISASTER_ASSESS_TAB_ID, locale: NS }, DisasterAssessPage)
+    yield ctx.slots.register({ name: 'sidebar.right.pane.tab', key: GROWTH_MONITOR_TAB_ID, locale: NS, inject: growthInject }, GrowthMonitorPage)
+    yield ctx.slots.register({ name: 'sidebar.right.pane.tab', key: DISASTER_ASSESS_TAB_ID, locale: NS, inject: disasterInject }, DisasterAssessPage)
     yield ctx.slots.register({ name: 'sidebar.right.pane.tab', key: FARMING_GUIDE_TAB_ID, locale: NS }, FarmingGuidePage)
     yield ctx.slots.register({ name: 'sidebar.right.pane.tab', key: SERVICE_PRODUCTS_TAB_ID, locale: NS, inject: productWorkbenchInject }, ProductWorkbenchPage)
     yield ctx.slots.register({ name: 'sidebar.right.pane.tab', key: BUSINESS_CONFIG_TAB_ID, locale: NS, inject: businessConfigInject }, BusinessConfigPage)
@@ -1009,6 +1128,11 @@ export function apply(ctx: ClientContext): void {
       yield ctx.slots.register({ name: 'sidebar.right.pane.tab.title', key }, SceneTitle)
     }
   })
+
+  ctx.slots.inject('shell.header', () => ctx.slots.register({
+    name: 'shell.header',
+    locale: NS,
+  }, ShellHeaderBar))
 
   // Six primary business launchers ordered above system entries (plugins=0, schedules=10).
   const registerCenterLauncher = (
@@ -1057,4 +1181,46 @@ export function apply(ctx: ClientContext): void {
   registerCenterLauncher(AGRI_FARMING_GUIDE_PANEL_ID, FARMING_GUIDE_KIND, -30, () => t('module.farmingGuide.navTitle'), FarmingGuideIcon)
   registerCenterLauncher(AGRI_PRODUCTS_PANEL_ID, SERVICE_PRODUCTS_KIND, -20, () => t('products.navTitle'), ProductWorkbenchIcon)
   registerCenterLauncher(AGRI_BUSINESS_CONFIG_PANEL_ID, BUSINESS_CONFIG_KIND, -10, () => t('config.navTitle'), BusinessConfigIcon)
+
+  // In business-first ('main') mode, keep a business module visible in the main
+  // workspace on initial load and whenever a new session starts without one.
+  ctx.effect(() => {
+    const positionSource = (ctx.layout as Partial<typeof ctx.layout>).rightbarPosition
+    if (positionSource === undefined) return () => {}
+    let autoOpenScheduled = false
+    const ensureMainBusinessTab = (): void => {
+      const activeKind = ctx.sidebarRight.activeTab.getSnapshot()?.kind
+      if (activeKind !== undefined && BUSINESS_MODULE_KINDS.has(activeKind)) {
+        lastModuleKind = activeKind
+      }
+      if (positionSource.getSnapshot() !== 'main') return
+      const mountedSession = ctx.sidebarRight.mounted.getSnapshot()
+      if (mountedSession === undefined) return
+      const sessionTabs = ctx.sidebarRight.openTabs.getSnapshot().filter(tab => tab.sessionId === mountedSession)
+      if (sessionTabs.some(tab => tab.kind !== 'guide')) return
+      if (autoOpenScheduled) return
+      autoOpenScheduled = true
+      queueMicrotask(() => {
+        autoOpenScheduled = false
+        if (disposed) return
+        if (positionSource.getSnapshot() !== 'main') return
+        const currentSession = ctx.sidebarRight.mounted.getSnapshot()
+        if (currentSession === undefined) return
+        const currentTabs = ctx.sidebarRight.openTabs.getSnapshot().filter(tab => tab.sessionId === currentSession)
+        if (currentTabs.some(tab => tab.kind !== 'guide')) return
+        ctx.sidebarRight.openTab(lastModuleKind)
+      })
+    }
+    const unsubMounted = ctx.sidebarRight.mounted.subscribe(ensureMainBusinessTab)
+    const unsubTabs = ctx.sidebarRight.openTabs.subscribe(ensureMainBusinessTab)
+    const unsubActive = ctx.sidebarRight.activeTab.subscribe(ensureMainBusinessTab)
+    const unsubPosition = positionSource.subscribe(ensureMainBusinessTab)
+    ensureMainBusinessTab()
+    return () => {
+      unsubMounted()
+      unsubTabs()
+      unsubActive()
+      unsubPosition()
+    }
+  }, 'ui-agri-scene: main-mode default business tab')
 }

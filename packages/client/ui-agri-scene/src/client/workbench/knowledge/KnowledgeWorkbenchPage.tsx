@@ -42,6 +42,8 @@ export function KnowledgeWorkbenchPage({
   rollbackKnowledgeIndexRelease,
   listRiskRules,
   createRiskRule,
+  createRiskRuleVersion,
+  activateRiskRuleVersion,
   patchRiskRuleEnabled,
   updateRiskRule,
   replayRiskRule,
@@ -108,6 +110,8 @@ export function KnowledgeWorkbenchPage({
           t={t}
           listRiskRules={listRiskRules}
           createRiskRule={createRiskRule}
+          createRiskRuleVersion={createRiskRuleVersion}
+          activateRiskRuleVersion={activateRiskRuleVersion}
           patchRiskRuleEnabled={patchRiskRuleEnabled}
           updateRiskRule={updateRiskRule}
           replayRiskRule={replayRiskRule}

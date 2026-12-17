@@ -6,6 +6,7 @@
 import type { SidebarRightTabDefinition } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import type { MainPanelId } from '@deepseek-ai/dsh-client-ui-layout/client'
 import type { TranslateNS } from '@deepseek-ai/dsh-client-locale/client'
+import type { AgriPlotId } from '@deepseek-ai/dsh-agri-dashboard/client'
 import type {} from './locales.ts'
 
 /** Left-sidebar launcher id for module 1: weather dashboard. */
@@ -90,6 +91,9 @@ export interface WeatherBoardTabParams {
   readonly mode?: 'observations' | 'forecast' | 'comparison'
   readonly plotId?: string
   readonly stationId?: string
+  /** Explicit daily comparison dates supplied by another module; passed together. */
+  readonly startDate?: string
+  readonly endDate?: string
 }
 
 /** Deep-link navigation parameters accepted by module 2 (growth stage monitoring). */
@@ -104,6 +108,11 @@ export interface DisasterAssessTabParams {
   readonly subTab?: string
   readonly assessmentId?: string
   readonly eventId?: string
+  readonly plotId?: AgriPlotId
+  readonly stageCode?: string
+  readonly startDay?: string
+  readonly endDay?: string
+  readonly simulated?: boolean
 }
 
 /** Deep-link navigation parameters accepted by module 4 (farming operation guidance). */
@@ -181,6 +190,7 @@ export function sceneTabDefinition(t: TranslateNS<'scene'>): SidebarRightTabDefi
     kind: SCENE_KIND,
     priority: 'extension',
     keepMounted: true,
+    primaryNavigation: true,
     title: () => t('workbench.navTitle'),
     guide: [{
       id: 'default',
@@ -218,6 +228,7 @@ export function agriBusinessTabDefinitions(t: TranslateNS<'scene'>): readonly Si
       kind: GROWTH_MONITOR_KIND,
       priority: 'extension',
       keepMounted: true,
+      primaryNavigation: true,
       title: () => t('module.growthMonitor.navTitle'),
     },
     {
@@ -225,6 +236,7 @@ export function agriBusinessTabDefinitions(t: TranslateNS<'scene'>): readonly Si
       kind: DISASTER_ASSESS_KIND,
       priority: 'extension',
       keepMounted: true,
+      primaryNavigation: true,
       title: () => t('module.disasterAssess.navTitle'),
     },
     {
@@ -232,6 +244,7 @@ export function agriBusinessTabDefinitions(t: TranslateNS<'scene'>): readonly Si
       kind: FARMING_GUIDE_KIND,
       priority: 'extension',
       keepMounted: true,
+      primaryNavigation: true,
       title: () => t('module.farmingGuide.navTitle'),
     },
     {
@@ -239,6 +252,7 @@ export function agriBusinessTabDefinitions(t: TranslateNS<'scene'>): readonly Si
       kind: SERVICE_PRODUCTS_KIND,
       priority: 'extension',
       keepMounted: true,
+      primaryNavigation: true,
       title: () => t('products.navTitle'),
     },
     {
@@ -246,6 +260,7 @@ export function agriBusinessTabDefinitions(t: TranslateNS<'scene'>): readonly Si
       kind: BUSINESS_CONFIG_KIND,
       priority: 'extension',
       keepMounted: true,
+      primaryNavigation: true,
       title: () => t('config.navTitle'),
     },
   ]

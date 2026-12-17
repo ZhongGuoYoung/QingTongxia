@@ -3,9 +3,9 @@
   flex-direction: column;
   gap: 6px;
   padding: 6px 10px;
-  border-radius: var(--dsw-radius-md, 10px);
-  border: 1px solid var(--dsw-alias-border-l3, rgba(0, 0, 0, 0.08));
-  background: var(--dsw-alias-bg-module-platform, rgba(0, 0, 0, 0.02));
+  border-radius: var(--dsw-radius-md);
+  border: 0.5px solid var(--dsw-alias-border-l3);
+  background: var(--dsw-alias-bg-module-platform);
   font-size: 12px;
 }
 
@@ -31,15 +31,16 @@
   gap: 6px;
   padding: 2px 8px;
   border-radius: 999px;
-  border: 1px solid var(--dsw-alias-border-l3, rgba(0, 0, 0, 0.12));
-  background: var(--dsw-alias-bg-base, #fff);
-  color: var(--dsw-alias-label-primary, #1f2937);
+  border: 0.5px solid var(--dsw-alias-border-l3);
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
   max-width: 100%;
+  corner-shape: round;
 }
 
 .pillLocked {
-  border-color: var(--dsw-alias-brand-primary, #2563eb);
-  background: rgba(37, 99, 235, 0.08);
+  border-color: var(--dsw-alias-brand-primary);
+  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 8%, transparent);
 }
 
 .pillCandidate {
@@ -64,24 +65,31 @@
   opacity: 0.85;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .pillBtn:hover {
   opacity: 1;
   text-decoration: underline;
 }
+}
 
 .switchBtn {
-  border: 1px dashed var(--dsw-alias-border-l3, rgba(0, 0, 0, 0.2));
+  border: 1px dashed var(--dsw-alias-border-l3);
   background: transparent;
-  color: var(--dsw-alias-label-secondary, #4b5563);
+  color: var(--dsw-alias-label-secondary);
   border-radius: 999px;
   padding: 2px 8px;
   font-size: 11px;
   cursor: pointer;
+  corner-shape: round;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .switchBtn:hover {
-  background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, 0.05));
-  color: var(--dsw-alias-label-primary, #1f2937);
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+}
 }
 
 .audienceGroup {
@@ -90,23 +98,25 @@
   gap: 2px;
   padding: 2px;
   border-radius: 999px;
-  background: var(--dsw-alias-bg-base, #fff);
-  border: 1px solid var(--dsw-alias-border-l3, rgba(0, 0, 0, 0.1));
+  background: var(--dsw-alias-bg-base);
+  border: 0.5px solid var(--dsw-alias-border-l3);
+  corner-shape: round;
 }
 
 .audienceBtn {
   border: none;
   background: transparent;
-  color: var(--dsw-alias-label-secondary, #4b5563);
+  color: var(--dsw-alias-label-secondary);
   border-radius: 999px;
   padding: 2px 8px;
   font-size: 11px;
   cursor: pointer;
+  corner-shape: round;
 }
 
 .audienceBtn[aria-pressed='true'] {
-  background: var(--dsw-alias-brand-primary, #2563eb);
-  color: #fff;
+  background: var(--dsw-alias-brand-primary);
+  color: var(--dsw-alias-label-on-color);
   font-weight: 500;
 }
 
@@ -118,16 +128,19 @@
 }
 
 .quickChip {
-  border: 1px solid var(--dsw-alias-border-l3, rgba(0, 0, 0, 0.1));
-  background: var(--dsw-alias-bg-base, #fff);
-  color: var(--dsw-alias-label-secondary, #374151);
-  border-radius: 6px;
+  border: 0.5px solid var(--dsw-alias-border-l3);
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-secondary);
+  border-radius: var(--dsw-radius-sm);
   padding: 2px 8px;
   font-size: 11px;
   cursor: pointer;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .quickChip:hover {
-  border-color: var(--dsw-alias-brand-primary, #2563eb);
-  color: var(--dsw-alias-label-primary, #111827);
+  border-color: var(--dsw-alias-brand-primary);
+  color: var(--dsw-alias-label-primary);
+}
 }

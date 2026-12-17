@@ -10,10 +10,9 @@ import type {
 import { zh, type SceneKey } from '../src/client/locales.ts'
 import { BusinessConfigPage, type BusinessConfigPageProps } from '../src/client/workbench/BusinessConfigPage.tsx'
 import {
-  DisasterAssessPage,
   FarmingGuidePage,
-  GrowthMonitorPage,
 } from '../src/client/workbench/ModuleShellPlaceholder.tsx'
+import { DisasterAssessPage } from '../src/client/workbench/disaster/DisasterAssessPage.tsx'
 import { ProductWorkbenchPage, type ProductWorkbenchInjected, type ProductWorkbenchPageProps } from '../src/client/workbench/products/ProductWorkbenchPage.tsx'
 
 const t = ((key: SceneKey): string => zh[key]) as BusinessConfigPageProps['t']
@@ -120,14 +119,11 @@ describe('Six agricultural center-pane business modules', () => {
     }
   })
 
-  it('renders standalone shells for growth monitoring, disaster assessment, and farming guidance', () => {
-    const { rerender } = render(<GrowthMonitorPage t={t} />)
-    expect(screen.getByRole('heading', { level: 1, name: '生育期监测' })).toBeTruthy()
-    expect(screen.getByText(zh['module.growthMonitor.scope'])).toBeTruthy()
-
-    rerender(<DisasterAssessPage t={t} />)
+  it('renders disaster monitoring workbench and standalone shell for farming guidance', () => {
+    const { rerender } = render(<DisasterAssessPage t={t} />)
     expect(screen.getByRole('heading', { level: 1, name: '灾害监测评估' })).toBeTruthy()
-    expect(screen.getByText(zh['module.disasterAssess.scope'])).toBeTruthy()
+    expect(screen.getByRole('tab', { name: '风险监测' }).getAttribute('aria-selected')).toBe('true')
+    expect(screen.getByRole('tab', { name: '灾情核实与评估' })).toBeTruthy()
 
     rerender(<FarmingGuidePage t={t} />)
     expect(screen.getByRole('heading', { level: 1, name: '农事作业指导' })).toBeTruthy()

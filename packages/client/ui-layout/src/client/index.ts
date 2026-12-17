@@ -101,6 +101,13 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
      */
     'rightbar': { kind: 'single'; scope: 'root'; owner: RightbarOwnerProps }
     /**
+     * Full-width top header above all three columns. Its rendered height
+     * reduces the columns' available height; empty content reserves no space.
+     * The occupant owns its height, visibility, and controls. It receives no
+     * Session binding and remains mounted across main-panel navigation.
+     */
+    'shell.header': { kind: 'single'; scope: 'root' }
+    /**
      * Full-width bottom content below all three columns. Its rendered height
      * reduces the columns' available height; empty content reserves no space.
      * The occupant owns its height, visibility, and controls. It receives no
@@ -153,6 +160,8 @@ export interface SidebarOwnerProps {
    * resize drag or a viewport change; a sidebar that sets its own width eases it on the same curve meanwhile.
    */
   animating: boolean
+  /** True when the layout is in `'main'` business-first mode with a floating AI drawer. */
+  aiDrawerMode?: boolean
 }
 
 /** Right column owner share: resolved normal geometry and opening eligibility. */
@@ -218,16 +227,21 @@ export function apply(ctx: ClientContext, config?: SyncedConfig<LayoutConfig>): 
       getSnapshot: () => instance.getSnapshot().layoutInfo.rightbarPosition,
       subscribe: listener => instance.subscribe(listener),
     }
+    const aiDrawerOpen: HostObservable<boolean> = {
+      getSnapshot: () => instance.getSnapshot().layoutInfo.aiDrawerOpen,
+      subscribe: listener => instance.subscribe(listener),
+    }
     const layout = new LayoutController(
       instance.actions,
       id => ctx.slots.entries('main').some(entry => entry.options.key === id),
       panelInfo,
       rightbarPosition,
       writeRightbarPosition,
+      aiDrawerOpen,
     )
     const stopConfigPosition = config?.rightbarPosition?.subscribe(() => {
       const next = config.rightbarPosition.get()
-      if (readRightbarPosition() === undefined && (next === 'right' || next === 'center')) {
+      if (readRightbarPosition() === undefined && (next === 'right' || next === 'center' || next === 'main')) {
         instance.actions.setRightbarPosition(next)
       }
     })
@@ -240,12 +254,20 @@ export function apply(ctx: ClientContext, config?: SyncedConfig<LayoutConfig>): 
         'sidebar': { kind: 'single', scope: 'root' },
         'main': { kind: 'keyed', scope: 'root' },
         'rightbar': { kind: 'single', scope: 'root' },
+        'shell.header': { kind: 'single', scope: 'root' },
         'shell.bottom': { kind: 'single', scope: 'root' },
         'shell.overlay': { kind: 'list', scope: 'root' },
         'shell.leading': { kind: 'single', scope: 'root' },
       },
       store,
-      inject: (): AppFrameInjected => ({ hooks: { foldedLandscape, sidebarOccupied } }),
+      inject: (): AppFrameInjected => ({
+        hooks: { foldedLandscape, sidebarOccupied },
+        aiDrawerLabels: () => ({
+          assistant: t('aiAssistant'),
+          open: t('openAiDrawer'),
+          close: t('closeAiDrawer'),
+        }),
+      }),
     }, AppFrame)
     const disposeSettingsRow = ctx.slots.inject('settings.general.item', () => ctx.slots.register({
       name: 'settings.general.item',

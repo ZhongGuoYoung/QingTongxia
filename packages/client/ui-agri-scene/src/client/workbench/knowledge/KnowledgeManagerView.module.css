@@ -129,6 +129,7 @@
   border-radius: 999px;
   background: var(--dsw-alias-bg-layer-2);
   overflow: hidden;
+  corner-shape: round;
 }
 
 .progressFill {
@@ -136,6 +137,7 @@
   border-radius: 999px;
   background: var(--dsw-alias-state-business-primary);
   transition: width 180ms ease;
+  corner-shape: round;
 }
 
 .progressFillError {

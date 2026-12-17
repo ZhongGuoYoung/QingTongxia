@@ -99,7 +99,12 @@ export function WorkbenchInputDock({
         { labelKey: 'collab.quickWeatherExplain', promptKey: 'collab.quickWeatherExplainPrompt' },
         { labelKey: 'collab.quickWeatherDraft', promptKey: 'collab.quickWeatherDraftPrompt' },
       ]
-      : []
+      : activeModule === 'growth'
+        ? [
+          { labelKey: 'growth.quick', promptKey: 'growth.prompt' },
+          { labelKey: 'growth.draft', promptKey: 'growth.draftPrompt' },
+        ]
+        : []
 
   return (
     <div className={css.dock} data-testid="agri-workbench-input-dock">

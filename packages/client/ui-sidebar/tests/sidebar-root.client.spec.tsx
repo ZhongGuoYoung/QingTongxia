@@ -775,3 +775,158 @@ it.each([false, true])('moves hidden sidebar focus only to an available opener (
   expect(document.activeElement).toBe(expected)
   if (hasOpener) expect(expected.hasAttribute('data-dsh-automatic-focus')).toBe(true)
 })
+
+describe('SidebarRoot aiDrawerMode', () => {
+  it('collapses sessions and new chat into the bottom drawer by default and expands on click', () => {
+    const startSession = vi.fn()
+    const openAiDrawer = vi.fn()
+    const renderSlot = ((key: string) => {
+      if (key === 'sidebar.workspaces') return <div data-testid="history-sessions">Recent sessions</div>
+      return null
+    }) as SidebarRootComponentProps['renderSlot']
+    const { container, rerender } = render(
+      <SidebarRoot
+        collapsed={false}
+        width={280}
+        drawer={false}
+        animating={false}
+        aiDrawerMode={true}
+        useSessions={neverHook}
+        useSessionStatus={useSessionStatus}
+        useSessionRetainInfo={neverHook}
+        usePanelInfo={usePanelInfo}
+        selectPanel={() => {}}
+        usePanels={selector => selector([])}
+        useEntryPins={selector => selector([])}
+        useEntryActions={selector => selector(false)}
+        setPinned={vi.fn()}
+        useShortcuts={selector => selector([])}
+        useContextMenu={contextMenuHook()}
+        {...responsiveHooks()}
+        {...themeHooks()}
+        useResource={useResource}
+        useWorkspaces={neverHook}
+        {...allowAllAccess}
+        startSession={startSession}
+        toggleSidebar={vi.fn()}
+        openAiDrawer={openAiDrawer}
+        trackEntryClick={vi.fn()}
+        t={t}
+        renderFactorySlot={() => null}
+        renderSlot={renderSlot}
+      />,
+    )
+
+    // Collapsed by default: top new-session button and history list are hidden.
+    expect(screen.queryByTestId('history-sessions')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'New session' })).toBeNull()
+
+    const toggle = container.querySelector('[data-sidebar-sessions-toggle]') as HTMLButtonElement
+    expect(toggle).not.toBeNull()
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+
+    // Expanding reveals both New session and historical sessions.
+    fireEvent.click(toggle)
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    expect(screen.getByTestId('history-sessions')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'New session' }))
+    expect(startSession).toHaveBeenCalledOnce()
+
+    // Collapsed rail renders a direct sparkle trigger for the AI drawer.
+    vi.useFakeTimers()
+    rerender(
+      <SidebarRoot
+        collapsed={true}
+        width={56}
+        drawer={false}
+        animating={false}
+        aiDrawerMode={true}
+        useSessions={neverHook}
+        useSessionStatus={useSessionStatus}
+        useSessionRetainInfo={neverHook}
+        usePanelInfo={usePanelInfo}
+        selectPanel={() => {}}
+        usePanels={selector => selector([])}
+        useEntryPins={selector => selector([])}
+        useEntryActions={selector => selector(false)}
+        setPinned={vi.fn()}
+        useShortcuts={selector => selector([])}
+        useContextMenu={contextMenuHook()}
+        {...responsiveHooks()}
+        {...themeHooks()}
+        useResource={useResource}
+        useWorkspaces={neverHook}
+        {...allowAllAccess}
+        startSession={startSession}
+        toggleSidebar={vi.fn()}
+        openAiDrawer={openAiDrawer}
+        trackEntryClick={vi.fn()}
+        t={t}
+        renderFactorySlot={() => null}
+        renderSlot={renderSlot}
+      />,
+    )
+    act(() => { vi.advanceTimersByTime(200) })
+    const railBtn = container.querySelector('[data-sidebar-sessions-rail]') as HTMLButtonElement
+    expect(railBtn).not.toBeNull()
+    fireEvent.click(railBtn)
+    expect(openAiDrawer).toHaveBeenCalledOnce()
+  })
+
+  it('omits top-left brand, hides plugins, enlarges icons, and separates business modules from system entries', () => {
+    const iconSizes: Array<{ id: string; size: number }> = []
+    const renderFactorySlot = ((name: string, props: { id?: string; size?: number }) => {
+      if (name === 'sidebar.panel.icon' && props.id !== undefined && props.size !== undefined) {
+        iconSizes.push({ id: props.id, size: props.size })
+      }
+      return null
+    }) as SidebarRootComponentProps['renderFactorySlot']
+    const panels: readonly SidebarPanelMetadata[] = [
+      { id: 'agri-workbench' as SidebarPanelMetadata['id'], order: -60, label: 'Weather' },
+      { id: 'plugins' as SidebarPanelMetadata['id'], order: 0, label: 'Plugins' },
+      { id: 'schedules' as SidebarPanelMetadata['id'], order: 10, label: 'Schedules' },
+    ]
+    render(
+      <SidebarRoot
+        collapsed={false}
+        width={280}
+        drawer={false}
+        animating={false}
+        aiDrawerMode={true}
+        useSessions={neverHook}
+        useSessionStatus={useSessionStatus}
+        useSessionRetainInfo={neverHook}
+        usePanelInfo={usePanelInfo}
+        selectPanel={() => {}}
+        usePanels={selector => selector(panels)}
+        useEntryPins={selector => selector([])}
+        useEntryActions={selector => selector(false)}
+        setPinned={vi.fn()}
+        useShortcuts={selector => selector([])}
+        useContextMenu={contextMenuHook()}
+        {...responsiveHooks()}
+        {...themeHooks()}
+        useResource={useResource}
+        useWorkspaces={neverHook}
+        {...allowAllAccess}
+        startSession={vi.fn()}
+        toggleSidebar={vi.fn()}
+        openAiDrawer={vi.fn()}
+        trackEntryClick={vi.fn()}
+        t={t}
+        renderFactorySlot={renderFactorySlot}
+        renderSlot={(() => null) as SidebarRootComponentProps['renderSlot']}
+      />,
+    )
+
+    expect(screen.queryByText('DSH Local Build')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Plugins' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Weather' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Schedules' })).toBeTruthy()
+    expect(screen.getByRole('separator')).toBeTruthy()
+    expect(iconSizes).toEqual([
+      { id: 'agri-workbench', size: 20 },
+      { id: 'schedules', size: 20 },
+    ])
+  })
+})

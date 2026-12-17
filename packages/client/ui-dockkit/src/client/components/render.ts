@@ -4,7 +4,7 @@
  */
 import type { PointerEvent as ReactPointerEvent, ReactNode, HTMLAttributes } from 'react'
 import type { DockLabels, TabMenuExtras, TabRenderer } from '../contract/adapter.ts'
-import type { PaneId, SplitId, TabId, TabRecord } from '../contract/types.ts'
+import type { PaneId, PaneNode, SplitId, TabId, TabRecord } from '../contract/types.ts'
 import type { DropTarget } from '../engine/geometry.ts'
 
 /** Why a pane's split control is disabled: the pane budget, or too little width for two halves. */
@@ -29,6 +29,10 @@ export interface PaneCallbacks {
   readonly canAddTab: (paneId: PaneId) => boolean
   /** Whether a tab may close via its close control, menu item, or middle click. */
   readonly canCloseTab: (tabId: TabId) => boolean
+  /** Hide the pane's tab strip completely (for host-managed primary navigation). */
+  readonly hideStrip?: ((paneId: PaneId) => boolean) | undefined
+  /** Filter which tabs appear as chips in a pane's strip; omitted renders `pane.tabs`. */
+  readonly stripTabs?: ((pane: PaneNode) => readonly TabId[]) | undefined
   /** Live drop preview, or `undefined` while nothing is being dragged. */
   readonly dropTarget: DropTarget | undefined
   /** Show both horizontal landing regions while a body split is being targeted. */

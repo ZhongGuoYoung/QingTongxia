@@ -1,0 +1,246 @@
+/* Shared desktop-first spatial workbench shell with task-adaptive resizable inspector and mobile sheet fallback. */
+
+.shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
+  font-size: 14px;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+
+:global([data-platform='darwin']) .topBar {
+  padding-top: max(6px, var(--dsh-frame-top-clearance, 0px));
+}
+
+.topBar {
+  position: relative;
+  z-index: 460;
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-height: 50px;
+  padding: 7px 14px;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+.workspaceBody {
+  position: relative;
+  flex: 1;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.primaryStage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--dsw-alias-bg-base);
+}
+
+.resizeHandle {
+  position: relative;
+  flex: none;
+  width: 7px;
+  margin-left: -3px;
+  margin-right: -3px;
+  z-index: 455;
+  cursor: col-resize;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+
+.resizeHandle::after {
+  content: '';
+  width: 2px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--dsw-alias-border-l3);
+  opacity: 0.55;
+  transition: opacity 150ms ease, background 150ms ease, height 150ms ease;
+  corner-shape: round;
+}
+
+@media (hover: hover) {
+  .resizeHandle:hover::after {
+    opacity: 1;
+    height: 56px;
+    background: var(--dsw-alias-brand-primary);
+  }
+}
+
+.resizeHandle:focus-visible {
+  outline: 2px solid var(--dsw-alias-brand-primary);
+  outline-offset: -2px;
+}
+
+.resizeHandleActive::after {
+  opacity: 1;
+  height: 72px;
+  background: var(--dsw-alias-brand-primary);
+}
+
+.inspectorPane {
+  position: relative;
+  z-index: 450;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-left: 0.5px solid var(--dsw-alias-border-l3);
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-primary);
+  overflow: hidden;
+}
+
+.inspectorHeader {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+.inspectorTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.inspectorTitleBlock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.inspectorTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--dsw-alias-label-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inspectorActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.inspectorCloseBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+@media (hover: hover) {
+  .inspectorCloseBtn:hover {
+    background: var(--dsw-alias-bg-layer-3);
+    color: var(--dsw-alias-label-primary);
+    border-color: var(--dsw-alias-border-l3);
+  }
+}
+
+.inspectorCloseBtn:focus-visible {
+  outline: 2px solid var(--dsw-alias-brand-primary);
+  outline-offset: 1px;
+}
+
+.inspectorControlsRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+}
+
+.inspectorBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px 14px 16px;
+  scrollbar-gutter: stable;
+}
+
+.bottomBar {
+  position: relative;
+  z-index: 460;
+  flex: none;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 12px;
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-1);
+  box-sizing: border-box;
+}
+
+.bottomBar > * {
+  width: 100%;
+}
+
+.mobileSheetDock {
+  position: absolute;
+  inset: auto 8px 8px;
+  z-index: 455;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.floatingOverlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 470;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resizeHandle::after,
+  .inspectorCloseBtn {
+    transition: none;
+  }
+}

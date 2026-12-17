@@ -12,6 +12,8 @@ export const zh = {
   'navigation.label': '导航',
   'panels.more': '更多',
   'version.copied': '版本号复制成功',
+  'sessions.drawerTitle': '历史会话与新对话',
+  'sessions.drawerToggle': '展开或收起历史会话与新对话',
 } satisfies Record<string, string>
 
 /** The sidebar namespace key union. */
@@ -29,6 +31,8 @@ export const en = {
   'navigation.label': 'Navigation',
   'panels.more': 'More',
   'version.copied': 'Version copied',
+  'sessions.drawerTitle': 'AI chats & history',
+  'sessions.drawerToggle': 'Toggle AI chats and history',
 } satisfies Record<SidebarKey, string>
 
 /** Japanese copy, checked against the English keys. */
@@ -43,6 +47,8 @@ export const ja = {
   'navigation.label': 'ナビゲーション',
   'panels.more': 'その他',
   'version.copied': 'バージョンをコピーしました',
+  'sessions.drawerTitle': 'AI チャットと履歴',
+  'sessions.drawerToggle': 'AI チャットと履歴を切り替え',
 } satisfies Record<keyof typeof en, string>
 
 /** Spanish dictionary, checked against the English keys. */
@@ -57,6 +63,8 @@ export const es = {
   'navigation.label': 'Navegación',
   'panels.more': 'Más',
   'version.copied': 'Versión copiada',
+  'sessions.drawerTitle': 'Chats e historial IA',
+  'sessions.drawerToggle': 'Mostrar u ocultar chats e historial IA',
 } satisfies Record<keyof typeof en, string>
 
 /** French dictionary, checked against the English keys. */
@@ -71,6 +79,8 @@ export const fr = {
   'navigation.label': 'Navigation',
   'panels.more': 'Plus',
   'version.copied': 'Version copiée',
+  'sessions.drawerTitle': 'Discussions et historique IA',
+  'sessions.drawerToggle': 'Afficher ou masquer les discussions IA',
 } satisfies Record<keyof typeof en, string>
 
 /** German dictionary, checked against the English keys. */
@@ -85,6 +95,8 @@ export const de = {
   'navigation.label': 'Navigation',
   'panels.more': 'Mehr',
   'version.copied': 'Version kopiert',
+  'sessions.drawerTitle': 'KI-Chats & Verlauf',
+  'sessions.drawerToggle': 'KI-Chats und Verlauf umschalten',
 } satisfies Record<keyof typeof en, string>
 
 /** Russian dictionary, checked against the English keys. */
@@ -99,6 +111,8 @@ export const ru = {
   'navigation.label': 'Навигация',
   'panels.more': 'Ещё',
   'version.copied': 'Версия скопирована',
+  'sessions.drawerTitle': 'Чаты и история ИИ',
+  'sessions.drawerToggle': 'Показать или скрыть чаты и историю ИИ',
 } satisfies Record<keyof typeof en, string>
 
 /** Portuguese dictionary, checked against the English keys. */
@@ -113,4 +127,6 @@ export const pt = {
   'navigation.label': 'Navegação',
   'panels.more': 'Mais',
   'version.copied': 'Versão copiada',
+  'sessions.drawerTitle': 'Chats e histórico de IA',
+  'sessions.drawerToggle': 'Alternar chats e histórico de IA',
 } satisfies Record<keyof typeof en, string>

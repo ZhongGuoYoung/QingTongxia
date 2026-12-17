@@ -595,7 +595,10 @@ class UiWorkspaceService extends Service implements UiWorkspace {
     // Both main references are held here, so the previous Session moves to the recent views without a gap.
     this.recentViews.show(reference.sessionId)
     previous?.release()
-    if (panel === 'reveal') this.ctx.layout.selectPanel(null)
+    if (panel === 'reveal') {
+      this.ctx.layout.selectPanel(null)
+      this.ctx.layout.openAiDrawer?.()
+    }
   }
 
 }

@@ -23,6 +23,7 @@ export interface ModuleShellPlaceholderProps {
   readonly subtitleKey: SceneKey
   readonly scopeKey: SceneKey
   readonly embedded?: boolean
+  readonly growthContext?: { plot: string; stage: string; start: string; end: string; simulated: boolean } | undefined
 }
 
 /**
@@ -36,6 +37,7 @@ export function ModuleShellPlaceholder({
   subtitleKey,
   scopeKey,
   embedded = false,
+  growthContext,
 }: ModuleShellPlaceholderProps): ReactNode {
   const card = (
     <section className={css.placeholderCard} aria-label={t(titleKey)}>
@@ -49,6 +51,13 @@ export function ModuleShellPlaceholder({
         <span className={css.placeholderScopeText}>{t(scopeKey)}</span>
       </div>
       <p className={css.placeholderHint}>{t('module.placeholderHint')}</p>
+      {growthContext && (
+        <div role="status">
+          <p>{t('growth.disasterPending')}</p>
+          <p>{t('growth.handoffContext', growthContext)}</p>
+          <p>{growthContext.simulated ? t('growth.mock') : t('growth.realData')}</p>
+        </div>
+      )}
     </section>
   )
 
@@ -69,30 +78,6 @@ export function ModuleShellPlaceholder({
 
 /** Props for center-pane placeholder module pages. */
 export type ModulePlaceholderPageProps = Partial<PropsRuntime<'sidebar.right.pane.tab'>> & PropsLocale<'scene'>
-
-/** Module 2 shell: growth stage monitoring. */
-export function GrowthMonitorPage({ t }: ModulePlaceholderPageProps): ReactNode {
-  return (
-    <ModuleShellPlaceholder
-      t={t}
-      titleKey="module.growthMonitor.pageTitle"
-      subtitleKey="module.growthMonitor.pageSubtitle"
-      scopeKey="module.growthMonitor.scope"
-    />
-  )
-}
-
-/** Module 3 shell: disaster monitoring and assessment. */
-export function DisasterAssessPage({ t }: ModulePlaceholderPageProps): ReactNode {
-  return (
-    <ModuleShellPlaceholder
-      t={t}
-      titleKey="module.disasterAssess.pageTitle"
-      subtitleKey="module.disasterAssess.pageSubtitle"
-      scopeKey="module.disasterAssess.scope"
-    />
-  )
-}
 
 /** Module 4 shell: farming operation guidance. */
 export function FarmingGuidePage({ t }: ModulePlaceholderPageProps): ReactNode {

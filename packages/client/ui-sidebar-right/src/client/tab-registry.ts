@@ -107,6 +107,12 @@ export interface SidebarRightTabDefinition {
   /** Lazily keep a visited body mounted through hiding, Session changes and docking; default false. */
   readonly keepMounted?: boolean
   /**
+   * True when this tab type is owned by primary left-sidebar navigation.
+   * In business-first (`rightbarPosition === 'main'`) mode, a single docked pane
+   * showing a primary-navigation tab hides its redundant top tab strip.
+   */
+  readonly primaryNavigation?: boolean
+  /**
    * Resource-address globs this type recognizes; omit for a page type, which is
    * opened by kind and recognizes no address.
    *

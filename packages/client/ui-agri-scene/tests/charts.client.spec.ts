@@ -7,6 +7,7 @@ import {
   weatherTimeseriesOption,
   type MetricLabels,
 } from '../src/client/weather/charts.tsx'
+import { formatMetricValue } from '../src/client/weather/demo-presentation.ts'
 
 const LABELS: MetricLabels = {
   temperature: 'Temperature',
@@ -202,5 +203,118 @@ describe('forecastTimeseriesOption', () => {
         ],
       },
     ])
+  })
+
+  it('connects lines across 1h-to-6h cadence transitions when intervening ok rows carry null for coarser metrics', () => {
+    const option = forecastTimeseriesOption([
+      { time: '2026-12-16T22:00:00+08:00', temperature: -3.2, humidity: null, windSpeed: null, precipitation: null, soilMoisture: null, status: 'ok' },
+      { time: '2026-12-16T23:00:00+08:00', temperature: -3.8, humidity: 60, windSpeed: 1.5, precipitation: null, soilMoisture: null, status: 'ok' },
+      { time: '2026-12-17T02:00:00+08:00', temperature: -4.5, humidity: 62, windSpeed: 1.8, precipitation: null, soilMoisture: null, status: 'ok' },
+      { time: '2026-12-17T05:00:00+08:00', temperature: null, humidity: 65, windSpeed: 2.1, precipitation: null, soilMoisture: null, status: 'ok' },
+      { time: '2026-12-17T08:00:00+08:00', temperature: -5.1, humidity: 68, windSpeed: 2.0, precipitation: 0.2, soilMoisture: null, status: 'ok' },
+      { time: '2026-12-17T11:00:00+08:00', temperature: null, humidity: 58, windSpeed: 2.4, precipitation: null, soilMoisture: null, status: 'ok' },
+      { time: '2026-12-17T14:00:00+08:00', temperature: 1.4, humidity: 42, windSpeed: 3.0, precipitation: null, soilMoisture: null, status: 'ok' },
+    ], ['temperature', 'humidity'], LABELS)
+
+    expect(option.series).toMatchObject([
+      {
+        type: 'line',
+        data: [
+          ['2026-12-16T22:00:00+08:00', -3.2],
+          ['2026-12-16T23:00:00+08:00', -3.8],
+          ['2026-12-17T02:00:00+08:00', -4.5],
+          ['2026-12-17T08:00:00+08:00', -5.1],
+          ['2026-12-17T14:00:00+08:00', 1.4],
+        ],
+      },
+      {
+        type: 'line',
+        data: [
+          ['2026-12-16T23:00:00+08:00', 60],
+          ['2026-12-17T02:00:00+08:00', 62],
+          ['2026-12-17T05:00:00+08:00', 65],
+          ['2026-12-17T08:00:00+08:00', 68],
+          ['2026-12-17T11:00:00+08:00', 58],
+          ['2026-12-17T14:00:00+08:00', 42],
+        ],
+      },
+    ])
+  })
+
+  it('caps precipitation axis floor, draws freezing line and active timeline cursor, and supports hiding the bottom slider', () => {
+    const startMs = Date.parse('2026-12-15T00:00:00+08:00')
+    const winterRows = Array.from({ length: 30 }, (_, idx) => ({
+      time: new Date(startMs + idx * 3_600_000).toISOString(),
+      temperature: -5 + (idx % 5),
+      humidity: 70,
+      windSpeed: 2.2,
+      precipitation: idx === 10 ? 0.6 : 0,
+      soilMoisture: null,
+      status: 'ok' as const,
+    }))
+    const option = forecastTimeseriesOption(
+      winterRows,
+      ['temperature', 'precipitation'],
+      LABELS,
+      undefined,
+      { activeTime: winterRows[10]!.time, hideSlider: true },
+    )
+
+    const yAxes = option.yAxis as readonly { readonly max?: (extent: { readonly max: number }) => number }[]
+    expect(yAxes[1]?.max?.({ max: 0.6 })).toBe(5)
+    expect(yAxes[1]?.max?.({ max: 8.2 })).toBe(19)
+    expect(option.dataZoom).toEqual([{ type: 'inside', xAxisIndex: [0], filterMode: 'none' }])
+    expect(option.series).toMatchObject([
+      {
+        type: 'line',
+        markLine: {
+          data: [
+            { yAxis: 0, name: '0℃' },
+            { xAxis: winterRows[10]!.time },
+          ],
+        },
+      },
+      { type: 'bar' },
+    ])
+  })
+
+  it('rounds forecast windSpeed values to one decimal place and formats tooltip with one decimal', () => {
+    const option = forecastTimeseriesOption(
+      [
+        {
+          time: '2026-12-16T08:00:00+08:00',
+          temperature: -2.4,
+          humidity: 65,
+          windSpeed: 2.3489,
+          precipitation: 0,
+          soilMoisture: null,
+          status: 'ok',
+        },
+        {
+          time: '2026-12-16T11:00:00+08:00',
+          temperature: -1.1,
+          humidity: 60,
+          windSpeed: 3,
+          precipitation: 0,
+          soilMoisture: null,
+          status: 'ok',
+        },
+      ],
+      ['windSpeed'],
+      LABELS,
+    )
+    const series = option.series as readonly {
+      readonly data: readonly [string, number | null][]
+      readonly tooltip?: { readonly valueFormatter?: (val: unknown) => string }
+    }[]
+    expect(series[0]?.data).toEqual([
+      ['2026-12-16T08:00:00+08:00', 2.3],
+      ['2026-12-16T11:00:00+08:00', 3],
+    ])
+    expect(series[0]?.tooltip?.valueFormatter?.(3)).toBe('3.0')
+    expect(series[0]?.tooltip?.valueFormatter?.(2.3489)).toBe('2.3')
+    expect(formatMetricValue('windSpeed', 2.3489)).toBe('2.3')
+    expect(formatMetricValue('windSpeed', 3)).toBe('3.0')
+    expect(formatMetricValue('windSpeed', null)).toBe('—')
   })
 })

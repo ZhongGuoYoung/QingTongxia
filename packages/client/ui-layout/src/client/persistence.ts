@@ -17,7 +17,7 @@ export function readRightbarPosition(): RightbarPosition | undefined {
     // Private browsing or blocked storage falls back to the configured default.
     return undefined
   }
-  return raw === 'right' || raw === 'center' ? raw : undefined
+  return raw === 'right' || raw === 'center' || raw === 'main' ? raw : undefined
 }
 
 /**

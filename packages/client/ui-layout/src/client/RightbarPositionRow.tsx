@@ -29,6 +29,7 @@ const OPTIONS: readonly {
 }[] = [
   { id: 'right', label: 'rightbarPosition.right' },
   { id: 'center', label: 'rightbarPosition.center' },
+  { id: 'main', label: 'rightbarPosition.main' },
 ]
 
 /**
@@ -39,7 +40,11 @@ const OPTIONS: readonly {
 export function RightbarPositionRow({ useRightbarPosition, setRightbarPosition, t }: RightbarPositionRowProps) {
   const position = useRightbarPosition(value => value)
   const [open, setOpen] = useState(false)
-  const selectedLabel: LayoutSettingsKey = position === 'center' ? 'rightbarPosition.center' : 'rightbarPosition.right'
+  const selectedLabel: LayoutSettingsKey = position === 'main'
+    ? 'rightbarPosition.main'
+    : position === 'center'
+      ? 'rightbarPosition.center'
+      : 'rightbarPosition.right'
 
   return (
     <div className={css.row}>

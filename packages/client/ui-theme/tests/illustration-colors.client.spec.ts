@@ -66,33 +66,33 @@ function expectConsumerColors(source: string, palette: Map<string, string>): voi
 }
 
 const lightColors = {
-  background: [245, 247, 250],
-  backing: [202, 210, 219],
-  detail: [202, 210, 219],
-  inset: [237, 240, 244],
-  shadow: [237, 240, 244],
-  surface: [237, 240, 244],
+  background: [241, 246, 253],
+  backing: [173, 195, 221],
+  detail: [173, 195, 221],
+  inset: [228, 238, 250],
+  shadow: [228, 238, 250],
+  surface: [228, 238, 250],
 }
 
-it('preserves the original light artwork colors, including surface-colored insets and shadows', () => {
+it('preserves the cool-blue light artwork colors, including surface-colored insets and shadows', () => {
   expect(illustrationColors(definitions(false))).toEqual(lightColors)
 })
 
-it.each([false, true])('defines the approved light static steps in the dark=%s palette', (dark) => {
-  const palette = definitions(dark)
-  expect(resolveColor(palette, '--dsw-static-neutral-bluish-55')).toEqual([245, 247, 250])
-  expect(resolveColor(palette, '--dsw-static-neutral-bluish-90')).toEqual([237, 240, 244])
-  expect(resolveColor(palette, '--dsw-static-neutral-bluish-310')).toEqual([202, 210, 219])
+it('defines the approved light static steps in the light palette', () => {
+  const palette = definitions(false)
+  expect(resolveColor(palette, '--dsw-static-neutral-bluish-55')).toEqual([241, 246, 253])
+  expect(resolveColor(palette, '--dsw-static-neutral-bluish-90')).toEqual([228, 238, 250])
+  expect(resolveColor(palette, '--dsw-static-neutral-bluish-310')).toEqual([173, 195, 221])
 })
 
-it('resolves the dark artwork colors through the actual static palette', () => {
+it('resolves the dark tech-blue artwork colors through the actual static palette', () => {
   expect(illustrationColors(definitions(true))).toEqual({
-    background: [44, 44, 46],
-    backing: [67, 69, 74],
-    detail: [129, 133, 140],
-    inset: [67, 69, 74],
-    shadow: [67, 69, 74],
-    surface: [97, 102, 107],
+    background: [16, 42, 84],
+    backing: [27, 64, 122],
+    detail: [85, 130, 184],
+    inset: [27, 64, 122],
+    shadow: [27, 64, 122],
+    surface: [35, 78, 145],
   })
 })
 

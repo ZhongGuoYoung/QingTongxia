@@ -19,6 +19,8 @@ import type { CSSProperties, ReactNode } from 'react'
 import type {
   HostObservable, InjectFace, PropsLocale, PropsRenderSlots, PropsRuntime, PropsStore,
 } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { IconCloseOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { DraggableAiFab } from './DraggableAiFab.tsx'
 import { CENTER_MIN, clampWidth, computeColumns, RIGHTBAR_DEFAULT_RATIO, RIGHTBAR_MAX_RATIO, RIGHTBAR_MIN, SIDEBAR_AUTO_COLLAPSE, SIDEBAR_COLLAPSED, SIDEBAR_DEFAULT, SIDEBAR_DRAWER_BREAKPOINT } from './columns.ts'
 import { DocumentTitle } from './DocumentTitle.tsx'
 import type { createLayoutStore } from './stores.ts'
@@ -31,12 +33,14 @@ export interface AppFrameInjected {
     /** Whether a plugin occupies the `sidebar` slot; an unoccupied frame reserves no sidebar column. */
     sidebarOccupied: HostObservable<boolean>
   }
+  /** Localized labels for the business-first floating AI drawer controls. */
+  aiDrawerLabels?: () => { readonly assistant: string; readonly open: string; readonly close: string }
 }
 
 /** Full composed props: runtime, child slots, store, locale, and injected posture. */
 export type AppFrameProps =
   & PropsRuntime<'root'>
-  & PropsRenderSlots<'sidebar' | 'main' | 'rightbar' | 'shell.bottom' | 'shell.overlay' | 'shell.leading'>
+  & PropsRenderSlots<'sidebar' | 'main' | 'rightbar' | 'shell.header' | 'shell.bottom' | 'shell.overlay' | 'shell.leading'>
   & PropsStore<ReturnType<typeof createLayoutStore>>
   & PropsLocale<'common'>
   & InjectFace<AppFrameInjected>
@@ -51,8 +55,8 @@ function inertProps(inert: boolean): object {
 }
 
 /** Center column grid item (session-body building block). */
-function CenterColumn(props: { children?: ReactNode; inert: boolean }) {
-  return <div className={css.centerCol} {...inertProps(props.inert)}>{props.children}</div>
+function CenterColumn(props: { children?: ReactNode; inert: boolean; containerRef?: React.RefObject<HTMLDivElement | null> }) {
+  return <div ref={props.containerRef} className={css.centerCol} {...inertProps(props.inert)}>{props.children}</div>
 }
 
 /** Subscribe to the main key without subscribing the column frame to each panel id. */
@@ -145,12 +149,20 @@ export function AppFrame({
   usePanelInfo,
   useFoldedLandscape,
   useSidebarOccupied,
+  aiDrawerLabels,
   actions,
   renderSlot,
   t,
 }: AppFrameProps) {
   const layoutInfo = useStore(state => state.layoutInfo)
+  const rightbarPosition = layoutInfo.rightbarPosition
+  const rightbarPositionRef = useRef(rightbarPosition)
+  rightbarPositionRef.current = rightbarPosition
+  const isMainMode = rightbarPosition === 'main'
+  // Outside `'main'` mode, return a constant null so panel switches only re-render MainPanel.
+  const activePanelId = usePanelInfo(info => rightbarPositionRef.current === 'main' ? info.activePanelId : null)
   const frameRef = useRef<HTMLDivElement | null>(null)
+  const centerColRef = useRef<HTMLDivElement | null>(null)
   const viewport = layoutInfo.viewportWidth
   const foldedLandscape = useFoldedLandscape(matches => matches)
   const sidebarOccupied = useSidebarOccupied(occupied => occupied)
@@ -213,9 +225,32 @@ export function AppFrame({
   colsRef.current = cols
   const rightbarWidth = useRef(normal.rightbar)
   rightbarWidth.current = normal.rightbar
-  const rightbarPosition = layoutInfo.rightbarPosition
-  const rightbarPositionRef = useRef(rightbarPosition)
-  rightbarPositionRef.current = rightbarPosition
+  const globalPanelOpen = isMainMode && activePanelId !== null
+  const showAiDrawer = isMainMode && layoutInfo.aiDrawerOpen && activePanelId === null
+  const drawerLabels = aiDrawerLabels?.()
+  const [aiPaneWidthPref, setAiPaneWidthPref] = useState<number | null>(null)
+  const defaultAiPaneWidth = Math.min(460, Math.max(360, Math.round(viewport * 0.32)))
+  const aiPaneMax = Math.max(320, Math.round(viewport * 0.55))
+  const aiPaneWidth = clampWidth(aiPaneWidthPref ?? defaultAiPaneWidth, 320, aiPaneMax)
+  const pushAiDrawer = isMainMode && viewport - cols.sidebar - aiPaneWidth >= 420
+  const aiPaneWidthRef = useRef(aiPaneWidth)
+  aiPaneWidthRef.current = aiPaneWidth
+  const aiPaneBase = useRef(0)
+
+  useEffect(() => {
+    if (!showAiDrawer) return
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return
+      // Non-modal drawer: only dismiss on Escape when focus lives inside the drawer,
+      // so Escape in the business workspace keeps closing page popovers/dialogs.
+      const active = document.activeElement
+      if (active !== null && centerColRef.current?.contains(active)) {
+        actions.closeAiDrawer()
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => { document.removeEventListener('keydown', onKeyDown) }
+  }, [showAiDrawer, actions])
 
   // The drag base is the rendered width captured at drag start (grabbing a
   // concession-clamped panel must not jump back to the stored preference);
@@ -234,7 +269,7 @@ export function AppFrame({
   // chase the live window edge. The counter restarts the settle window when a
   // re-toggle interrupts a running transition.
   const [animating, setAnimating] = useState(0)
-  const trackToggle = `${sidebarCollapsed}:${layoutInfo.rightbarTrack}:${centeredSidebar}`
+  const trackToggle = `${sidebarCollapsed}:${layoutInfo.rightbarTrack}:${centeredSidebar}:${showAiDrawer && pushAiDrawer}`
   const previousToggle = useRef(trackToggle)
   const previousViewport = useRef(viewport)
   // Arm the transition before child layout effects measure the new column widths.
@@ -278,6 +313,10 @@ export function AppFrame({
       ? rightbarBase.current + dx
       : rightbarBase.current - dx)
   }, [actions])
+  const onAiPaneStart = useCallback(() => { aiPaneBase.current = aiPaneWidthRef.current; setDragging(true) }, [])
+  const onAiPaneDrag = useCallback((dx: number) => {
+    setAiPaneWidthPref(aiPaneBase.current - dx)
+  }, [])
   const productTitle = process.env.DSH_CLIENT_TITLE ?? t('brand.localBuild')
   // The rendered template lets the grid solve the squeeze natively: the centre
   // declares its protected minimum and the right column bids up to the clamped
@@ -296,7 +335,8 @@ export function AppFrame({
     width: sidebarWidth,
     drawer,
     animating: sidebarAnimating,
-  }), [renderSlot, sidebarCollapsed, sidebarWidth, drawer, sidebarAnimating])
+    ...(isMainMode ? { aiDrawerMode: true } : {}),
+  }), [renderSlot, sidebarCollapsed, sidebarWidth, drawer, sidebarAnimating, isMainMode])
   const main = useMemo(() => (
     <MainPanel usePanelInfo={usePanelInfo} renderSlot={renderSlot} />
   ), [usePanelInfo, renderSlot])
@@ -315,14 +355,19 @@ export function AppFrame({
         '--dsh-frame-sidebar-width': `${cols.sidebar}px`,
         ...(windowsTitlebar
           ? { '--dsh-windows-sidebar-width': `${cols.sidebar}px` } : {}),
-        gridTemplateColumns: rightbarPosition === 'center'
-          ? `${cols.sidebar}px minmax(0px, ${rightbarMax}px) minmax(${cols.rightbar === 0 ? 0 : CENTER_MIN}px, 1fr)`
-          : `${cols.sidebar}px minmax(${cols.rightbar === 0 ? 0 : CENTER_MIN}px, 1fr) minmax(0px, ${rightbarMax}px)`,
+        gridTemplateColumns: isMainMode
+          ? `${cols.sidebar}px minmax(0px, 1fr) ${showAiDrawer && pushAiDrawer ? aiPaneWidth : 0}px`
+          : rightbarPosition === 'center'
+            ? `${cols.sidebar}px minmax(0px, ${rightbarMax}px) minmax(${cols.rightbar === 0 ? 0 : CENTER_MIN}px, 1fr)`
+            : `${cols.sidebar}px minmax(${cols.rightbar === 0 ? 0 : CENTER_MIN}px, 1fr) minmax(0px, ${rightbarMax}px)`,
       } as CSSProperties}
       data-sidebar-collapsed={sidebarCollapsed || undefined}
       data-sidebar-drawer={drawer || undefined}
       data-sidebar-instant={drawer && sidebarCollapsed && sidebarTransition.instant || undefined}
       data-rightbar-position={rightbarPosition}
+      data-ai-drawer-open={showAiDrawer || undefined}
+      data-ai-drawer-overlay={(showAiDrawer && !pushAiDrawer) || undefined}
+      data-global-panel-open={globalPanelOpen || undefined}
       data-rightbar-collapsed={cols.rightbar === 0 || undefined}
       data-rightbar-fullscreen={layoutInfo.rightbarFullscreen || undefined}
       data-rightbar-instant={layoutInfo.rightbarInstant || undefined}
@@ -334,6 +379,9 @@ export function AppFrame({
         useSessions={useSessions}
         usePanelInfo={usePanelInfo}
       />
+      <div className={css.headerRow} data-shell-header {...inertProps(drawerOpen)}>
+        {renderSlot('shell.header', {})}
+      </div>
       {drawer && <div className={css.drawerMask} data-sidebar-mask aria-hidden="true"
         onClick={drawerOpen ? () => { actions.toggleSidebar() } : undefined} />}
       <div className={css.sidebarCol}
@@ -342,11 +390,43 @@ export function AppFrame({
         {sidebar}
       </div>
       <>
-        <CenterColumn inert={drawerOpen}>{main}</CenterColumn>
-        <RightbarColumn inert={drawerOpen}>
-          {renderSlot('rightbar', { width: normal.rightbar, viewportWidth: viewport, canShow: normal.rightbar > 0 })}
+        <CenterColumn
+          containerRef={centerColRef}
+          inert={drawerOpen || (isMainMode && activePanelId === null && !showAiDrawer)}
+        >
+          {showAiDrawer && (
+            <button
+              type="button"
+              className={css.aiDrawerClose}
+              data-ai-drawer-close
+              aria-label={drawerLabels?.close}
+              onClick={() => { actions.closeAiDrawer() }}
+            >
+              <IconCloseOutlineRegular size={16} />
+            </button>
+          )}
+          {main}
+        </CenterColumn>
+        <RightbarColumn inert={drawerOpen || globalPanelOpen}>
+          {renderSlot(
+            'rightbar',
+            isMainMode
+              ? {
+                width: Math.max(RIGHTBAR_MIN, viewport - cols.sidebar - (showAiDrawer && pushAiDrawer ? aiPaneWidth : 0)),
+                viewportWidth: viewport,
+                canShow: true,
+              }
+              : { width: normal.rightbar, viewportWidth: viewport, canShow: normal.rightbar > 0 },
+          )}
         </RightbarColumn>
       </>
+      {isMainMode && activePanelId === null && !showAiDrawer && (
+        <DraggableAiFab
+          label={drawerLabels?.assistant}
+          ariaLabel={drawerLabels?.open}
+          onOpen={actions.openAiDrawer}
+        />
+      )}
       <div className={css.bottomRow} data-shell-bottom {...inertProps(drawerOpen)}>
         {renderSlot('shell.bottom', {})}
       </div>
@@ -360,12 +440,21 @@ export function AppFrame({
       )}
       {/* The collapsed rail is fixed-width: no resize handle while closed. */}
       {!drawer && !centeredSidebar && !sidebarCollapsed && <DragHandle side="sidebar" left={cols.sidebar} onStart={onSidebarStart} onDrag={onSidebarDrag} onEnd={onDragEnd} />}
-      {layoutInfo.rightbarShown && !layoutInfo.rightbarFullscreen && normal.rightbar > 0 && (
+      {!isMainMode && layoutInfo.rightbarShown && !layoutInfo.rightbarFullscreen && normal.rightbar > 0 && (
         <DragHandle
           side="rightbar"
           left={rightbarPosition === 'center' ? cols.sidebar + normal.rightbar : viewport - normal.rightbar}
           onStart={onRightbarStart}
           onDrag={onRightbarDrag}
+          onEnd={onDragEnd}
+        />
+      )}
+      {showAiDrawer && pushAiDrawer && (
+        <DragHandle
+          side="rightbar"
+          left={viewport - aiPaneWidth}
+          onStart={onAiPaneStart}
+          onDrag={onAiPaneDrag}
           onEnd={onDragEnd}
         />
       )}

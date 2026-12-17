@@ -20,12 +20,12 @@ import type { TranslateNS } from '@deepseek-ai/dsh-client-locale/client'
 import type { UiAction } from './ui-protocol.ts'
 import {
   canonicalGridProductCode,
+  SceneStore,
   type GridForecastRow,
   type GridProductCode,
   type HourlyRow,
   type MetricKey,
   type RiskLayerState,
-  type SceneStore,
   type WorkspaceState,
   type WorkspaceStation,
 } from './scene-store.ts'
@@ -42,7 +42,15 @@ import type {
 import { MapTimelineBar } from './MapTimelineBar.tsx'
 import { nextForecastTimeIndex, observationTimelineSlots } from './timeline.ts'
 import { WeatherPanel } from './weather/WeatherPanel.tsx'
-import { applyLayerVisibility, removeLayerEntities, renderGeoJsonLayer, type LayerRegistry } from './layer-render.ts'
+import { formatMetricValue } from './weather/demo-presentation.ts'
+import {
+  applyLayerVisibility,
+  applyParcelInteractionStyles,
+  removeLayerEntities,
+  renderGeoJsonLayer,
+  type LayerRegistry,
+  type PlotStyleResolver,
+} from './layer-render.ts'
 import { leafletGlobal } from './leaflet.ts'
 import { featureSpecs, matchingPlotSpecs, polygonCentroid } from './layer-util.ts'
 import { parseBoundaryGeoJson, type ParsedBoundary } from './grid/boundary-clip.ts'
@@ -86,13 +94,41 @@ export interface AgriMapServices {
   evaluateRisk?: ((plotId: string, hours?: number) => Promise<AgriRiskEvaluationResult>) | undefined
 }
 
+/** Controls which optional sections and overlay switches appear in the Layers popover. */
+export interface AgriMapLayerCapabilities {
+  readonly baseMap?: boolean
+  readonly metrics?: boolean
+  readonly stations?: boolean
+  readonly parcels?: boolean
+  readonly grid?: boolean
+  readonly windField?: boolean
+  readonly risk?: boolean
+  readonly warnings?: boolean
+}
+
+/** Floating town/region summary badge anchored at the centroid of its parcels on overview zoom. */
+export interface MapClusterBadge {
+  readonly id: string
+  readonly title: string
+  readonly subtitle: string
+  readonly alert?: string
+  readonly accentColor: string
+  readonly plotIds: readonly string[]
+}
+
 /** Shared map inputs; each mounted map owns its Leaflet instance. */
-export interface AgriMapProps extends AgriMapServices {
+export interface AgriMapProps extends Omit<AgriMapServices, 'controller'> {
+  /** Optional shared session controller; when omitted, the map owns an isolated SceneStore. */
+  readonly controller?: SceneStore | undefined
   readonly t: TranslateNS<'scene'>
   /** Initial timeline segment after slots load or the workbench mode changes. */
   readonly timelineMode?: 'observation' | 'forecast'
   /** Called synchronously after a scrub or segment-switch gesture. */
   readonly onTimelineModeChange?: (mode: 'observation' | 'forecast') => void
+  /** Called whenever the active timeline timestamp changes. */
+  readonly onActiveTimeChange?: (iso: string | null) => void
+  /** Time window named in the station info card's analysis prompt; defaults to the past 24 hours. */
+  readonly analysisWindow?: string
   /** Whether this map owns the weather chart dock. */
   readonly showChartDock?: boolean
   /** Optional workbench element overriding station label metrics. */
@@ -107,6 +143,28 @@ export interface AgriMapProps extends AgriMapServices {
   readonly onMetricChange?: (metric: MetricKey) => void
   /** Called synchronously before applying the clicked plot selection. */
   readonly onPlotSelect?: (plotId: string) => void
+  /** Externally hovered plot identifier highlighted in place without rebuilding geometry. */
+  readonly hoveredPlotId?: string | null
+  /** Called on pointer hover/leave over an interactive parcel polygon. */
+  readonly onPlotHover?: (plotId: string | null) => void
+  /** Optional brushed/filtered plot subset kept at full emphasis while non-matching parcels dim. */
+  readonly highlightedPlotIds?: readonly string[] | null
+  /** Hide the built-in map timeline bar when an outer workbench shell renders the shared timeline footer. */
+  readonly hideTimeline?: boolean
+  /** Optional per-plot style and tooltip resolver for the `parcels` polygon layer. */
+  readonly plotStyleResolver?: PlotStyleResolver
+  /** Fit the initial camera bounds to loaded parcel polygons once, and reset to those bounds. */
+  readonly fitParcelsOnLoad?: boolean
+  /** Smoothly fit camera bounds to the given plot ids (empty array resets to all loaded parcels). */
+  readonly focusPlotIds?: readonly string[]
+  /** Optional frosted town/region summary markers rendered at overview zoom (< 14). */
+  readonly clusterBadges?: readonly MapClusterBadge[]
+  /** Called when the user clicks a town/region cluster badge on the map. */
+  readonly onClusterSelect?: (clusterId: string) => void
+  /** Optional feature flags controlling which weather sections and overlays appear in the Layers popover. */
+  readonly layerCapabilities?: AgriMapLayerCapabilities
+  /** Whether to show the built-in floating plot/station info cards on selection. */
+  readonly showInfoCards?: boolean
   /** Optional replacement for the default top-left HUD content. */
   readonly topLeftOverlay?: ReactNode
   /** Optional centered floating HUD content (e.g. workbench mode switcher). */
@@ -117,6 +175,10 @@ export interface AgriMapProps extends AgriMapServices {
   readonly bottomClearance?: boolean
   /** Whether to show the official warnings switch inside the Layers popover. */
   readonly showWarningsLayerToggle?: boolean
+  /** Optional custom legend rendered in the map's bottom legend row. */
+  readonly legendOverlay?: ReactNode
+  /** Optional custom timeline component rendered in the map's timeline footer slot. */
+  readonly timelineOverride?: ReactNode
   /** Optional workbench bottom sheet rendered inside the sidebar overlay above the compact timeline footer. */
   readonly bottomSheetOverlay?: ReactNode
   /** Hide the map legend row while an expanded workbench sheet claims the viewport. */
@@ -328,7 +390,7 @@ const METRIC_TO_GRID_PRODUCT: Readonly<Partial<Record<MetricKey, GridProductCode
 }
 
 /** Initial regional view, shared by overview actions and untargeted navigation. */
-const OVERVIEW = { longitude: 105.95, latitude: 37.92, height: 60_000 } as const
+const OVERVIEW = { longitude: 106.61, latitude: 37.42, height: 210_000 } as const
 
 /** Base map imagery options, including the visible providers' attribution. */
 interface BaseMapOption {
@@ -339,7 +401,8 @@ interface BaseMapOption {
   readonly attribution: string
 }
 
-const BASE_MAPS: readonly BaseMapOption[] = [
+/** Basemaps shared by weather and growth workspaces. */
+export const BASE_MAPS: readonly BaseMapOption[] = [
   { id: 'satellite', labelKey: 'baseMap.satellite', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', maximumLevel: 19, attribution: 'Tiles &copy; Esri' },
   { id: 'street', labelKey: 'baseMap.street', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', maximumLevel: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
   { id: 'dark', labelKey: 'baseMap.dark', url: 'https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png', maximumLevel: 20, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>' },
@@ -385,20 +448,23 @@ function reconcileStations(
   for (const station of Object.values(stations)) {
     const highlight = highlighted.has(station.stationId)
     const style = {
-      radius: highlight ? 10.5 : 6.5,
+      radius: highlight ? 9.5 : 6.5,
       fillColor: STATUS_COLOR[station.status], fillOpacity: 1,
-      color: highlight ? '#ffaa00' : '#222222', weight: highlight ? 5 : 2,
+      color: highlight ? '#00d4ff' : '#081731', weight: highlight ? 3.5 : 2,
     }
     const metric = selectedMetrics[0]
     const value = metric === undefined || station.latest === null ? null : station.latest[metric]
     const label = document.createElement('span')
     label.textContent = metric === undefined || station.latest === null
       ? station.stationId
-      : `${station.stationId}\n${value === null ? '—' : `${value}${METRIC_UNIT[metric]}`}`
+      : `${station.stationId}\n${value === null ? '—' : `${formatMetricValue(metric, value)}${METRIC_UNIT[metric]}`}`
     const existing = markers.get(station.stationId)
+    const tooltipClass = highlight && css.stationLabelActive
+      ? `${css.stationLabel} ${css.stationLabelActive}`
+      : css.stationLabel
     if (existing === undefined) {
       const marker = leaflet.circleMarker([station.latitude, station.longitude], style).addTo(map)
-      marker.bindTooltip(label, { permanent: true, direction: 'top', offset: [0, -8], className: css.stationLabel })
+      marker.bindTooltip(label, { permanent: true, direction: 'top', offset: [0, -10], className: tooltipClass })
       marker.on('click', (event: Leaflet.LeafletMouseEvent) => {
         if (typeof leaflet.DomEvent?.stopPropagation === 'function' && event !== undefined) {
           leaflet.DomEvent.stopPropagation(event)
@@ -415,6 +481,10 @@ function reconcileStations(
     } else {
       existing.setLatLng([station.latitude, station.longitude]).setStyle(style).setRadius(style.radius)
       existing.setTooltipContent(label)
+      const tooltipEl = existing.getTooltip()?.getElement()
+      if (tooltipEl !== undefined && css.stationLabelActive !== undefined) {
+        tooltipEl.classList.toggle(css.stationLabelActive, highlight)
+      }
     }
     const element = markers.get(station.stationId)?.getElement()
     element?.setAttribute('tabindex', '0')
@@ -471,11 +541,33 @@ function sameSlotSequence(a: readonly string[], b: readonly string[]): boolean {
 }
 
 /**
- * Render catalog objects, weather grids, risk layers, and a shared timeline.
- * @param props - Map services, selection callbacks, and optional external station filters.
- * @returns A map with optional docked weather charts.
+ * Render catalog objects, custom plot themes, weather grids, risk layers, and a shared timeline.
+ * Owns an isolated {@link SceneStore} whenever no external session controller is supplied.
+ * @param props - Map services, selection callbacks, optional plot/layer overrides, and HUD slots.
+ * @returns A unified map with optional docked charts, bottom sheet, and timeline.
  */
-export function AgriMap({
+export function AgriMap(props: AgriMapProps): ReactNode {
+  const { controller: externalController } = props
+  const [ownedController, setOwnedController] = useState<SceneStore | null>(null)
+  useEffect(() => {
+    if (externalController !== undefined) {
+      setOwnedController(null)
+      return
+    }
+    const instance = new SceneStore()
+    setOwnedController(instance)
+    return () => { instance.dispose() }
+  }, [externalController])
+  const activeController = externalController ?? ownedController
+  if (activeController === null) return null
+  return <AgriMapCanvas {...props} controller={activeController} />
+}
+
+interface AgriMapCanvasProps extends Omit<AgriMapProps, 'controller'> {
+  readonly controller: SceneStore
+}
+
+function AgriMapCanvas({
   controller,
   t,
   sendPrompt,
@@ -489,22 +581,45 @@ export function AgriMap({
   evaluateRisk,
   timelineMode,
   onTimelineModeChange,
+  onActiveTimeChange,
+  analysisWindow,
   showChartDock = true,
   metric,
   visibleStationIds,
   highlightedStationIds,
   onStationSelect,
   onPlotSelect,
+  hoveredPlotId = null,
+  onPlotHover,
+  highlightedPlotIds = null,
+  hideTimeline = false,
   onMetricChange,
+  plotStyleResolver,
+  fitParcelsOnLoad = false,
+  focusPlotIds,
+  clusterBadges,
+  onClusterSelect,
+  layerCapabilities,
+  showInfoCards = true,
   topLeftOverlay,
   topCenterOverlay,
   topRightActions,
   bottomClearance = false,
   showWarningsLayerToggle = true,
+  legendOverlay,
+  timelineOverride,
   bottomSheetOverlay,
   hideLegendRow = false,
   variant = 'default',
-}: AgriMapProps): ReactNode {
+}: AgriMapCanvasProps): ReactNode {
+  const capBaseMap = layerCapabilities?.baseMap !== false
+  const capMetrics = layerCapabilities?.metrics !== false
+  const capStations = layerCapabilities?.stations !== false
+  const capParcels = layerCapabilities?.parcels !== false
+  const capGrid = layerCapabilities?.grid !== false
+  const capWind = layerCapabilities?.windField !== false
+  const capRisk = layerCapabilities?.risk !== false
+  const capWarnings = showWarningsLayerToggle && layerCapabilities?.warnings !== false
   const containerRef = useRef<HTMLDivElement>(null)
   const mapWrapperRef = useRef<HTMLDivElement>(null)
   const sheetRef = useRef<HTMLDivElement>(null)
@@ -519,11 +634,33 @@ export function AgriMap({
     readonly visible: boolean
     readonly selectedPlotId: string | null
     readonly riskLayer: RiskLayerState | null
+    readonly plotStyleResolver: PlotStyleResolver | undefined
   }>())
+  const plotStyleResolverRef = useRef(plotStyleResolver)
+  plotStyleResolverRef.current = plotStyleResolver
+  const onPlotHoverRef = useRef(onPlotHover)
+  onPlotHoverRef.current = onPlotHover
+  const highlightedPlotSet = useMemo<ReadonlySet<string> | null>(
+    () => (highlightedPlotIds !== null && highlightedPlotIds.length > 0 ? new Set(highlightedPlotIds) : null),
+    [highlightedPlotIds],
+  )
+  const hoveredPlotIdRef = useRef<string | null>(hoveredPlotId)
+  hoveredPlotIdRef.current = hoveredPlotId
+  const highlightedPlotSetRef = useRef<ReadonlySet<string> | null>(highlightedPlotSet)
+  highlightedPlotSetRef.current = highlightedPlotSet
+  const capStationsRef = useRef(capStations)
+  capStationsRef.current = capStations
+  const fitParcelsOnLoadRef = useRef(fitParcelsOnLoad)
+  fitParcelsOnLoadRef.current = fitParcelsOnLoad
+  const initialParcelsFitRef = useRef(false)
+  const initialBoundaryFitRef = useRef(false)
+  const parcelBoundsRef = useRef<Leaflet.LatLngBounds | null>(null)
+  const wuzhongBoundsRef = useRef<Leaflet.LatLngBounds | null>(null)
   const imageOverlayRef = useRef<Leaflet.ImageOverlay | null>(null)
   const gridRendererRef = useRef<GridCanvasRenderer | null>(null)
   const windRendererRef = useRef<WindFieldCanvasRenderer | null>(null)
-  const boundaryLayerRef = useRef<Leaflet.GeoJSON | null>(null)
+  const wuzhongBoundaryLayerRef = useRef<Leaflet.GeoJSON | null>(null)
+  const ningxiaBoundaryLayerRef = useRef<Leaflet.GeoJSON | null>(null)
   const clickedCellRectRef = useRef<Leaflet.Rectangle | null>(null)
   const fetchGridPointSeriesRef = useRef(fetchGridPointSeries)
   fetchGridPointSeriesRef.current = fetchGridPointSeries
@@ -537,6 +674,8 @@ export function AgriMap({
   const lastGridPointClickRef = useRef<{ readonly label: string; readonly series: AgriGridPointSeriesResult } | null>(null)
   const [leafletAvailable] = useState(() => leafletGlobal() !== null)
   const [baseMap, setBaseMap] = useState<string>('satellite')
+  const [wuzhongBoundaryVisible, setWuzhongBoundaryVisible] = useState(true)
+  const [ningxiaBoundaryVisible, setNingxiaBoundaryVisible] = useState(false)
   const [layersMenuOpen, setLayersMenuOpen] = useState(false)
   const [stationObsMap, setStationObsMap] = useState<Readonly<Record<string, CachedStationObs>>>({})
   const stationObsMapRef = useRef(stationObsMap)
@@ -598,8 +737,9 @@ export function AgriMap({
   }
 
   const selectPlot = (properties: Readonly<Record<string, unknown>>): void => {
-    if (typeof properties.plot_id !== 'string' || typeof properties.primary_station_id !== 'string') return
+    if (typeof properties.plot_id !== 'string') return
     onPlotSelect?.(properties.plot_id)
+    if (typeof properties.primary_station_id !== 'string') return
     clearClickedCell()
     setAnalysis('idle')
     if (controller.state.getSnapshot().warningsVisible) controller.setWarningsVisible(false)
@@ -1323,18 +1463,31 @@ export function AgriMap({
         map,
         leaflet,
         displayStationsRef.current,
-        current.stationsVisible,
+        capStationsRef.current && current.stationsVisible,
         highlightIdsRef.current ?? current.highlightIds,
         displayStationMetricsRef.current,
         markers,
         (stationId) => { selectStationRef.current(stationId) },
       )
     }
+    const fitParcelsBounds = (dataset: unknown): void => {
+      if (!fitParcelsOnLoadRef.current) return
+      const points = featureSpecs('parcels', dataset)
+        .flatMap(spec => spec.ring.map(([lon, lat]) => leaflet.latLng(lat, lon)))
+      if (points.length === 0) return
+      const bounds = leaflet.latLngBounds(points)
+      parcelBoundsRef.current = bounds
+      if (!initialParcelsFitRef.current) {
+        initialParcelsFitRef.current = true
+        map.fitBounds(bounds, { padding: [30, 30], maxZoom: 16 })
+      }
+    }
     const renderLayer = (layerId: string): void => {
       const current = controller.state.getSnapshot()
       const layer = current.layers[layerId]
       if (layer === undefined) return
       const dataset = current.datasets[layer.datasetRef]
+      const resolver = layerId === 'parcels' ? plotStyleResolverRef.current : undefined
       renderGeoJsonLayer(
         map,
         leaflet,
@@ -1345,13 +1498,23 @@ export function AgriMap({
         (spec) => {
           if (layerId === 'parcels' && spec.properties !== undefined) selectPlotRef.current(spec.properties)
         },
-        { selectedPlotId: current.selectedPlotId, riskLayer: current.riskLayer, pendingRiskLabel: t('risk.pending') },
+        {
+          selectedPlotId: current.selectedPlotId,
+          hoveredPlotId: hoveredPlotIdRef.current,
+          highlightedPlotIds: highlightedPlotSetRef.current,
+          ...(onPlotHoverRef.current === undefined ? {} : { onPlotHover: (id: string | null) => { onPlotHoverRef.current?.(id) } }),
+          riskLayer: current.riskLayer,
+          pendingRiskLabel: t('risk.pending'),
+          ...(resolver === undefined ? {} : { plotStyleResolver: resolver }),
+        },
       )
+      if (layerId === 'parcels') fitParcelsBounds(dataset)
       renderedLayers.set(layerId, {
         dataset,
         visible: layer.visible,
         selectedPlotId: layerId === 'parcels' ? current.selectedPlotId : null,
         riskLayer: layerId === 'parcels' ? current.riskLayer : null,
+        plotStyleResolver: resolver,
       })
     }
     syncStations()
@@ -1432,47 +1595,118 @@ export function AgriMap({
       windRendererRef.current?.dispose()
       windRendererRef.current = null
       clearClickedCell()
-      boundaryLayerRef.current?.remove()
-      boundaryLayerRef.current = null
+      wuzhongBoundaryLayerRef.current?.remove()
+      wuzhongBoundaryLayerRef.current = null
+      ningxiaBoundaryLayerRef.current?.remove()
+      ningxiaBoundaryLayerRef.current = null
       for (const layerId of [...layers.keys()]) removeLayerEntities(layerId, layers)
       renderedLayers.clear()
       for (const marker of markers.values()) marker.off().unbindTooltip().remove()
       markers.clear()
       pendingFlyRef.current = null
       pendingPlotFlyRef.current = null
+      initialParcelsFitRef.current = false
+      initialBoundaryFitRef.current = false
+      parcelBoundsRef.current = null
+      wuzhongBoundsRef.current = null
       mapRef.current = null
       leafletRef.current = null
       map.remove()
     }
   }, [clearClickedCell, controller])
 
-  // Draw the active administrative boundary outline (Ningxia or Wuzhong) when grid or wind layer is active.
+  // Display Wuzhong City boundary (default ON, toggleable) and fit initial camera to Wuzhong City's extent.
+  const showWuzhongOutline = wuzhongBoundaryVisible
+    || ((gridVisible || windVisible) && snapshot.gridOverlay.clipRegion === 'wuzhong')
   useEffect(() => {
     const map = mapRef.current
     const leaflet = leafletRef.current
-    if (boundaryLayerRef.current !== null) {
-      boundaryLayerRef.current.remove()
-      boundaryLayerRef.current = null
+    if (wuzhongBoundaryLayerRef.current !== null) {
+      wuzhongBoundaryLayerRef.current.remove()
+      wuzhongBoundaryLayerRef.current = null
     }
+    const wuzhong = boundaries.wuzhong
     if (
       map === null
       || leaflet === null
-      || activeBoundary === null
-      || (!gridVisible && !windVisible)
+      || wuzhong === null
       || typeof leaflet.geoJSON !== 'function'
     ) {
       return
     }
-    const outline = leaflet.geoJSON(activeBoundary.raw as GeoJSON.GeoJsonObject, {
-      style: { color: '#000000', weight: 2, fill: false, opacity: 0.6 },
+    const bounds = typeof leaflet.latLngBounds === 'function'
+      ? leaflet.latLngBounds(
+          [wuzhong.minLat, wuzhong.minLon],
+          [wuzhong.maxLat, wuzhong.maxLon],
+        )
+      : null
+    wuzhongBoundsRef.current = bounds
+    const hasExplicitFocus = (focusPlotIds !== undefined && focusPlotIds.length > 0)
+      || pendingPlotFlyRef.current !== null
+      || pendingFlyRef.current !== null
+    if (
+      bounds !== null
+      && !initialBoundaryFitRef.current
+      && !fitParcelsOnLoadRef.current
+      && !hasExplicitFocus
+      && typeof map.fitBounds === 'function'
+    ) {
+      initialBoundaryFitRef.current = true
+      map.fitBounds(bounds, { padding: [24, 24], maxZoom: 12 })
+    }
+    if (!showWuzhongOutline) return
+    const outline = leaflet.geoJSON(wuzhong.raw as GeoJSON.GeoJsonObject, {
+      style: {
+        color: '#000000',
+        weight: 2,
+        opacity: 0.78,
+        fill: false,
+      },
       interactive: false,
     }).addTo(map)
-    boundaryLayerRef.current = outline
+    wuzhongBoundaryLayerRef.current = outline
     return () => {
       outline.remove()
-      if (boundaryLayerRef.current === outline) boundaryLayerRef.current = null
+      if (wuzhongBoundaryLayerRef.current === outline) wuzhongBoundaryLayerRef.current = null
     }
-  }, [activeBoundary, controller, gridVisible, windVisible])
+  }, [boundaries.wuzhong, controller, focusPlotIds, showWuzhongOutline])
+
+  // Toggleable Ningxia provincial boundary outline (also shown when grid/wind clips to Ningxia).
+  const showNingxiaOutline = ningxiaBoundaryVisible
+    || ((gridVisible || windVisible) && snapshot.gridOverlay.clipRegion === 'ningxia')
+  useEffect(() => {
+    const map = mapRef.current
+    const leaflet = leafletRef.current
+    if (ningxiaBoundaryLayerRef.current !== null) {
+      ningxiaBoundaryLayerRef.current.remove()
+      ningxiaBoundaryLayerRef.current = null
+    }
+    const ningxia = boundaries.ningxia
+    if (
+      map === null
+      || leaflet === null
+      || ningxia === null
+      || !showNingxiaOutline
+      || typeof leaflet.geoJSON !== 'function'
+    ) {
+      return
+    }
+    const outline = leaflet.geoJSON(ningxia.raw as GeoJSON.GeoJsonObject, {
+      style: {
+        color: '#000000',
+        weight: 1.8,
+        opacity: 0.65,
+        dashArray: '6 5',
+        fill: false,
+      },
+      interactive: false,
+    }).addTo(map)
+    ningxiaBoundaryLayerRef.current = outline
+    return () => {
+      outline.remove()
+      if (ningxiaBoundaryLayerRef.current === outline) ningxiaBoundaryLayerRef.current = null
+    }
+  }, [boundaries.ningxia, controller, showNingxiaOutline])
 
   // Sync Canvas 2D GRIB-parsed JSON grid cells and zoom-adaptive value labels.
   useEffect(() => {
@@ -1764,15 +1998,15 @@ export function AgriMap({
       map,
       leaflet,
       renderedStations,
-      snapshot.stationsVisible,
+      capStations && snapshot.stationsVisible,
       highlightedStationIds ?? snapshot.highlightIds,
       displayStationMetrics,
       markersRef.current,
       (stationId) => { selectStationRef.current(stationId) },
     )
-  }, [controller, displayStationMetrics, highlightedStationIds, renderedStations, snapshot.highlightIds, snapshot.stationsVisible])
+  }, [capStations, controller, displayStationMetrics, highlightedStationIds, renderedStations, snapshot.highlightIds, snapshot.stationsVisible])
 
-  // Reactively sync GeoJSON layers only when a layer's own dataset, visibility, plot selection, or risk state changed.
+  // Reactively sync GeoJSON layers only when a layer's own dataset, visibility, plot selection, risk state, or custom resolver changed.
   useEffect(() => {
     const map = mapRef.current
     const leaflet = leafletRef.current
@@ -1783,12 +2017,14 @@ export function AgriMap({
       const dataset = snapshot.datasets[layer.datasetRef]
       const nextSelectedPlot = layerId === 'parcels' ? snapshot.selectedPlotId : null
       const nextRiskLayer = layerId === 'parcels' ? snapshot.riskLayer : null
+      const nextResolver = layerId === 'parcels' ? plotStyleResolver : undefined
       const prev = renderedLayers.get(layerId)
       if (
         prev !== undefined
         && prev.dataset === dataset
         && prev.selectedPlotId === nextSelectedPlot
         && prev.riskLayer === nextRiskLayer
+        && prev.plotStyleResolver === nextResolver
       ) {
         if (prev.visible !== layer.visible) {
           applyLayerVisibility(map, layerId, layer.visible, layers)
@@ -1806,13 +2042,34 @@ export function AgriMap({
         (spec) => {
           if (layerId === 'parcels' && spec.properties !== undefined) selectPlotRef.current(spec.properties)
         },
-        { selectedPlotId: snapshot.selectedPlotId, riskLayer: snapshot.riskLayer, pendingRiskLabel: t('risk.pending') },
+        {
+          selectedPlotId: snapshot.selectedPlotId,
+          hoveredPlotId: hoveredPlotIdRef.current,
+          highlightedPlotIds: highlightedPlotSetRef.current,
+          ...(onPlotHoverRef.current === undefined ? {} : { onPlotHover: (id: string | null) => { onPlotHoverRef.current?.(id) } }),
+          riskLayer: snapshot.riskLayer,
+          pendingRiskLabel: t('risk.pending'),
+          ...(nextResolver === undefined ? {} : { plotStyleResolver: nextResolver }),
+        },
       )
+      if (layerId === 'parcels' && fitParcelsOnLoad && prev?.dataset !== dataset) {
+        const points = featureSpecs('parcels', dataset)
+          .flatMap(spec => spec.ring.map(([lon, lat]) => leaflet.latLng(lat, lon)))
+        if (points.length > 0) {
+          const bounds = leaflet.latLngBounds(points)
+          parcelBoundsRef.current = bounds
+          if (!initialParcelsFitRef.current) {
+            initialParcelsFitRef.current = true
+            map.fitBounds(bounds, { padding: [30, 30], maxZoom: 16 })
+          }
+        }
+      }
       renderedLayers.set(layerId, {
         dataset,
         visible: layer.visible,
         selectedPlotId: nextSelectedPlot,
         riskLayer: nextRiskLayer,
+        plotStyleResolver: nextResolver,
       })
     }
     for (const existingId of [...layers.keys()]) {
@@ -1829,7 +2086,159 @@ export function AgriMap({
         safeFlyTo(map, center[0], center[1], pendingPlot.height)
       }
     }
-  }, [controller, snapshot.datasets, snapshot.layers, snapshot.riskLayer, snapshot.selectedPlotId])
+  }, [controller, fitParcelsOnLoad, plotStyleResolver, snapshot.datasets, snapshot.layers, snapshot.riskLayer, snapshot.selectedPlotId])
+
+  useEffect(() => {
+    applyParcelInteractionStyles(layersRef.current, hoveredPlotId, highlightedPlotSet)
+  }, [highlightedPlotSet, hoveredPlotId])
+
+  const prevFocusKeyRef = useRef<string | null>(null)
+  const clusterGroupRef = useRef<Leaflet.LayerGroup | null>(null)
+  const onClusterSelectRef = useRef(onClusterSelect)
+  onClusterSelectRef.current = onClusterSelect
+
+  // Fit map camera smoothly whenever focusPlotIds changes (single plot zoom, town zoom, or city reset).
+  useEffect(() => {
+    if (focusPlotIds === undefined) return
+    const map = mapRef.current
+    const leaflet = leafletRef.current
+    if (map === null || leaflet === null) return
+    const parcelsLayer = snapshot.layers.parcels
+    const dataset = parcelsLayer === undefined ? undefined : snapshot.datasets[parcelsLayer.datasetRef]
+    if (dataset === undefined) return
+    const focusKey = focusPlotIds.join('|')
+    if (prevFocusKeyRef.current === focusKey) return
+    prevFocusKeyRef.current = focusKey
+    if (focusPlotIds.length === 0) {
+      if (wuzhongBoundsRef.current !== null) {
+        map.fitBounds(wuzhongBoundsRef.current, { padding: [24, 24], maxZoom: 12 })
+      } else if (parcelBoundsRef.current !== null) {
+        map.fitBounds(parcelBoundsRef.current, { padding: [36, 36], maxZoom: 15 })
+      }
+      return
+    }
+    const targetSet = new Set(focusPlotIds)
+    const points = featureSpecs('parcels', dataset)
+      .filter(spec => typeof spec.properties?.plot_id === 'string' && targetSet.has(spec.properties.plot_id))
+      .flatMap(spec => spec.ring.map(([lon, lat]) => leaflet.latLng(lat, lon)))
+    if (points.length > 0) {
+      map.fitBounds(leaflet.latLngBounds(points), {
+        padding: [48, 48],
+        maxZoom: focusPlotIds.length === 1 ? 16 : 14,
+      })
+    }
+  }, [focusPlotIds, snapshot.datasets, snapshot.layers])
+
+  // Render town/region summary markers at overview zoom (< 14) and auto-hide when zoomed into parcels.
+  useEffect(() => {
+    const map = mapRef.current
+    const leaflet = leafletRef.current
+    if (map === null || leaflet === null) return
+    if (clusterGroupRef.current !== null) {
+      clusterGroupRef.current.remove()
+      clusterGroupRef.current = null
+    }
+    if (!clusterBadges || clusterBadges.length === 0) return
+    const parcelsLayer = snapshot.layers.parcels
+    const dataset = parcelsLayer === undefined ? undefined : snapshot.datasets[parcelsLayer.datasetRef]
+    if (dataset === undefined) return
+    const specsByPlot = new Map<string, ReturnType<typeof featureSpecs>[number]>()
+    for (const spec of featureSpecs('parcels', dataset)) {
+      if (typeof spec.properties?.plot_id === 'string') specsByPlot.set(spec.properties.plot_id, spec)
+    }
+    const group = leaflet.layerGroup()
+    for (const badge of clusterBadges) {
+      let sumLon = 0
+      let sumLat = 0
+      let count = 0
+      for (const pid of badge.plotIds) {
+        const spec = specsByPlot.get(pid)
+        if (!spec) continue
+        const center = polygonCentroid(spec.ring)
+        if (center === null) continue
+        const [lon, lat] = center
+        sumLon += lon
+        sumLat += lat
+        count += 1
+      }
+      if (count === 0) continue
+      const root = document.createElement('button')
+      root.type = 'button'
+      root.style.display = 'inline-flex'
+      root.style.flexDirection = 'column'
+      root.style.alignItems = 'flex-start'
+      root.style.gap = '2px'
+      root.style.padding = '6px 10px'
+      root.style.borderRadius = '10px'
+      root.style.border = `1px solid ${badge.accentColor}`
+      root.style.background = 'color-mix(in srgb, var(--dsw-alias-bg-base) 90%, transparent)'
+      root.style.color = 'var(--dsw-alias-label-primary)'
+      root.style.boxShadow = 'var(--dsw-shadow-lv3)'
+      root.style.backdropFilter = 'blur(16px) saturate(1.4)'
+      root.style.cursor = 'pointer'
+      root.style.whiteSpace = 'nowrap'
+      root.style.fontFamily = 'inherit'
+      root.style.transform = 'translate(-50%, -50%)'
+
+      const top = document.createElement('span')
+      top.style.display = 'inline-flex'
+      top.style.alignItems = 'center'
+      top.style.gap = '5px'
+      top.style.fontSize = '12px'
+      top.style.fontWeight = '500'
+      const dot = document.createElement('i')
+      dot.style.display = 'inline-block'
+      dot.style.width = '8px'
+      dot.style.height = '8px'
+      dot.style.borderRadius = '50%'
+      dot.style.background = badge.accentColor
+      const titleSpan = document.createElement('span')
+      titleSpan.textContent = badge.title
+      top.appendChild(dot)
+      top.appendChild(titleSpan)
+      root.appendChild(top)
+
+      const sub = document.createElement('span')
+      sub.style.fontSize = '11px'
+      sub.style.color = 'var(--dsw-alias-label-secondary)'
+      sub.textContent = badge.subtitle
+      root.appendChild(sub)
+
+      if (badge.alert) {
+        const alertEl = document.createElement('span')
+        alertEl.style.fontSize = '10px'
+        alertEl.style.fontWeight = '500'
+        alertEl.style.color = 'var(--dsw-alias-state-warn-primary)'
+        alertEl.textContent = badge.alert
+        root.appendChild(alertEl)
+      }
+
+      const icon = leaflet.divIcon({ className: '', html: root, iconSize: [0, 0], iconAnchor: [0, 0] })
+      const marker = leaflet.marker([sumLat / count, sumLon / count], { icon, zIndexOffset: 240 })
+      marker.on('click', (event: Leaflet.LeafletMouseEvent) => {
+        if (typeof leaflet.DomEvent.stopPropagation === 'function') {
+          leaflet.DomEvent.stopPropagation(event)
+        }
+        onClusterSelectRef.current?.(badge.id)
+      })
+      marker.addTo(group)
+    }
+    clusterGroupRef.current = group
+    const syncZoomVisibility = (): void => {
+      if (map.getZoom() >= 14) {
+        if (map.hasLayer(group)) group.remove()
+      } else if (!map.hasLayer(group)) {
+        group.addTo(map)
+      }
+    }
+    syncZoomVisibility()
+    map.on('zoomend', syncZoomVisibility)
+    return () => {
+      map.off('zoomend', syncZoomVisibility)
+      group.remove()
+      if (clusterGroupRef.current === group) clusterGroupRef.current = null
+    }
+  }, [clusterBadges, snapshot.datasets, snapshot.layers])
 
   useEffect(() => {
     const map = mapRef.current
@@ -1853,6 +2262,7 @@ export function AgriMap({
     const prompt = analysisPrompt(t('panel.analyzePrompt'), {
       station: station.stationName,
       metrics: metrics.map(metric => t(METRIC_LABEL_KEY[metric])).join(t('panel.metricSeparator')),
+      window: analysisWindow ?? t('workbench.window24h'),
     })
     sendPrompt(prompt).then(
       () => { setAnalysis('idle') },
@@ -1906,10 +2316,13 @@ export function AgriMap({
   const highRiskCount = Object.values(snapshot.riskLayer.plotRisks).filter(
     r => r.riskLevel === 'high' || r.riskLevel === 'critical',
   ).length
-  const activeOverlayCount = (gridVisible ? 1 : 0)
-    + (windVisible ? 1 : 0)
-    + (snapshot.riskLayer.visible ? 1 : 0)
-    + (showWarningsLayerToggle && snapshot.warningsVisible ? 1 : 0)
+  const activeOverlayCount = (capGrid && gridVisible ? 1 : 0)
+    + (capWind && windVisible ? 1 : 0)
+    + (capRisk && snapshot.riskLayer.visible ? 1 : 0)
+    + (capWarnings && snapshot.warningsVisible ? 1 : 0)
+    + (ningxiaBoundaryVisible ? 1 : 0)
+  const hasOverlayToggles = true
+  const hasLayersMenu = capBaseMap || capMetrics || hasOverlayToggles
   const chartDockVisible = showChartDock && snapshot.activePanel !== null && snapshot.activeChart !== null
   const gridProductLabelKey: Record<GridProductCode, SceneKey> = {
     tem_ots: 'layer.gridTem',
@@ -2076,7 +2489,7 @@ export function AgriMap({
           <div className={css.infoMetrics}>
             <div><span>{t('metric.temperature')}</span><strong>{selected.latest.temperature ?? '—'}<small>℃</small></strong></div>
             <div><span>{t('metric.humidity')}</span><strong>{selected.latest.humidity ?? '—'}<small>%</small></strong></div>
-            <div><span>{t('metric.windSpeed')}</span><strong>{selected.latest.windSpeed ?? '—'}<small>{t('unit.windSpeed')}</small></strong></div>
+            <div><span>{t('metric.windSpeed')}</span><strong>{formatMetricValue('windSpeed', selected.latest.windSpeed)}<small>{t('unit.windSpeed')}</small></strong></div>
             <div><span>{t('metric.precipitation')}</span><strong>{selected.latest.precipitation ?? '—'}<small>{t('unit.precipitation')}</small></strong></div>
             <div><span>{t('metric.soilMoisture')}</span><strong>{selected.latest.soilMoisture ?? '—'}<small>%</small></strong></div>
           </div>
@@ -2098,13 +2511,19 @@ export function AgriMap({
     </div>
   ) : null
 
+  const activeTimelineIso = snapshot.timeline.slots[snapshot.timeline.activeIndex] ?? null
+  useEffect(() => {
+    onActiveTimeChange?.(activeTimelineIso)
+  }, [activeTimelineIso, onActiveTimeChange])
+
   const canReopenChart = showChartDock
     && !chartDockVisible
+    && bottomSheetOverlay === undefined
     && (snapshot.activeChart !== null || selected !== null || plot !== null || liveStationCount > 0)
 
-  const legendCapsule = (snapshot.stationsVisible || snapshot.riskLayer.visible) ? (
+  const defaultLegendCapsule = ((capStations && snapshot.stationsVisible) || (capRisk && snapshot.riskLayer.visible)) ? (
     <div className={css.mapLegendCapsule} role="region" aria-label={t('panel.stationLegend')}>
-      {snapshot.stationsVisible ? (
+      {capStations && snapshot.stationsVisible ? (
         <div className={css.legendRow}>
           <span className={css.legendGroupLabel}>{t('legend.stations')}</span>
           {(['normal', 'no_data'] as const).map(status => (
@@ -2115,7 +2534,7 @@ export function AgriMap({
           ))}
         </div>
       ) : null}
-      {snapshot.riskLayer.visible ? (
+      {capRisk && snapshot.riskLayer.visible ? (
         <div className={css.legendRow}>
           <span className={css.legendGroupLabel}>{t('legend.plots')}</span>
           {([
@@ -2133,6 +2552,7 @@ export function AgriMap({
       ) : null}
     </div>
   ) : null
+  const legendCapsule = legendOverlay !== undefined ? legendOverlay : defaultLegendCapsule
 
   const zoomControls = (
     <div className={isSidebar ? `${css.mapZoomControls} ${css.mapZoomControlsSidebar}` : css.mapZoomControls}>
@@ -2163,7 +2583,14 @@ export function AgriMap({
         title={t('map.resetView')}
         onClick={() => {
           const map = mapRef.current
-          if (map !== null) safeFlyTo(map, OVERVIEW.longitude, OVERVIEW.latitude, OVERVIEW.height)
+          if (map === null) return
+          if (wuzhongBoundsRef.current !== null) {
+            map.fitBounds(wuzhongBoundsRef.current, { padding: [24, 24], maxZoom: 12 })
+          } else if (fitParcelsOnLoad && parcelBoundsRef.current !== null) {
+            map.fitBounds(parcelBoundsRef.current, { padding: [30, 30], maxZoom: 16 })
+          } else {
+            safeFlyTo(map, OVERVIEW.longitude, OVERVIEW.latitude, OVERVIEW.height)
+          }
         }}
       >
         <IconRefreshOutlineRegular size={14} />
@@ -2240,8 +2667,8 @@ export function AgriMap({
                   ) : null}
                 </div>
               ) : null}
-              {plotInfoCard}
-              {stationInfoCard}
+              {showInfoCards ? plotInfoCard : null}
+              {showInfoCards ? stationInfoCard : null}
             </div>
 
             {topCenterOverlay === undefined ? <div className={css.topHudSpacer} /> : (
@@ -2250,7 +2677,7 @@ export function AgriMap({
 
             <div ref={layersWrapRef} className={css.topRightToolbar}>
               {topRightActions}
-              {leafletAvailable ? (
+              {leafletAvailable && hasLayersMenu ? (
                 <button
                   type="button"
                   className={layersMenuOpen || activeOverlayCount > 0
@@ -2270,7 +2697,7 @@ export function AgriMap({
                   {activeOverlayCount > 0 ? <span className={css.layerCountBadge}>{activeOverlayCount}</span> : null}
                 </button>
               ) : null}
-              {leafletAvailable && layersMenuOpen ? (
+              {leafletAvailable && hasLayersMenu && layersMenuOpen ? (
                 <div className={css.layerPopover} role="group" aria-label={t('layer.controls')}>
                   <div className={css.layerPopoverHeader}>
                     <span className={css.layerPopoverTitle}>{t('layer.controls')}</span>
@@ -2284,160 +2711,192 @@ export function AgriMap({
                     </button>
                   </div>
 
-                  <div className={css.layerSection}>
-                    <span className={css.layerSectionLabel}>{t('layer.sectionBaseMap')}</span>
-                    <div className={css.baseMapGrid} role="radiogroup" aria-label={t('baseMap.label')}>
-                      {BASE_MAPS.map(item => (
-                        <button
-                          key={item.id}
-                          type="button"
-                          role="radio"
-                          aria-checked={baseMap === item.id}
-                          aria-label={t(item.labelKey)}
-                          className={baseMap === item.id ? `${css.baseMapCard} ${css.baseMapCardActive}` : css.baseMapCard}
-                          onClick={() => { setBaseMap(item.id) }}
-                        >
-                          <span className={`${css.baseMapThumb} ${css[`baseMapThumb_${item.id}`]}`} aria-hidden="true" />
-                          <span className={css.baseMapCardLabel}>{t(item.labelKey)}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className={css.layerSection}>
-                    <span className={css.layerSectionLabel}>{t('layer.sectionMetrics')}</span>
-                    <div className={css.metricPillGrid}>
-                      {DISPLAY_METRIC_OPTIONS.map(option => (
-                        <button
-                          key={option}
-                          type="button"
-                          aria-pressed={activeDisplayMetric === option}
-                          className={activeDisplayMetric === option ? `${css.metricPill} ${css.metricPillActive}` : css.metricPill}
-                          onClick={() => { selectDisplayMetric(option) }}
-                        >
-                          {t(METRIC_LABEL_KEY[option])}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className={css.layerSection}>
-                    <span className={css.layerSectionLabel}>{t('layer.sectionOverlays')}</span>
-                    <div className={css.layerGroupCard}>
-                      <div className={css.layerRow}>
-                        <span className={css.layerRowLabel}>{t('layer.stations')}</span>
-                        <Switch
-                          checked={snapshot.stationsVisible}
-                          onChange={(checked) => { controller.setStationsVisible(checked) }}
-                          label={t('layer.stations')}
-                        />
+                  {capBaseMap ? (
+                    <div className={css.layerSection}>
+                      <span className={css.layerSectionLabel}>{t('layer.sectionBaseMap')}</span>
+                      <div className={css.baseMapGrid} role="radiogroup" aria-label={t('baseMap.label')}>
+                        {BASE_MAPS.map(item => (
+                          <button
+                            key={item.id}
+                            type="button"
+                            role="radio"
+                            aria-checked={baseMap === item.id}
+                            aria-label={t(item.labelKey)}
+                            className={baseMap === item.id ? `${css.baseMapCard} ${css.baseMapCardActive}` : css.baseMapCard}
+                            onClick={() => { setBaseMap(item.id) }}
+                          >
+                            <span className={`${css.baseMapThumb} ${css[`baseMapThumb_${item.id}`]}`} aria-hidden="true" />
+                            <span className={css.baseMapCardLabel}>{t(item.labelKey)}</span>
+                          </button>
+                        ))}
                       </div>
-                      {plotLayer !== undefined ? (
-                        <div className={css.layerRow}>
-                          <span className={css.layerRowLabel}>{t('layer.parcels')}</span>
-                          <Switch
-                            checked={plotLayer.visible}
-                            onChange={(checked) => { controller.setLayerVisible('parcels', checked) }}
-                            label={t('layer.parcels')}
-                          />
-                        </div>
-                      ) : null}
-                      <div className={css.layerRow}>
-                        <span className={css.layerRowLabel}>{t(isObsTimelineSlot ? 'layer.observationGrid' : 'layer.grid')}</span>
-                        <Switch
-                          checked={gridVisible}
-                          onChange={(checked) => { controller.setGridOverlay({ visible: checked }) }}
-                          label={t(isObsTimelineSlot ? 'layer.observationGrid' : 'layer.grid')}
-                        />
+                    </div>
+                  ) : null}
+
+                  {capMetrics ? (
+                    <div className={css.layerSection}>
+                      <span className={css.layerSectionLabel}>{t('layer.sectionMetrics')}</span>
+                      <div className={css.metricPillGrid}>
+                        {DISPLAY_METRIC_OPTIONS.map(option => (
+                          <button
+                            key={option}
+                            type="button"
+                            aria-pressed={activeDisplayMetric === option}
+                            className={activeDisplayMetric === option ? `${css.metricPill} ${css.metricPillActive}` : css.metricPill}
+                            onClick={() => { selectDisplayMetric(option) }}
+                          >
+                            {t(METRIC_LABEL_KEY[option])}
+                          </button>
+                        ))}
                       </div>
-                      {gridVisible ? (
-                        <div className={css.gridSubPanel}>
-                          {!isObsTimelineSlot ? (
-                            <div className={css.gridSubBlock}>
-                              <span className={css.gridSubLabel}>{t('layer.sectionGridExtras')}</span>
-                              <div className={css.gridElementRow}>
-                                {FORECAST_EXTRA_GRID_OPTIONS.map(([code, key]) => (
-                                  <button
-                                    key={code}
-                                    type="button"
-                                    aria-pressed={activeGridProduct === code}
-                                    className={activeGridProduct === code
-                                      ? `${css.gridElementBtn} ${css.gridElementBtnActive}`
-                                      : css.gridElementBtn}
-                                    onClick={() => {
-                                      controller.setGridOverlay({ productCode: code, visible: true, overlayUrl: null, validTime: null })
-                                      const nextMetric = metricForGridProduct(code)
-                                      if (nextMetric !== undefined) onMetricChange?.(nextMetric)
-                                    }}
-                                  >
-                                    {t(key)}
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-                          ) : null}
-                          <div className={css.layerSubRow}>
-                            <span className={css.layerRowLabel}>{t('layer.gridValues')}</span>
+                    </div>
+                  ) : null}
+
+                  {hasOverlayToggles ? (
+                    <div className={css.layerSection}>
+                      <span className={css.layerSectionLabel}>{t('layer.sectionOverlays')}</span>
+                      <div className={css.layerGroupCard}>
+                        {capStations ? (
+                          <div className={css.layerRow}>
+                            <span className={css.layerRowLabel}>{t('layer.stations')}</span>
                             <Switch
-                              checked={snapshot.gridOverlay.showValues}
-                              onChange={(checked) => { controller.setGridOverlay({ showValues: checked }) }}
-                              label={t('layer.gridValues')}
+                              checked={snapshot.stationsVisible}
+                              onChange={(checked) => { controller.setStationsVisible(checked) }}
+                              label={t('layer.stations')}
                             />
                           </div>
-                          <div className={css.gridSubBlock}>
-                            <span className={css.gridSubLabel}>{t('layer.sectionClipRegion')}</span>
-                            <div className={css.regionSegment}>
-                              {([
-                                ['ningxia', 'layer.clipNingxia'],
-                                ['wuzhong', 'layer.clipWuzhong'],
-                              ] as const).map(([region, key]) => (
-                                <button
-                                  key={region}
-                                  type="button"
-                                  aria-pressed={snapshot.gridOverlay.clipRegion === region}
-                                  className={snapshot.gridOverlay.clipRegion === region
-                                    ? `${css.regionBtn} ${css.regionBtnActive}`
-                                    : css.regionBtn}
-                                  onClick={() => { controller.setGridOverlay({ clipRegion: region }) }}
-                                >
-                                  {t(key)}
-                                </button>
-                              ))}
-                            </div>
+                        ) : null}
+                        {capParcels && plotLayer !== undefined ? (
+                          <div className={css.layerRow}>
+                            <span className={css.layerRowLabel}>{t('layer.parcels')}</span>
+                            <Switch
+                              checked={plotLayer.visible}
+                              onChange={(checked) => { controller.setLayerVisible('parcels', checked) }}
+                              label={t('layer.parcels')}
+                            />
                           </div>
-                        </div>
-                      ) : null}
-                      <div className={css.layerRow}>
-                        <span className={css.layerRowLabel}>{t('layer.windField')}</span>
-                        <Switch
-                          checked={windVisible}
-                          onChange={(checked) => { controller.setGridOverlay({ windFieldVisible: checked }) }}
-                          label={t('layer.windField')}
-                        />
-                      </div>
-                      <div className={css.layerRow}>
-                        <span className={css.layerRowLabel}>{t('layer.risk')}</span>
-                        <Switch
-                          checked={snapshot.riskLayer.visible}
-                          onChange={(checked) => { controller.setRiskLayerVisible(checked) }}
-                          label={t('layer.risk')}
-                        />
-                      </div>
-                      {showWarningsLayerToggle ? (
+                        ) : null}
+                        {capGrid ? (
+                          <>
+                            <div className={css.layerRow}>
+                              <span className={css.layerRowLabel}>{t(isObsTimelineSlot ? 'layer.observationGrid' : 'layer.grid')}</span>
+                              <Switch
+                                checked={gridVisible}
+                                onChange={(checked) => { controller.setGridOverlay({ visible: checked }) }}
+                                label={t(isObsTimelineSlot ? 'layer.observationGrid' : 'layer.grid')}
+                              />
+                            </div>
+                            {gridVisible ? (
+                              <div className={css.gridSubPanel}>
+                                {!isObsTimelineSlot ? (
+                                  <div className={css.gridSubBlock}>
+                                    <span className={css.gridSubLabel}>{t('layer.sectionGridExtras')}</span>
+                                    <div className={css.gridElementRow}>
+                                      {FORECAST_EXTRA_GRID_OPTIONS.map(([code, key]) => (
+                                        <button
+                                          key={code}
+                                          type="button"
+                                          aria-pressed={activeGridProduct === code}
+                                          className={activeGridProduct === code
+                                            ? `${css.gridElementBtn} ${css.gridElementBtnActive}`
+                                            : css.gridElementBtn}
+                                          onClick={() => {
+                                            controller.setGridOverlay({ productCode: code, visible: true, overlayUrl: null, validTime: null })
+                                            const nextMetric = metricForGridProduct(code)
+                                            if (nextMetric !== undefined) onMetricChange?.(nextMetric)
+                                          }}
+                                        >
+                                          {t(key)}
+                                        </button>
+                                      ))}
+                                    </div>
+                                  </div>
+                                ) : null}
+                                <div className={css.layerSubRow}>
+                                  <span className={css.layerRowLabel}>{t('layer.gridValues')}</span>
+                                  <Switch
+                                    checked={snapshot.gridOverlay.showValues}
+                                    onChange={(checked) => { controller.setGridOverlay({ showValues: checked }) }}
+                                    label={t('layer.gridValues')}
+                                  />
+                                </div>
+                                <div className={css.gridSubBlock}>
+                                  <span className={css.gridSubLabel}>{t('layer.sectionClipRegion')}</span>
+                                  <div className={css.regionSegment}>
+                                    {([
+                                      ['ningxia', 'layer.clipNingxia'],
+                                      ['wuzhong', 'layer.clipWuzhong'],
+                                    ] as const).map(([region, key]) => (
+                                      <button
+                                        key={region}
+                                        type="button"
+                                        aria-pressed={snapshot.gridOverlay.clipRegion === region}
+                                        className={snapshot.gridOverlay.clipRegion === region
+                                          ? `${css.regionBtn} ${css.regionBtnActive}`
+                                          : css.regionBtn}
+                                        onClick={() => { controller.setGridOverlay({ clipRegion: region }) }}
+                                      >
+                                        {t(key)}
+                                      </button>
+                                    ))}
+                                  </div>
+                                </div>
+                              </div>
+                            ) : null}
+                          </>
+                        ) : null}
+                        {capWind ? (
+                          <div className={css.layerRow}>
+                            <span className={css.layerRowLabel}>{t('layer.windField')}</span>
+                            <Switch
+                              checked={windVisible}
+                              onChange={(checked) => { controller.setGridOverlay({ windFieldVisible: checked }) }}
+                              label={t('layer.windField')}
+                            />
+                          </div>
+                        ) : null}
+                        {capRisk ? (
+                          <div className={css.layerRow}>
+                            <span className={css.layerRowLabel}>{t('layer.risk')}</span>
+                            <Switch
+                              checked={snapshot.riskLayer.visible}
+                              onChange={(checked) => { controller.setRiskLayerVisible(checked) }}
+                              label={t('layer.risk')}
+                            />
+                          </div>
+                        ) : null}
                         <div className={css.layerRow}>
-                          <span className={css.layerRowLabel}>{t('layer.warnings')}</span>
+                          <span className={css.layerRowLabel}>{t('layer.wuzhongBoundary')}</span>
                           <Switch
-                            checked={snapshot.warningsVisible}
-                            onChange={(checked) => {
-                              if (checked) setLayersMenuOpen(false)
-                              controller.setWarningsVisible(checked)
-                            }}
-                            label={t('layer.warnings')}
+                            checked={wuzhongBoundaryVisible}
+                            onChange={setWuzhongBoundaryVisible}
+                            label={t('layer.wuzhongBoundary')}
                           />
                         </div>
-                      ) : null}
+                        <div className={css.layerRow}>
+                          <span className={css.layerRowLabel}>{t('layer.ningxiaBoundary')}</span>
+                          <Switch
+                            checked={ningxiaBoundaryVisible}
+                            onChange={setNingxiaBoundaryVisible}
+                            label={t('layer.ningxiaBoundary')}
+                          />
+                        </div>
+                        {capWarnings ? (
+                          <div className={css.layerRow}>
+                            <span className={css.layerRowLabel}>{t('layer.warnings')}</span>
+                            <Switch
+                              checked={snapshot.warningsVisible}
+                              onChange={(checked) => {
+                                if (checked) setLayersMenuOpen(false)
+                                controller.setWarningsVisible(checked)
+                              }}
+                              label={t('layer.warnings')}
+                            />
+                          </div>
+                        ) : null}
+                      </div>
                     </div>
-                  </div>
+                  ) : null}
                 </div>
               ) : null}
             </div>
@@ -2563,7 +3022,24 @@ export function AgriMap({
               ) : null}
               {zoomControls}
             </div>
+              {!hideTimeline && (timelineOverride ?? (
+                <MapTimelineBar
+                  timeline={snapshot.timeline}
+                  pivotIndex={snapshot.timeline.pivotIndex}
+                  t={t}
+                  onScrub={handleTimelineScrub}
+                  onTogglePlay={handleTimelineTogglePlay}
+                  onSwitchMode={handleTimelineModeSwitch}
+                />
+              ))}
+          </div>
+        ) : null}
+      </div>
+      {!hideTimeline && isSidebar && (timelineOverride !== undefined || (leafletAvailable && snapshot.timeline.slots.length > 0)) ? (
+        <div className={css.sidebarTimelineFooter}>
+          {timelineOverride ?? (
             <MapTimelineBar
+              variant="compact"
               timeline={snapshot.timeline}
               pivotIndex={snapshot.timeline.pivotIndex}
               t={t}
@@ -2571,20 +3047,7 @@ export function AgriMap({
               onTogglePlay={handleTimelineTogglePlay}
               onSwitchMode={handleTimelineModeSwitch}
             />
-          </div>
-        ) : null}
-      </div>
-      {isSidebar && leafletAvailable && snapshot.timeline.slots.length > 0 ? (
-        <div className={css.sidebarTimelineFooter}>
-          <MapTimelineBar
-            variant="compact"
-            timeline={snapshot.timeline}
-            pivotIndex={snapshot.timeline.pivotIndex}
-            t={t}
-            onScrub={handleTimelineScrub}
-            onTogglePlay={handleTimelineTogglePlay}
-            onSwitchMode={handleTimelineModeSwitch}
-          />
+          )}
         </div>
       ) : null}
       {!isSidebar && showChartDock ? <WeatherPanel controller={controller} t={t} /> : null}

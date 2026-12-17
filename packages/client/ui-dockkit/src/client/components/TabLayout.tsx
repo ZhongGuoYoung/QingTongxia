@@ -97,7 +97,9 @@ function TabHost({ state, callbacks, intents, tab, pane, column, floats, focusRe
           {selected && (floating
             ? <FloatHeader paneId={pane.id} tab={tab} labels={callbacks.labels} intents={intents}
               renderTabTitle={callbacks.renderTabTitle} canCloseTab={callbacks.canCloseTab} drag={floats.drag} />
-            : <TabStrip state={state} pane={pane} callbacks={callbacks} offsets={offsets} />)}
+            : callbacks.hideStrip?.(pane.id) === true
+              ? null
+              : <TabStrip state={state} pane={pane} callbacks={callbacks} offsets={offsets} />)}
         </div>
         <div ref={body} className={clsx(css.tabHostBody, floating ? css.floatBody : css.paneBody)}
           data-dockkit-pane-body={floating ? undefined : ''}>

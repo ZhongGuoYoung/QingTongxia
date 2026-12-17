@@ -1,0 +1,1412 @@
+/* High-legibility large-font styles for Module 2 command bar, Spatial plot cards, Gantt, Flowering, and Towns. */
+
+.commandBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  width: 100%;
+  min-width: 0;
+}
+
+.commandLeft {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.commandRight {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.viewSwitcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: 999px;
+  background: var(--dsw-alias-bg-layer-2);
+  corner-shape: round;
+}
+
+.viewTab {
+  min-height: 30px;
+  padding: 4px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+  corner-shape: round;
+}
+
+@media (hover: hover) {
+  .viewTab:hover {
+    color: var(--dsw-alias-label-primary);
+  }
+}
+
+.viewTab:focus-visible {
+  outline: 2px solid var(--dsw-alias-brand-primary);
+  outline-offset: 1px;
+}
+
+.viewTabActive {
+  background: var(--dsw-alias-brand-primary);
+  color: var(--dsw-alias-label-primary-foreground);
+}
+
+@media (hover: hover) {
+  .viewTabActive:hover {
+    color: var(--dsw-alias-label-primary-foreground);
+  }
+}
+
+.parentToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-2);
+  corner-shape: round;
+}
+
+.parentChip {
+  min-height: 28px;
+  padding: 3px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+  corner-shape: round;
+}
+
+.parentChipActive {
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-brand-primary);
+}
+
+.searchInput {
+  width: 100%;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.searchInput::placeholder {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.searchInput:focus {
+  border-color: var(--dsw-alias-brand-primary);
+  background: var(--dsw-alias-bg-base);
+}
+
+@media (pointer: coarse) {
+  .searchInput {
+    font-size: 16px;
+    min-height: 38px;
+  }
+}
+
+.commandBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+@media (hover: hover) {
+  .commandBtn:hover {
+    background: var(--dsw-alias-bg-layer-3);
+    border-color: var(--dsw-alias-border-l3);
+  }
+}
+
+.commandBtn:focus-visible {
+  outline: 2px solid var(--dsw-alias-brand-primary);
+  outline-offset: 1px;
+}
+
+.commandBtnActive {
+  border-color: var(--dsw-alias-brand-primary);
+  color: var(--dsw-alias-brand-primary);
+}
+
+/* Spatial right inspector: compact expandable guide + stage bar + large-font plot cards */
+.guideCompactBar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-layer-2);
+}
+
+.guideCompactHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.guideCompactMain {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--dsw-alias-label-primary);
+}
+
+.guideRiskTag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dsw-alias-state-warning) 18%, transparent);
+  color: var(--dsw-alias-state-warning);
+  font-size: 12px;
+  font-weight: 500;
+  corner-shape: round;
+}
+
+.guideDepartureTag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 16%, transparent);
+  color: var(--dsw-alias-brand-primary);
+  font-size: 12px;
+  font-weight: 500;
+  corner-shape: round;
+}
+
+.guideToggleBtn {
+  padding: 2px 8px;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  background: transparent;
+  color: var(--dsw-alias-brand-primary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.kpiGridLarge {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.kpiCardLarge {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-primary);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+@media (hover: hover) {
+  .kpiCardLarge:hover {
+    background: var(--dsw-alias-bg-layer-3);
+    border-color: var(--dsw-alias-border-l3);
+  }
+}
+
+.kpiCardLargeActive {
+  border-color: var(--dsw-alias-brand-primary);
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, var(--dsw-alias-bg-layer-2));
+}
+
+.kpiLabelLarge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.kpiNumberLarge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: var(--dsw-alias-label-primary);
+}
+
+.kpiNumberRisk {
+  color: var(--dsw-alias-state-error);
+}
+
+.kpiNumberWarn {
+  color: var(--dsw-alias-state-warning);
+}
+
+.kpiUnitLarge {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.stageBarCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-layer-2);
+}
+
+.stageBarTrack {
+  display: flex;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  gap: 2px;
+  background: var(--dsw-alias-bg-base);
+  corner-shape: round;
+}
+
+.stageBarSeg {
+  display: block;
+  height: 100%;
+  min-width: 6px;
+}
+
+.stageChipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.stageChipBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: 999px;
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  corner-shape: round;
+}
+
+.stageChipBtnActive {
+  border-color: var(--dsw-alias-brand-primary);
+  color: var(--dsw-alias-label-primary);
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 16%, var(--dsw-alias-bg-base));
+}
+
+/* Large-font clean plot card list in right inspector */
+.plotCardList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.plotGroupBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.plotGroupHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 2px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--dsw-alias-label-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.plotCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 11px 12px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-primary);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+@media (hover: hover) {
+  .plotCard:hover {
+    border-color: var(--dsw-alias-brand-primary);
+    background: var(--dsw-alias-bg-layer-3);
+  }
+}
+
+.plotCard:focus-visible {
+  outline: 2px solid var(--dsw-alias-brand-primary);
+  outline-offset: 1px;
+}
+
+.plotCardHovered {
+  border-color: var(--dsw-alias-brand-primary);
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, var(--dsw-alias-bg-layer-2));
+}
+
+.plotCardSelected {
+  border-color: var(--dsw-alias-brand-primary);
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 16%, var(--dsw-alias-bg-layer-2));
+}
+
+.plotCardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.plotCardName {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--dsw-alias-label-primary);
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plotCardName:focus-visible {
+  outline: 2px solid var(--dsw-alias-brand-primary);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.plotCardBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 13px;
+  color: var(--dsw-alias-label-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.plotCardMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.plotCardSignals {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wxDotBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.wxDotBadge[data-state='risk'] {
+  color: var(--dsw-alias-state-error);
+}
+
+.wxDotBadge[data-state='watch'] {
+  color: var(--dsw-alias-state-warning);
+}
+
+.wxDotBadge[data-state='clear'] {
+  color: var(--dsw-alias-state-success);
+}
+
+.wxDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  corner-shape: round;
+}
+
+/* Full-width view wrapper (Gantt, Flowering, Towns) */
+.fullViewStage {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--dsw-alias-bg-base);
+}
+
+.viewHeader {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 12px 18px;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+.viewTitleRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.viewTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--dsw-alias-label-primary);
+}
+
+.infoTipBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: var(--dsw-alias-label-tertiary);
+  cursor: help;
+  corner-shape: round;
+}
+
+.viewToolbar {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.viewScrollBody {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px 18px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ganttScrollBody {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 24px;
+}
+
+.ganttToolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  min-height: 44px;
+  padding: 6px 16px;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+.ganttToolbarDivider {
+  display: inline-block;
+  height: 16px;
+  border-left: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+.ganttInlineLegend {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 12.5px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.sourceLegendHeading {
+  font-size: 12px;
+  color: var(--dsw-alias-label-tertiary);
+  white-space: nowrap;
+}
+
+.ganttStickyHead {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+.metaPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  corner-shape: round;
+}
+
+/* Concise six-tier data source legend */
+.sourceLegendBar {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 8px 14px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-layer-1);
+  font-size: 13px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.sourceLegendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 2px 7px;
+  border-radius: var(--dsw-radius-sm);
+  color: var(--dsw-alias-label-primary);
+  font-size: 12.5px;
+  white-space: nowrap;
+  cursor: default;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.sourceLegendItemActive {
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, var(--dsw-alias-bg-layer-2));
+  color: var(--dsw-alias-brand-primary);
+}
+
+.sourceSwatchSolid {
+  position: relative;
+  display: inline-block;
+  width: 28px;
+  height: 13px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--dsw-alias-label-secondary) 82%, transparent);
+}
+
+.sourceSwatchSolid::before,
+.sourceSwatchSolid::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: var(--dsw-alias-bg-base);
+  corner-shape: round;
+}
+
+.sourceSwatchSolid::before {
+  left: 3px;
+}
+
+.sourceSwatchSolid::after {
+  right: 3px;
+}
+
+.sourceSwatchVerified {
+  display: inline-block;
+  width: 28px;
+  height: 13px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--dsw-alias-label-secondary) 82%, transparent);
+  border: 0.5px solid var(--dsw-alias-label-primary);
+}
+
+.sourceSwatchOnset {
+  position: relative;
+  display: inline-block;
+  width: 28px;
+  height: 13px;
+  border-radius: 3px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--dsw-alias-label-secondary) 85%, transparent) 0%,
+    color-mix(in srgb, var(--dsw-alias-label-secondary) 22%, transparent) 100%
+  );
+  border-right: 1px dashed var(--dsw-alias-label-primary);
+  box-sizing: border-box;
+}
+
+.sourceSwatchOnset::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: var(--dsw-alias-bg-base);
+  corner-shape: round;
+}
+
+.sourceSwatchCalendar {
+  display: inline-block;
+  width: 28px;
+  height: 13px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--dsw-alias-label-secondary) 22%, var(--dsw-alias-bg-layer-2));
+  border: 0.5px solid var(--dsw-alias-label-secondary);
+  box-sizing: border-box;
+}
+
+.sourceSwatchPlanRef {
+  display: inline-block;
+  width: 28px;
+  height: 13px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--dsw-alias-label-tertiary) 18%, transparent);
+  border: 1px dashed var(--dsw-alias-label-secondary);
+  box-sizing: border-box;
+}
+
+.sourceSwatchMissing {
+  display: inline-block;
+  width: 20px;
+  height: 9px;
+  border-radius: 3px;
+  background: transparent;
+  border: 0.5px dashed var(--dsw-alias-border-l3);
+}
+
+/* Gantt grid (large-font, wide rows, sticky top tracks) */
+.ganttBoard {
+  position: relative;
+  flex: none;
+  min-width: 720px;
+  display: flex;
+  flex-direction: column;
+  background: var(--dsw-alias-bg-base);
+}
+
+.ganttRulerRow {
+  display: grid;
+  grid-template-columns: 220px minmax(480px, 1fr);
+  align-items: center;
+  min-height: 34px;
+  padding: 0 14px;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-2);
+  font-size: 12px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.ganttRulerLabel {
+  font-weight: 500;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.ganttRulerAxis {
+  position: relative;
+  height: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ganttTick {
+  position: absolute;
+  top: 4px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.ganttTickStart {
+  transform: none;
+}
+
+.ganttTickEnd {
+  transform: translateX(-100%);
+}
+
+.ganttRefBand {
+  display: grid;
+  grid-template-columns: 220px minmax(480px, 1fr);
+  align-items: stretch;
+  padding: 8px 14px;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 52%, transparent);
+}
+
+.ganttRefMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 12px;
+}
+
+.ganttRefTitle {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--dsw-alias-label-primary);
+}
+
+.ganttRefTracks {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 28px;
+  padding: 2px 0;
+}
+
+.ganttRefLane {
+  position: relative;
+  height: 24px;
+}
+
+.ganttRefSeg {
+  position: absolute;
+  top: 0;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 5px;
+  border: 0.5px dashed var(--dsw-alias-border-l3);
+  background: color-mix(in srgb, var(--dsw-alias-label-tertiary) 18%, transparent);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 23px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.ganttGroupHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 9px 14px;
+  border: 0;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 72%, transparent);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .ganttGroupHeader:hover {
+    background: var(--dsw-alias-bg-layer-3);
+  }
+}
+
+.ganttRow {
+  display: grid;
+  grid-template-columns: 220px minmax(480px, 1fr);
+  align-items: center;
+  min-height: 48px;
+  padding: 5px 14px;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l1);
+  background: var(--dsw-alias-bg-base);
+  transition: background 120ms ease;
+}
+
+.ganttRow:last-child {
+  border-bottom: 0;
+}
+
+.ganttRowHovered {
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 9%, transparent);
+}
+
+.ganttRowSelected {
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 15%, transparent);
+}
+
+.ganttPlotCell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding-right: 12px;
+  min-width: 0;
+}
+
+.ganttPlotTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.ganttPlotBtn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.ganttDepPill {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--dsw-alias-state-warning) 18%, transparent);
+  color: var(--dsw-alias-state-warning);
+  corner-shape: round;
+}
+
+@media (hover: hover) {
+  .ganttPlotBtn:hover {
+    color: var(--dsw-alias-brand-primary);
+  }
+}
+
+.ganttPlotBtn:focus-visible {
+  outline: 2px solid var(--dsw-alias-brand-primary);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.ganttPlotMeta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--dsw-alias-label-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ganttTrack {
+  position: relative;
+  height: 28px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 45%, transparent);
+  cursor: pointer;
+}
+
+.ganttSeg {
+  position: absolute;
+  top: 2px;
+  height: 24px;
+  border-radius: 4px;
+  padding: 0 7px;
+  font-size: 12px;
+  line-height: 23px;
+  color: var(--dsw-alias-label-primary-foreground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  box-sizing: border-box;
+  transition: opacity 140ms ease;
+}
+
+.ganttSeg[data-dimmed='true'] {
+  opacity: 0.24;
+}
+
+.ganttSegFieldObserved {
+  padding-left: 14px;
+  padding-right: 12px;
+  background: var(--seg-color);
+  opacity: 0.96;
+}
+
+.ganttSegFieldObserved::before,
+.ganttSegFieldObserved::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: var(--dsw-alias-bg-base);
+  corner-shape: round;
+}
+
+.ganttSegFieldObserved::before {
+  left: 3px;
+}
+
+.ganttSegFieldObserved::after {
+  right: 3px;
+}
+
+.ganttSegOnsetConfirmed {
+  padding-left: 14px;
+  background: linear-gradient(
+    90deg,
+    var(--seg-color) 0%,
+    color-mix(in srgb, var(--seg-color) 42%, transparent) 100%
+  );
+  border-right: 1px dashed var(--seg-color);
+}
+
+.ganttSegOnsetConfirmed::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: var(--dsw-alias-bg-base);
+  corner-shape: round;
+}
+
+.ganttSegCalendar {
+  background: color-mix(in srgb, var(--seg-color) 28%, var(--dsw-alias-bg-layer-2));
+  border: 0.5px solid color-mix(in srgb, var(--seg-color) 62%, transparent);
+  color: var(--dsw-alias-label-primary);
+}
+
+.ganttSegPlanRef {
+  background: color-mix(in srgb, var(--dsw-alias-label-tertiary) 22%, transparent);
+  border: 0.5px dashed var(--dsw-alias-border-l3);
+  color: var(--dsw-alias-label-secondary);
+}
+
+.ganttEmptyTrack {
+  position: absolute;
+  inset: 3px 0;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  border: 0.5px dashed var(--dsw-alias-border-l3);
+  border-radius: 5px;
+  font-size: 12px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.dayLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  background: var(--dsw-alias-brand-primary);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.hoverDayLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--dsw-alias-label-secondary);
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Docked flowering matrix inside the right inspector (paired with 4-color map on the left) */
+.dockedFlowering {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.dockedFlowerToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dockedFlowerMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dockedFlowerBody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.flowerDockedBoard {
+  display: flex;
+  flex-direction: column;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-layer-1);
+  overflow: hidden;
+}
+
+.flowerDockedRuler {
+  padding: 6px 12px;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-2);
+}
+
+.flowerDockedCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l1);
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+
+.flowerDockedCard:last-child {
+  border-bottom: 0;
+}
+
+.flowerDockedTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.flowerDockedSignals {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.flowerDockedBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Flowering matrix (clean large-font) */
+.flowerMatrixBoard {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-layer-1);
+  overflow-x: auto;
+  overflow-y: visible;
+}
+
+.flowerMatrixHead {
+  display: grid;
+  grid-template-columns: 200px minmax(360px, 1fr) 250px;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 14px;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-2);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.flowerMatrixRow {
+  display: grid;
+  grid-template-columns: 200px minmax(360px, 1fr) 250px;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 14px;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l1);
+  transition: background 120ms ease;
+}
+
+.flowerMatrixRow:last-child {
+  border-bottom: 0;
+}
+
+.flowerTrackBox {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 4px 0;
+  cursor: pointer;
+}
+
+.flowerLane {
+  position: relative;
+  height: 14px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 70%, transparent);
+}
+
+.flowerBarPollen {
+  position: absolute;
+  top: 1px;
+  height: 12px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 75%, transparent);
+}
+
+.flowerBarSilk {
+  position: absolute;
+  top: 1px;
+  height: 12px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--dsw-alias-state-success) 75%, transparent);
+}
+
+.flowerBarOverlap {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 4px;
+  border: 1px solid var(--dsw-alias-brand-primary);
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 16%, transparent);
+  pointer-events: none;
+}
+
+.flowerMetricsCol {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.flowerMetricTop {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.overlapReadout {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--dsw-alias-label-primary);
+}
+
+.overlapReadoutRisk {
+  color: var(--dsw-alias-state-error);
+}
+
+.wxRiskPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-secondary);
+  corner-shape: round;
+}
+
+.wxRiskPill[data-state='risk'] {
+  background: color-mix(in srgb, var(--dsw-alias-state-error) 16%, transparent);
+  color: var(--dsw-alias-state-error);
+}
+
+.wxRiskPill[data-state='watch'] {
+  background: color-mix(in srgb, var(--dsw-alias-state-warning) 18%, transparent);
+  color: var(--dsw-alias-state-warning);
+}
+
+.wxRiskPill[data-state='clear'] {
+  background: color-mix(in srgb, var(--dsw-alias-state-success) 16%, transparent);
+  color: var(--dsw-alias-state-success);
+}
+
+/* Town dashboard Bento grid & sub-tabs */
+.townsSubTabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: 999px;
+  background: var(--dsw-alias-bg-layer-2);
+  corner-shape: round;
+}
+
+.townsSubTab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 4px 13px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+  corner-shape: round;
+}
+
+.townsSubTabActive {
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-brand-primary);
+}
+
+.townsSubTabCount {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, transparent);
+  color: var(--dsw-alias-brand-primary);
+  font-family: var(--dsh-font-mono);
+  font-size: 11px;
+  line-height: 17px;
+  corner-shape: round;
+}
+
+@media (hover: hover) {
+  .townsSubTab:not(.townsSubTabActive):hover {
+    color: var(--dsw-alias-label-primary);
+  }
+}
+
+.townsBento {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 56px;
+}
+
+.townsKpiRow {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 10px;
+}
+
+.plotRowHovered {
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, transparent);
+}
+
+@media (max-width: 899px) {
+  .ganttRulerRow,
+  .ganttRefBand,
+  .ganttRow {
+    grid-template-columns: 150px minmax(360px, 1fr);
+  }
+
+  .flowerMatrixHead,
+  .flowerMatrixRow {
+    grid-template-columns: 150px minmax(220px, 1fr) 190px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewTab,
+  .parentChip,
+  .commandBtn,
+  .kpiCardLarge,
+  .plotCard,
+  .ganttRow,
+  .flowerMatrixRow,
+  .flowerDockedCard {
+    transition: none;
+  }
+}

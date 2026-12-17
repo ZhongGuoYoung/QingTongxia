@@ -18,6 +18,7 @@ import type {
 } from '@deepseek-ai/dsh-agri-dashboard/client'
 import type { JsonValue } from '@deepseek-ai/dsh-util-values'
 import { analysisPrompt } from '../../contract/analysis.ts'
+import { label as growthLabel } from '../growth/monitor.ts'
 import type { SceneKey } from '../../locales.ts'
 import type { GovernanceTabsActions, SceneT } from './governance-types.ts'
 import css from './GovernanceTabs.module.css'
@@ -58,6 +59,7 @@ interface PlotFormState {
 }
 
 interface StageFormState {
+  readonly parentRole?: 'female' | 'male' | undefined
   readonly growthRecordId: string
   readonly stagePreset: string
   readonly customStageCode: string
@@ -69,9 +71,11 @@ interface StageFormState {
 }
 
 const STAGE_PRESETS: readonly { readonly code: string; readonly labelKey: SceneKey }[] = [
+  { code: 'sowing', labelKey: 'gov.stageSowing' },
   { code: 'emergence', labelKey: 'gov.stageEmergence' },
   { code: 'seedling', labelKey: 'gov.stageSeedling' },
   { code: 'jointing', labelKey: 'gov.stageJointing' },
+  { code: 'booting', labelKey: 'gov.stageBooting' },
   { code: 'tasseling_silking', labelKey: 'gov.stageTasseling' },
   { code: 'pollination', labelKey: 'gov.stagePollination' },
   { code: 'grain_filling', labelKey: 'gov.stageFilling' },
@@ -313,7 +317,7 @@ export function SeedArchiveTab({
   const filteredRows = useMemo(() => {
     const q = search.trim().toLowerCase()
     return mergedRows.filter(row =>
-      (!onlyPending || !row.primaryStationId || row.stationRelationStatus === 'pending' || row.currentStage === null) &&
+      (!onlyPending || !row.primaryStationId || row.stationRelationStatus === 'pending' || row.currentStage === null && (!row.landStatus || row.landStatus === 'planted')) &&
       (q === '' ||
       [
         row.plotId,
@@ -470,6 +474,7 @@ export function SeedArchiveTab({
     const matchedPreset = STAGE_PRESETS.some(item => item.code === stage.stageCode)
     setStageForm({
       growthRecordId: stage.growthRecordId,
+      parentRole: stage.parentRole,
       stagePreset: matchedPreset ? stage.stageCode : CUSTOM_PRESET,
       customStageCode: matchedPreset ? '' : stage.stageCode,
       stageName: stage.stageName,
@@ -519,6 +524,7 @@ export function SeedArchiveTab({
         startDate,
         endDate,
         sourceType: stageForm.sourceType,
+        ...(stageForm.parentRole ? { parentRole: stageForm.parentRole } : {}),
         ...(stageForm.reason.trim() !== '' ? { reason: stageForm.reason.trim() } : {}),
       })
       setStageFormOpen(false)
@@ -660,14 +666,14 @@ export function SeedArchiveTab({
                         <div>{stageName} ({stageStart}~{stageEnd})</div>
                       ) : (
                         <span className={css.statusBadge}>
-                          {item.landStatus === 'idle' ? t('gov.landIdle') : item.landStatus ?? '—'}
+                          {item.landStatus === 'idle' ? t('gov.landIdle') : growthLabel(t, item.landStatus ?? '—')}
                         </span>
                       )}
                       <div className={css.ruleMeta}>
                         {analysisPrompt(t('gov.stageCountBadge'), { count: String(item.stageCount) })}
                       </div>
                       {!item.primaryStationId ? <div className={css.ruleMeta}>{t('archive.stationMissing')}</div> : null}
-                      {item.currentStage === null ? <div className={css.ruleMeta}>{t('archive.stageMissing')}</div> : null}
+                      {item.currentStage === null && (!item.landStatus || item.landStatus === 'planted') ? <div className={css.ruleMeta}>{t('archive.stageMissing')}</div> : null}
                     </td>
                     <td>
                       <div className={css.actionRow}>
@@ -722,6 +728,16 @@ export function SeedArchiveTab({
           {stageFormOpen ? (
             <div className={css.factPre}>
               <div className={css.formGrid}>
+                <label className={css.field}>
+                  <span className={css.fieldLabel}>{t('growth.parent')}</span>
+                  <select className={css.select} disabled={Boolean(stageForm.growthRecordId)}
+                    value={stageForm.parentRole ?? 'plot'} onChange={e => {
+                      const value = e.target.value
+                      setStageForm(c => ({ ...c, parentRole: value === 'male' || value === 'female' ? value : undefined }))
+                    }}>
+                    {(['plot', 'female', 'male'] as const).map(k => <option key={k} value={k}>{growthLabel(t, k)}</option>)}
+                  </select>
+                </label>
                 <label className={css.field}>
                   <span className={css.fieldLabel}>{t('gov.stageCodeLabel')}</span>
                   <select
@@ -843,7 +859,7 @@ export function SeedArchiveTab({
                   {stagesResult.stages.map(stage => (
                     <tr key={stage.growthRecordId}>
                       <td>
-                        <strong>{stage.stageName}</strong>{' '}
+                        {growthLabel(t, stage.parentRole ?? 'plot')} · <strong>{stage.stageName}</strong>{' '}
                         <span className={css.mono}>({stage.stageCode})</span>
                       </td>
                       <td className={css.mono}>{stage.startDate}</td>

@@ -415,3 +415,27 @@ it('places a selected tab\'s strip moved to another pane from that pane\'s last 
     restore()
   }
 })
+
+it('hides the tab strip when hideStrip returns true and filters visible chips through stripTabs', () => {
+  const controller = seededController()
+  controller.setExpanded(true)
+  const primary = controller.openContent({ kind: 'primary', contentId: 'primary:1', title: 'Primary' })
+  const aux = controller.openContent({ kind: 'aux', contentId: 'aux:1', title: 'Auxiliary' })
+  let hidden = true
+  const h = mounted(controller)
+  const withOverrides = () => ({
+    callbacks: {
+      ...h.callbacks,
+      hideStrip: () => hidden,
+      stripTabs: (pane: ReturnType<typeof getPane>) => pane.tabs.filter(id => id !== primary),
+    },
+  })
+  act(() => { h.redraw(withOverrides()) })
+  expect(h.view.container.querySelector('[data-dockkit-strip]')).toBeNull()
+  expect(h.body(aux)).toBeTruthy()
+  hidden = false
+  act(() => { h.redraw(withOverrides()) })
+  expect(h.view.container.querySelector('[data-dockkit-strip]')).not.toBeNull()
+  expect(h.view.container.querySelector(`[data-dockkit-tab="${primary}"]`)).toBeNull()
+  expect(h.view.container.querySelector(`[data-dockkit-tab="${aux}"]`)).not.toBeNull()
+})

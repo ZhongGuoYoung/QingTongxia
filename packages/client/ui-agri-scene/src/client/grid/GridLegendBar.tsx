@@ -63,7 +63,10 @@ export function GridLegendBar({
       <div className={css.gridLegendSwatches}>
         {scale.colors.map((color, idx) => {
           const active = filterRange === null || (idx >= filterRange[0] && idx <= filterRange[1])
-          const tick = idx < scale.levels.length ? String(scale.levels[idx]) : ''
+          const level = idx < scale.levels.length ? scale.levels[idx] : undefined
+          const sparse = scale.levels.length > 12
+          const showTick = level !== undefined && (!sparse || idx % 2 === 0 || level === 0)
+          const tick = showTick ? String(level) : ''
           return (
             <button
               key={`${element}-${idx}`}

@@ -24,8 +24,12 @@ export interface PanelInfo {
   readonly activePanelId: MainPanelId | null
 }
 
+type FullPanelActions = BoundActions<ReturnType<typeof createLayoutStore>>
+
 /** The layout store's bound action set (framework-baked, draft params peeled). */
-export type PanelActions = BoundActions<ReturnType<typeof createLayoutStore>>
+export type PanelActions =
+  Omit<FullPanelActions, 'openAiDrawer' | 'closeAiDrawer' | 'toggleAiDrawer'>
+  & Partial<Pick<FullPanelActions, 'openAiDrawer' | 'closeAiDrawer' | 'toggleAiDrawer'>>
 
 /** Panel navigation and geometry actions exposed through ctx.layout. */
 export interface ILayout {
@@ -54,20 +58,32 @@ export interface ILayout {
   openRightbar(track: boolean, fullscreen: boolean): void
   /** Report the right panel as hidden: no track, no handle. */
   closeRightbar(): void
-  /** Current column placement of the secondary panel ('right' or 'center'). */
+  /** Current column placement of the secondary panel ('right', 'center', or 'main'). */
   readonly rightbarPosition: HostObservable<RightbarPosition>
   /**
-   * Place the secondary panel on the right or in the center (pushing the
-   * conversation to the right).
+   * Place the secondary panel on the right, in the center, or as the full main workspace.
    * @param position - target column placement.
    */
   setRightbarPosition(position: RightbarPosition): void
   /** Switch the secondary panel between right and center placement. */
   toggleRightbarPosition(): void
+  /** Whether the right slide-over AI conversation drawer is open in `'main'` mode. */
+  readonly aiDrawerOpen?: HostObservable<boolean>
+  /** Open the right slide-over AI conversation drawer (no-op outside `'main'` mode). */
+  openAiDrawer?(): void
+  /** Close the right slide-over AI conversation drawer. */
+  closeAiDrawer?(): void
+  /** Toggle the right slide-over AI conversation drawer. */
+  toggleAiDrawer?(): void
 }
 
 const DEFAULT_RIGHTBAR_POSITION: HostObservable<RightbarPosition> = {
   getSnapshot: () => 'right',
+  subscribe: () => () => {},
+}
+
+const DEFAULT_AI_DRAWER_OPEN: HostObservable<boolean> = {
+  getSnapshot: () => false,
   subscribe: () => () => {},
 }
 
@@ -81,6 +97,7 @@ export class LayoutController implements ILayout {
    * @param panelInfo - root store's shared central-panel selection source.
    * @param rightbarPosition - root store's secondary panel placement source.
    * @param onRightbarPositionChange - optional persistence hook invoked on user updates.
+   * @param aiDrawerOpen - root store's right AI drawer visibility source.
    */
   constructor(
     private readonly panels: PanelActions,
@@ -88,6 +105,7 @@ export class LayoutController implements ILayout {
     readonly panelInfo: HostObservable<PanelInfo>,
     readonly rightbarPosition: HostObservable<RightbarPosition> = DEFAULT_RIGHTBAR_POSITION,
     private readonly onRightbarPositionChange?: (position: RightbarPosition) => void,
+    readonly aiDrawerOpen: HostObservable<boolean> = DEFAULT_AI_DRAWER_OPEN,
   ) {}
 
   /** Select a global panel or return to the Conversation. */
@@ -138,5 +156,20 @@ export class LayoutController implements ILayout {
   /** Switch the secondary panel between right and center placement. */
   toggleRightbarPosition(): void {
     this.setRightbarPosition(this.rightbarPosition.getSnapshot() === 'center' ? 'right' : 'center')
+  }
+
+  /** Open the right slide-over AI conversation drawer. */
+  openAiDrawer(): void {
+    this.panels.openAiDrawer?.()
+  }
+
+  /** Close the right slide-over AI conversation drawer. */
+  closeAiDrawer(): void {
+    this.panels.closeAiDrawer?.()
+  }
+
+  /** Toggle the right slide-over AI conversation drawer. */
+  toggleAiDrawer(): void {
+    this.panels.toggleAiDrawer?.()
   }
 }

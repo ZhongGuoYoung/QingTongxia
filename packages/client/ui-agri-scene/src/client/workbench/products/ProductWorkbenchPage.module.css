@@ -254,9 +254,12 @@
   cursor: pointer;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .miniBtn:hover {
   border-color: var(--dsw-alias-state-business-primary);
   color: var(--dsw-alias-label-primary);
+}
 }
 
 .noticeBanner {
@@ -273,8 +276,8 @@
 }
 
 .noticeBannerWarn {
-  background: color-mix(in srgb, #d97706 10%, var(--dsw-alias-bg-base));
-  border-color: color-mix(in srgb, #d97706 35%, transparent);
+  background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 10%, var(--dsw-alias-bg-base));
+  border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 35%, transparent);
 }
 
 .proposalBox {
@@ -307,6 +310,7 @@
   font-size: 11px;
   border: 0.5px solid var(--dsw-alias-border-l2);
   background: var(--dsw-alias-bg-base);
+  corner-shape: round;
 }
 
 .proposalDiffGrid {
@@ -332,7 +336,7 @@
 
 .proposalWarn {
   margin: 0;
-  color: #b45309;
+  color: var(--dsw-alias-state-warn-label);
   font-size: 12px;
 }
 
@@ -345,6 +349,7 @@
   background: var(--dsw-alias-bg-layer-1);
   border: 0.5px solid var(--dsw-alias-border-l2);
   margin-inline-start: 6px;
+  corner-shape: round;
 }
 
 @container (max-width: 1030px) {

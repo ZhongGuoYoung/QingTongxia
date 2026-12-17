@@ -4,9 +4,9 @@
   --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
   --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
   /* Seed-corn growth-phase accents; mid-tones readable on light and dark backgrounds. */
-  --agri-stage-leaf: #3f8f52;
-  --agri-stage-gold: #c08a20;
-  --agri-stage-soil: #8a6a4a;
+  --agri-stage-leaf: var(--dsw-alias-state-success-primary);
+  --agri-stage-gold: var(--dsw-alias-state-warn-primary);
+  --agri-stage-soil: var(--dsw-alias-state-warn-label);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -99,9 +99,9 @@
 }
 
 .modeTabActive {
-  background: var(--dsw-alias-bg-base);
-  color: var(--dsw-alias-label-primary);
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent);
+  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 16%, var(--dsw-alias-bg-base));
+  color: var(--dsw-alias-state-business-primary);
+  box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--dsw-alias-state-business-primary) 35%, transparent);
 }
 
 .actionButton {
@@ -166,6 +166,7 @@
   font-size: 11px;
   font-weight: 500;
   line-height: 16px;
+  corner-shape: round;
 }
 
 .badgeMock {
@@ -181,6 +182,8 @@
 .badgeNeutral {
   color: var(--dsw-alias-label-secondary);
   background: var(--dsw-alias-bg-layer-2);
+  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
 }
 
 .badgeDanger {
@@ -317,6 +320,7 @@
   font: inherit;
   font-size: 12px;
   cursor: pointer;
+  corner-shape: round;
 }
 
 .chipActive {
@@ -369,6 +373,9 @@
   color: var(--dsw-alias-label-primary);
   font-size: 11px;
   line-height: 16px;
+  corner-shape: round;
+  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
 }
 
 .stageChip::before {
@@ -378,6 +385,7 @@
   border-radius: 50%;
   flex: none;
   background: var(--dsw-alias-label-tertiary);
+  corner-shape: round;
 }
 
 .stageChipLeaf::before { background: var(--agri-stage-leaf); }
@@ -438,6 +446,7 @@
   height: 7px;
   border-radius: 50%;
   flex: none;
+  corner-shape: round;
 }
 
 .dot_normal { background: var(--dsw-alias-state-success-primary); }

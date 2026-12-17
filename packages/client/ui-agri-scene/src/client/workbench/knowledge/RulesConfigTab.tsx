@@ -22,17 +22,21 @@ import css from './GovernanceTabs.module.css'
 
 const HAZARD_OPTIONS: ReadonlyArray<{ readonly value: string; readonly labelKey: SceneKey }> = [
   { value: 'heat_stress', labelKey: 'gov.hazardHeatStress' },
+  { value: 'low_temperature', labelKey: 'gov.hazardLowTemperature' },
   { value: 'continuous_rain', labelKey: 'gov.hazardContinuousRain' },
   { value: 'high_wind', labelKey: 'gov.hazardHighWind' },
+  { value: 'wind_rain_lodging', labelKey: 'gov.hazardWindRainLodging' },
   { value: 'heavy_rain', labelKey: 'gov.hazardHeavyRain' },
   { value: 'drought', labelKey: 'gov.hazardDrought' },
   { value: 'early_frost', labelKey: 'gov.hazardEarlyFrost' },
 ]
 
 const STAGE_OPTIONS: ReadonlyArray<{ readonly value: string; readonly labelKey: SceneKey }> = [
+  { value: 'sowing', labelKey: 'gov.stageSowing' },
   { value: 'emergence', labelKey: 'gov.stageEmergence' },
   { value: 'seedling', labelKey: 'gov.stageSeedling' },
   { value: 'jointing', labelKey: 'gov.stageJointing' },
+  { value: 'booting', labelKey: 'gov.stageBooting' },
   { value: 'tasseling_silking', labelKey: 'gov.stageTasseling' },
   { value: 'pollination', labelKey: 'gov.stagePollination' },
   { value: 'grain_filling', labelKey: 'gov.stageFilling' },
@@ -48,12 +52,38 @@ function paramStatusBadge(t: SceneT, status: string): { readonly text: string; r
   return { text: status, className: '' }
 }
 
+/** Unique composite key identifying one version of a rule. */
+function ruleRecordKey(rule: Pick<AgriRiskRuleItem, 'ruleId' | 'version'>): string {
+  return `${rule.ruleId}@${rule.version}`
+}
+
 /** Localized badge text and color for a rule's risk level. */
 function riskLevelBadge(t: SceneT, level: string): { readonly text: string; readonly className: string } {
+  if (level === 'critical') return { text: t('disaster.level.critical'), className: css.badgeDanger ?? '' }
   if (level === 'high') return { text: t('workbench.riskLevelHigh'), className: css.badgeDanger ?? '' }
   if (level === 'moderate') return { text: t('workbench.riskLevelModerate'), className: css.badgeWarn ?? '' }
   if (level === 'low') return { text: t('workbench.riskLevelLow'), className: css.badgeOk ?? '' }
   return { text: level, className: '' }
+}
+
+/** Localized lifecycle badge for a rule version's activation and review status. */
+function lifecycleBadge(t: SceneT, rule: AgriRiskRuleItem): { readonly text: string; readonly className: string } | null {
+  if (rule.reviewStatus === 'deprecated_legacy_mock') {
+    return { text: t('gov.ruleLifecycleDeprecated'), className: '' }
+  }
+  if (rule.enabled) {
+    return { text: t('gov.ruleLifecycleActive'), className: css.badgeOk ?? '' }
+  }
+  if (rule.reviewStatus === 'pending_review') {
+    return { text: t('gov.ruleLifecyclePending'), className: css.badgeWarn ?? '' }
+  }
+  return { text: t('gov.ruleLifecycleDisabled'), className: '' }
+}
+
+/** Format one note entry (plain string or structured JSON record) for display. */
+function formatNoteEntry(entry: Readonly<Record<string, JsonValue>> | string): string {
+  if (typeof entry === 'string') return entry
+  return formatThresholdSource(entry) ?? JSON.stringify(entry)
 }
 
 /** Localized replay outcome status, falling back to the raw value for unknown statuses. */
@@ -168,6 +198,8 @@ export function RulesConfigTab({
   t,
   listRiskRules,
   createRiskRule,
+  createRiskRuleVersion,
+  activateRiskRuleVersion,
   patchRiskRuleEnabled,
   updateRiskRule,
   replayRiskRule,
@@ -206,8 +238,15 @@ export function RulesConfigTab({
   const [editConditionsText, setEditConditionsText] = useState('')
   const [editParamStatus, setEditParamStatus] = useState('demonstration_unverified')
   const [editRiskLevel, setEditRiskLevel] = useState('moderate')
+  const [editNewVersion, setEditNewVersion] = useState('')
+  const [editChangeReason, setEditChangeReason] = useState('')
   const [editError, setEditError] = useState<string | null>(null)
   const [comparison, setComparison] = useState<Record<string, { readonly before: AgriRuleReplayResult; readonly after: AgriRuleReplayResult; readonly source: ReplaySource }>>({})
+
+  const [activateTarget, setActivateTarget] = useState<AgriRiskRuleItem | null>(null)
+  const [activateReason, setActivateReason] = useState('')
+  const [activateError, setActivateError] = useState<string | null>(null)
+  const [activating, setActivating] = useState(false)
 
   const [createOpen, setCreateOpen] = useState(false)
   const [createRuleId, setCreateRuleId] = useState('')
@@ -370,15 +409,47 @@ export function RulesConfigTab({
 
   const handleToggle = async (rule: AgriRiskRuleItem): Promise<void> => {
     if (patchRiskRuleEnabled === undefined) return
-    setBusyRuleId(rule.ruleId)
+    const key = ruleRecordKey(rule)
+    setBusyRuleId(key)
     setError(null)
     try {
       const updated = await patchRiskRuleEnabled(rule.ruleId, !rule.enabled)
-      setRules(prev => prev.map(item => item.ruleId === updated.ruleId ? updated : item))
+      const updatedKey = ruleRecordKey(updated)
+      setRules(prev => prev.map(item => ruleRecordKey(item) === updatedKey || (item.ruleId === updated.ruleId && item.version === updated.version) ? updated : item))
     } catch (err) {
       setError(err instanceof Error && err.message !== '' ? err.message : t('gov.actionFailed'))
     } finally {
       setBusyRuleId(null)
+    }
+  }
+
+  const handleActivateConfirm = async (): Promise<void> => {
+    if (activateRiskRuleVersion === undefined || activateTarget === null) return
+    const trimmed = activateReason.trim()
+    if (trimmed === '') {
+      setActivateError(t('gov.ruleActivateReasonRequired'))
+      return
+    }
+    setActivating(true)
+    setActivateError(null)
+    try {
+      const res = await activateRiskRuleVersion(activateTarget.ruleId, activateTarget.version, { reason: trimmed })
+      const replacements = new Map<string, AgriRiskRuleItem>()
+      replacements.set(ruleRecordKey(res.activated), res.activated)
+      for (const old of res.deactivated) {
+        replacements.set(ruleRecordKey(old), old)
+      }
+      setRules(prev => prev.map(item => replacements.get(ruleRecordKey(item)) ?? item))
+      setNotice(analysisPrompt(t('gov.ruleActivatedNotice'), {
+        id: ruleRecordKey(res.activated),
+        auditId: res.auditId,
+      }))
+      setActivateTarget(null)
+      setActivateReason('')
+    } catch (err) {
+      setActivateError(err instanceof Error && err.message !== '' ? err.message : t('gov.actionFailed'))
+    } finally {
+      setActivating(false)
     }
   }
 
@@ -408,7 +479,7 @@ export function RulesConfigTab({
 
   const startEdit = (rule: AgriRiskRuleItem): void => {
     setCreateOpen(false)
-    setEditingRuleId(rule.ruleId)
+    setEditingRuleId(ruleRecordKey(rule))
     setEditRuleName(rule.ruleName)
     setEditStages([...rule.applicableStages])
     setEditPriorityText(rule.priority === undefined ? '' : String(rule.priority))
@@ -416,6 +487,8 @@ export function RulesConfigTab({
     setEditConditionsText(JSON.stringify(rule.conditions, null, 2))
     setEditParamStatus(rule.parameterStatus)
     setEditRiskLevel(rule.riskLevel)
+    setEditNewVersion('')
+    setEditChangeReason('')
     setEditError(null)
     setNotice(null)
   }
@@ -467,7 +540,6 @@ export function RulesConfigTab({
   }
 
   const handleSave = async (rule: AgriRiskRuleItem): Promise<void> => {
-    if (updateRiskRule === undefined) return
     const trimmedName = editRuleName.trim()
     if (trimmedName === '') {
       setEditError(t('gov.ruleNameRequired'))
@@ -481,6 +553,39 @@ export function RulesConfigTab({
     const trimmedPriority = editPriorityText.trim()
     const parsedPriority = trimmedPriority === '' ? undefined : Number(trimmedPriority)
     const recommendationCodes = parseRecommendationCodes(editRecommendationsText)
+    const key = ruleRecordKey(rule)
+
+    // When versioned creation is wired, create a pending new version so the active version stays running.
+    if (createRiskRuleVersion !== undefined) {
+      setBusyRuleId(key)
+      setEditError(null)
+      try {
+        const trimmedVersion = editNewVersion.trim()
+        const trimmedReason = editChangeReason.trim()
+        const created = await createRiskRuleVersion(rule.ruleId, {
+          ...(trimmedVersion !== '' ? { version: trimmedVersion } : {}),
+          ...(trimmedReason !== '' ? { changeReason: trimmedReason } : {}),
+          ruleName: trimmedName,
+          applicableStages: [...editStages],
+          conditions,
+          parameterStatus: editParamStatus,
+          riskLevel: editRiskLevel,
+          ...(parsedPriority !== undefined && Number.isInteger(parsedPriority) ? { priority: parsedPriority } : {}),
+          ...(rule.recommendationCodes !== undefined || recommendationCodes.length > 0 ? { recommendationCodes } : {}),
+        })
+        const createdKey = ruleRecordKey(created)
+        setRules(prev => [created, ...prev.filter(item => ruleRecordKey(item) !== createdKey)])
+        setEditingRuleId(null)
+        setNotice(analysisPrompt(t('gov.ruleVersionCreated'), { id: createdKey }))
+      } catch (err) {
+        setEditError(err instanceof Error && err.message !== '' ? err.message : t('gov.saveFailed'))
+      } finally {
+        setBusyRuleId(null)
+      }
+      return
+    }
+
+    if (updateRiskRule === undefined) return
     const patch: AgriRiskRulePatch = {
       ruleName: trimmedName,
       applicableStages: [...editStages],
@@ -491,11 +596,12 @@ export function RulesConfigTab({
       ...(rule.recommendationCodes !== undefined || recommendationCodes.length > 0 ? { recommendationCodes } : {}),
     }
 
-    setBusyRuleId(rule.ruleId)
+    setBusyRuleId(key)
     setEditError(null)
     try {
       const updated = await updateRiskRule(rule.ruleId, patch)
-      setRules(prev => prev.map(item => item.ruleId === updated.ruleId ? updated : item))
+      const updatedKey = ruleRecordKey(updated)
+      setRules(prev => prev.map(item => ruleRecordKey(item) === updatedKey || item.ruleId === updated.ruleId ? updated : item))
       setEditingRuleId(null)
       setNotice(analysisPrompt(t('gov.ruleSaved'), { id: updated.ruleId }))
       setComparison((prev) => {
@@ -540,7 +646,10 @@ export function RulesConfigTab({
         ...(parsedPriority !== undefined && Number.isInteger(parsedPriority) ? { priority: parsedPriority } : {}),
         ...(recommendationCodes.length > 0 ? { recommendationCodes } : {}),
       })
-      setRules(prev => [created, ...prev.filter(item => item.ruleId !== created.ruleId)])
+      setRules(prev => {
+        const createdKey = ruleRecordKey(created)
+        return [created, ...prev.filter(item => ruleRecordKey(item) !== createdKey)]
+      })
       setCreateOpen(false)
       setNotice(analysisPrompt(t('gov.ruleCreated'), { id: created.ruleId }))
     } catch (err) {
@@ -698,27 +807,54 @@ export function RulesConfigTab({
       ) : filteredRules.length === 0 ? (
         <div className={css.emptyState}>{t('gov.ruleEmpty')}</div>
       ) : filteredRules.map((rule) => {
+        const recKey = ruleRecordKey(rule)
         const param = paramStatusBadge(t, rule.parameterStatus)
         const level = riskLevelBadge(t, rule.riskLevel)
+        const lifecycle = lifecycleBadge(t, rule)
         const replay = replays[rule.ruleId]
         const cmp = comparison[rule.ruleId]
         const sourceText = formatThresholdSource(rule.thresholdSource)
+        const sourceRefText = formatThresholdSource(rule.sourceRef ?? undefined)
+        const assumptions = rule.assumptionNotes ?? []
+        const advisories = rule.advisoryConditions ?? []
         const stageOptions = buildStageOptions(rule.applicableStages)
+        const canDirectToggle = patchRiskRuleEnabled !== undefined
+          && (rule.enabled || rule.reviewStatus === undefined || rule.reviewStatus === 'approved' || rule.reviewStatus === 'effective')
+        const canActivate = activateRiskRuleVersion !== undefined
+          && !rule.enabled
+          && rule.reviewStatus !== 'deprecated_legacy_mock'
+        const canEdit = (updateRiskRule !== undefined || createRiskRuleVersion !== undefined)
+          && rule.reviewStatus !== 'deprecated_legacy_mock'
         return (
-          <div key={rule.ruleId} className={css.factPre}>
+          <div key={recKey} className={css.factPre}>
             <div className={css.actionRow}>
               <strong>{rule.ruleName}</strong>
               <span className={css.statusBadge}>{rule.hazardLabel}</span>
               <span className={`${css.statusBadge} ${level.className}`}>{level.text}</span>
               <span className={`${css.statusBadge} ${param.className}`}>{param.text}</span>
-              <button
-                type="button"
-                className={css.btn}
-                disabled={busyRuleId === rule.ruleId}
-                onClick={() => { void handleToggle(rule) }}
-              >
-                {rule.enabled ? t('gov.ruleDisable') : t('gov.ruleEnable')}
-              </button>
+              {lifecycle !== null ? (
+                <span className={`${css.statusBadge} ${lifecycle.className}`}>{lifecycle.text}</span>
+              ) : null}
+              {canActivate ? (
+                <button
+                  type="button"
+                  className={`${css.btn} ${css.btnPrimary}`}
+                  disabled={busyRuleId === recKey || activating}
+                  onClick={() => { setActivateTarget(rule); setActivateReason(''); setActivateError(null) }}
+                >
+                  {t('gov.ruleActivate')}
+                </button>
+              ) : null}
+              {canDirectToggle ? (
+                <button
+                  type="button"
+                  className={css.btn}
+                  disabled={busyRuleId === recKey}
+                  onClick={() => { void handleToggle(rule) }}
+                >
+                  {rule.enabled ? t('gov.ruleDisable') : t('gov.ruleEnable')}
+                </button>
+              ) : null}
               <button
                 type="button"
                 className={`${css.btn} ${css.btnPrimary}`}
@@ -727,11 +863,11 @@ export function RulesConfigTab({
               >
                 {t('gov.ruleReplay')}
               </button>
-              {updateRiskRule !== undefined ? (
+              {canEdit ? (
                 <button
                   type="button"
                   className={css.btn}
-                  disabled={busyRuleId === rule.ruleId}
+                  disabled={busyRuleId === recKey}
                   onClick={() => { startEdit(rule) }}
                 >
                   {t('gov.editRule')}
@@ -740,6 +876,9 @@ export function RulesConfigTab({
             </div>
             <div className={css.ruleMeta}>
               <span className={css.mono}>{rule.ruleId} · {rule.version}</span>
+              {rule.supersedesId ? (
+                <span>{analysisPrompt(t('gov.ruleSupersedes'), { id: rule.supersedesId })}</span>
+              ) : null}
               <span>{t('gov.applicableStages')}: {rule.applicableStages.map(stage => stageLabel(t, stage)).join(', ')}</span>
               {rule.priority !== undefined ? (
                 <span>{analysisPrompt(t('gov.rulePriority'), { priority: String(rule.priority) })}</span>
@@ -749,8 +888,29 @@ export function RulesConfigTab({
                   {analysisPrompt(t('gov.ruleReviewStatus'), { status: rule.reviewStatus })}
                 </span>
               ) : null}
+              {rule.activatedBy && rule.activatedAt ? (
+                <span>{analysisPrompt(t('gov.ruleActivatedMeta'), { actor: rule.activatedBy, time: rule.activatedAt.replace('T', ' ').slice(0, 16) })}</span>
+              ) : null}
+              {rule.changeReason ? (
+                <span>{analysisPrompt(t('gov.ruleChangeReason'), { reason: rule.changeReason })}</span>
+              ) : null}
               {hasSequence ? null : <span>{t('gov.replayNeedsSequence')}</span>}
             </div>
+            {sourceRefText !== null ? (
+              <div className={css.ruleMeta}>
+                <span>{t('gov.ruleSourceRef')}: {sourceRefText}</span>
+              </div>
+            ) : null}
+            {assumptions.length > 0 ? (
+              <div className={css.ruleMeta}>
+                <span>{t('gov.ruleAssumptions')}: {assumptions.map(formatNoteEntry).join('；')}</span>
+              </div>
+            ) : null}
+            {advisories.length > 0 ? (
+              <div className={css.ruleMeta}>
+                <span>{t('gov.ruleAdvisory')}: {advisories.map(formatNoteEntry).join('；')}</span>
+              </div>
+            ) : null}
             {(rule.recommendationCodes !== undefined && rule.recommendationCodes.length > 0) || sourceText !== null ? (
               <div className={css.ruleMeta}>
                 {rule.recommendationCodes !== undefined && rule.recommendationCodes.length > 0 ? (
@@ -774,8 +934,11 @@ export function RulesConfigTab({
                 <span>{replay.result.detail}</span><span>{sourceLabel(replay.source)}</span>
               </div>
             ) : null}
-            {editingRuleId === rule.ruleId ? (
+            {editingRuleId === recKey ? (
               <div className={css.editPanel}>
+                {createRiskRuleVersion !== undefined ? (
+                  <div className={css.ruleMeta}>{t('gov.ruleVersionEditHint')}</div>
+                ) : null}
                 <div className={css.formGrid}>
                   <label className={`${css.field} ${css.fieldFull}`}>
                     <span className={css.fieldLabel}>{t('gov.ruleNameLabel')}</span>
@@ -806,6 +969,28 @@ export function RulesConfigTab({
                       onChange={(event) => { setEditRecommendationsText(event.target.value) }}
                     />
                   </label>
+                  {createRiskRuleVersion !== undefined ? (
+                    <>
+                      <label className={css.field}>
+                        <span className={css.fieldLabel}>{t('gov.ruleNewVersionLabel')}</span>
+                        <input
+                          className={css.input}
+                          aria-label={t('gov.ruleNewVersionLabel')}
+                          value={editNewVersion}
+                          onChange={(event) => { setEditNewVersion(event.target.value) }}
+                        />
+                      </label>
+                      <label className={css.field}>
+                        <span className={css.fieldLabel}>{t('gov.ruleChangeReasonLabel')}</span>
+                        <input
+                          className={css.input}
+                          aria-label={t('gov.ruleChangeReasonLabel')}
+                          value={editChangeReason}
+                          onChange={(event) => { setEditChangeReason(event.target.value) }}
+                        />
+                      </label>
+                    </>
+                  ) : null}
                 </div>
                 <div className={css.col}>
                   <span className={css.fieldLabel}>{t('gov.applicableStages')}</span>
@@ -849,6 +1034,7 @@ export function RulesConfigTab({
                       aria-label={t('gov.riskLevel')}
                       onChange={(event) => { setEditRiskLevel(event.target.value) }}
                     >
+                      <option value="critical">{t('disaster.level.critical')}</option>
                       <option value="high">{t('workbench.riskLevelHigh')}</option>
                       <option value="moderate">{t('workbench.riskLevelModerate')}</option>
                       <option value="low">{t('workbench.riskLevelLow')}</option>
@@ -868,15 +1054,15 @@ export function RulesConfigTab({
                   <button
                     type="button"
                     className={`${css.btn} ${css.btnPrimary}`}
-                    disabled={busyRuleId === rule.ruleId}
+                    disabled={busyRuleId === recKey}
                     onClick={() => { void handleSave(rule) }}
                   >
-                    {t('gov.saveRule')}
+                    {createRiskRuleVersion !== undefined ? t('gov.ruleSaveAsNewVersion') : t('gov.saveRule')}
                   </button>
                   <button
                     type="button"
                     className={css.btn}
-                    disabled={busyRuleId === rule.ruleId}
+                    disabled={busyRuleId === recKey}
                     onClick={() => { setEditingRuleId(null) }}
                   >
                     {t('gov.cancelEdit')}
@@ -906,6 +1092,47 @@ export function RulesConfigTab({
           </div>
         )
       })}
+
+      <Modal
+        open={activateTarget !== null}
+        onClose={() => { if (!activating) { setActivateTarget(null); setActivateError(null) } }}
+        title={t('gov.ruleActivateTitle')}
+        closeLabel={t('panel.close')}
+        footer={(
+          <div className={css.modalFooter}>
+            <button type="button" className={css.btn} disabled={activating} onClick={() => { setActivateTarget(null); setActivateError(null) }}>
+              {t('gov.cancelEdit')}
+            </button>
+            <button
+              type="button"
+              className={`${css.btn} ${css.btnPrimary}`}
+              disabled={activating}
+              onClick={() => { void handleActivateConfirm() }}
+            >
+              {t('gov.ruleActivateConfirm')}
+            </button>
+          </div>
+        )}
+      >
+        {activateTarget !== null ? (
+          <div className={css.col}>
+            <p className={css.ruleMeta}>
+              {analysisPrompt(t('gov.ruleActivateHint'), { id: ruleRecordKey(activateTarget) })}
+            </p>
+            <label className={css.field}>
+              <span className={css.fieldLabel}>{t('gov.ruleActivateReasonLabel')}</span>
+              <textarea
+                className={css.textarea}
+                aria-label={t('gov.ruleActivateReasonLabel')}
+                placeholder={t('gov.ruleActivateReasonPlaceholder')}
+                value={activateReason}
+                onChange={(event) => { setActivateReason(event.target.value); setActivateError(null) }}
+              />
+            </label>
+            {activateError !== null ? <div className={css.errorMsg} role="alert">{activateError}</div> : null}
+          </div>
+        ) : null}
+      </Modal>
 
       <Modal
         open={createOpen}
@@ -969,6 +1196,7 @@ export function RulesConfigTab({
                 value={createRiskLevel}
                 onChange={(event) => { setCreateRiskLevel(event.target.value) }}
               >
+                <option value="critical">{t('disaster.level.critical')}</option>
                 <option value="high">{t('workbench.riskLevelHigh')}</option>
                 <option value="moderate">{t('workbench.riskLevelModerate')}</option>
                 <option value="low">{t('workbench.riskLevelLow')}</option>
@@ -1022,6 +1250,9 @@ export function RulesConfigTab({
               ))}
             </div>
           </div>
+          {createOpen ? (
+            <div className={css.ruleMeta}>{t('gov.ruleCreatedPendingHint')}</div>
+          ) : null}
           {createOpen ? (
             <RuleDslEditor
               t={t}

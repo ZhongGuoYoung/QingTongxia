@@ -13,7 +13,10 @@ import type {
   AgriRiskRuleCreateRequest,
   AgriRiskRuleItem,
   AgriRiskRulePatch,
+  AgriRiskRuleVersionCreateRequest,
   AgriRuleReplayResult,
+  AgriRuleVersionActivateRequest,
+  AgriRuleVersionActivateResult,
   AgriServiceTemplateCreateRequest,
   AgriServiceTemplateItem,
   AgriServiceTemplatePatchRequest,
@@ -37,6 +40,12 @@ export interface GovernanceTabsActions {
   readonly importArchiveExcel?: ((filename: string, base64Content: string) => Promise<AgriArchiveExcelImportResult>) | undefined
   readonly listRiskRules?: ((hazard?: string) => Promise<AgriRiskRuleItem[]>) | undefined
   readonly createRiskRule?: ((payload: AgriRiskRuleCreateRequest) => Promise<AgriRiskRuleItem>) | undefined
+  readonly createRiskRuleVersion?: (
+    (ruleId: string, payload: AgriRiskRuleVersionCreateRequest) => Promise<AgriRiskRuleItem>
+  ) | undefined
+  readonly activateRiskRuleVersion?: (
+    (ruleId: string, version: string, request: AgriRuleVersionActivateRequest) => Promise<AgriRuleVersionActivateResult>
+  ) | undefined
   readonly patchRiskRuleEnabled?: ((ruleId: string, enabled: boolean) => Promise<AgriRiskRuleItem>) | undefined
   readonly updateRiskRule?: ((ruleId: string, patch: AgriRiskRulePatch) => Promise<AgriRiskRuleItem>) | undefined
   readonly replayRiskRule?: ((

@@ -154,6 +154,33 @@
   border-left: none;
 }
 
+/* Business-first main mode: the docked surface fills the main workspace beside
+   the left sidebar without slide-off chrome or redundant collapse/fullscreen
+   controls. */
+:global([data-rightbar-position='main']) .panel {
+  left: 0;
+  right: 0;
+  width: 100%;
+  --dsh-dockkit-dock-layer: 10;
+}
+
+:global([data-rightbar-position='main']) .panel :global([data-dockkit-host='dock']),
+:global([data-rightbar-position='main']) .panel :global([data-dockkit-empty]),
+:global([data-rightbar-position='main']) .panel :global([data-dockkit-divider]) {
+  transform: none;
+  visibility: visible;
+  transition: none;
+}
+
+:global([data-rightbar-position='main']) .panel :global([data-dockkit-host='dock'][data-dockkit-column='0'] > [data-dockkit-pane]) {
+  border-left: none;
+}
+
+:global([data-rightbar-position='main']) .panel [data-sidebar-right-mode],
+:global([data-rightbar-position='main']) .panel [data-sidebar-right-toggle] {
+  display: none;
+}
+
 :global([data-windows-titlebar]) .panel[data-sidebar-right-panel='fullscreen'] :global([data-dockkit-column='0'][data-dockkit-pane]) {
   border-radius: var(--dsh-windows-content-radius) 0 0 0;
   corner-shape: round;

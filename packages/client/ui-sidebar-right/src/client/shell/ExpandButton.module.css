@@ -19,3 +19,7 @@
 .icon {
   transform: scaleX(-1);
 }
+
+:global([data-rightbar-position='main']) .button {
+  display: none;
+}

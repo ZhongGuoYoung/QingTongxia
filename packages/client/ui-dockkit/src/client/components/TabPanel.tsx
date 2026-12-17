@@ -249,7 +249,8 @@ export function TabStrip({ state, pane, callbacks, offsets }: TabStripProps): Re
   // The mounted chips by tab, for the keys that move focus between them.
   const [chips] = useState(() => new Map<TabId, HTMLElement>())
   const stripTabs = useRef<HTMLDivElement | null>(null)
-  useActiveChipInView(stripTabs, chips, pane.tabs, pane.activeTabId, pane.id, offsets)
+  const visibleTabs = callbacks.stripTabs?.(pane) ?? pane.tabs
+  useActiveChipInView(stripTabs, chips, visibleTabs, pane.activeTabId, pane.id, offsets)
   const block = callbacks.splitBlock(pane.id)
   const target = callbacks.dropTarget
   const stripIndex = target !== undefined && target.kind === 'strip' && target.paneId === pane.id
@@ -279,17 +280,17 @@ export function TabStrip({ state, pane, callbacks, offsets }: TabStripProps): Re
     <div className={css.tabStrip} role="tablist" data-dockkit-strip={pane.id}
       data-window-drag={state.floats.length === 0 ? true : undefined}>
       <div ref={stripTabs} className={css.stripTabs} role="presentation" data-dockkit-strip-tabs={pane.id} data-window-drag-exclude>
-        {pane.tabs.map((tabId, index) => {
+        {visibleTabs.map((tabId, index) => {
           const tab = getTab(state, tabId)
           const selected = tabId === pane.activeTabId
           const closable = callbacks.canCloseTab(tabId)
           // A pane's lone unclosable chip is a label, not a choice: there is
           // no other tab to select against and nothing to do to it.
-          const quiet = !closable && pane.tabs.length === 1
+          const quiet = !closable && visibleTabs.length === 1
           const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
             if (event.target !== event.currentTarget) return
             if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.nativeEvent.isComposing) return
-            const next = chipToFocus(event.key, pane.tabs, tabId)
+            const next = chipToFocus(event.key, visibleTabs, tabId)
             if (next !== undefined) { event.preventDefault(); focusChip(next); return }
             if (selects(event.key)) { event.preventDefault(); activate(tabId) }
           }
@@ -383,7 +384,7 @@ export function TabStrip({ state, pane, callbacks, offsets }: TabStripProps): Re
             </Fragment>
           )
         })}
-        {stripIndex === pane.tabs.length && <div className={clsx(css.slot, css.slotCaret)} data-dockkit-caret={stripIndex} />}
+        {stripIndex === visibleTabs.length && <div className={clsx(css.slot, css.slotCaret)} data-dockkit-caret={stripIndex} />}
       </div>
       {callbacks.canAddTab(pane.id) && (
         <Tooltip label={callbacks.labels.addTab} side="bottom" delayMs={500}>
@@ -474,7 +475,7 @@ export function TabPanel({ state, pane, callbacks }: TabPanelProps): ReactNode {
         if (state.activePaneId !== pane.id) callbacks.onFocusPane(pane.id)
       }}
     >
-      <TabStrip state={state} pane={pane} callbacks={callbacks} />
+      {callbacks.hideStrip?.(pane.id) !== true && <TabStrip state={state} pane={pane} callbacks={callbacks} />}
       <div className={css.paneBody} data-dockkit-pane-body="">
         {active === undefined
           ? <p className={css.empty}>{callbacks.labels.emptyPane}</p>

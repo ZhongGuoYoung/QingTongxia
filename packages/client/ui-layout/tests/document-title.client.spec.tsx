@@ -82,4 +82,17 @@ describe('DocumentTitle', () => {
     render(<DocumentTitle {...props} productTitle="Product" />)
     expect(document.title).toBe('Product')
   })
+
+  it('strips legacy serialized agri-context prefixes from displayed titles', () => {
+    const { sessionId, sessions, props } = titleSources()
+    sessions.update((state) => { state.byId[sessionId]!.title = '[agri-context kind=plot id=SIM26-01 dirty=fa' })
+    render(<DocumentTitle {...props} productTitle="Product" />)
+    expect(document.title).toBe('Product')
+    act(() => {
+      sessions.update((state) => {
+        state.byId[sessionId]!.title = '[agri-context kind=plot id=SIM26-01] 帮我分析积温'
+      })
+    })
+    expect(document.title).toBe('帮我分析积温 — Product')
+  })
 })

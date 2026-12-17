@@ -67,6 +67,16 @@ interface ChromeRow {
 
 const CHROME_ROWS: readonly ChromeRow[] = [
   {
+    file: 'client/ui-agri-scene/src/client/workbench/AgriWorkbenchPage.module.css',
+    selector: '.pageHead',
+    markup: 'client/ui-agri-scene/src/client/workbench/knowledge/KnowledgeWorkbenchPage.tsx',
+  },
+  {
+    file: 'client/ui-agri-scene/src/client/workbench/AgriWorkbenchPage.module.css',
+    selector: '.pageHead',
+    markup: 'client/ui-agri-scene/src/client/workbench/knowledge/SeedArchivePage.tsx',
+  },
+  {
     file: 'client/ui-settings-account/src/client/OnboardingSurface.module.css',
     selector: '.dragBand',
     markup: 'client/ui-settings-account/src/client/OnboardingSurface.tsx',

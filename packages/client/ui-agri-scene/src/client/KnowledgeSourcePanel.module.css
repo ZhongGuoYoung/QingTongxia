@@ -5,24 +5,28 @@
   padding: 0 6px;
   margin: 0 1px;
   border-radius: 999px;
-  border: 0.5px solid color-mix(in srgb, var(--dsw-alias-brand-primary, #2563eb) 36%, transparent);
-  background: color-mix(in srgb, var(--dsw-alias-brand-primary, #2563eb) 10%, transparent);
-  color: var(--dsw-alias-brand-primary, #2563eb);
+  border: 0.5px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 36%, transparent);
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, transparent);
+  color: var(--dsw-alias-brand-primary);
   font: inherit;
   font-size: 0.92em;
   line-height: 1.45;
   vertical-align: baseline;
   cursor: pointer;
   transition: background-color 120ms ease, border-color 120ms ease;
+  corner-shape: round;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .citationBtn:hover {
-  background: color-mix(in srgb, var(--dsw-alias-brand-primary, #2563eb) 16%, transparent);
-  border-color: var(--dsw-alias-brand-primary, #2563eb);
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 16%, transparent);
+  border-color: var(--dsw-alias-brand-primary);
+}
 }
 
 .citationBtn:focus-visible {
-  outline: 2px solid var(--dsw-alias-brand-primary, #2563eb);
+  outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
   outline-offset: 1px;
 }
 
@@ -59,12 +63,15 @@
   font: inherit;
   font-size: 11px;
   cursor: pointer;
+  corner-shape: round;
+  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
 }
 
 .historyChipActive {
-  border-color: var(--dsw-alias-brand-primary, #2563eb);
-  background: color-mix(in srgb, var(--dsw-alias-brand-primary, #2563eb) 12%, transparent);
-  color: var(--dsw-alias-brand-primary, #2563eb);
+  border-color: var(--dsw-alias-brand-primary);
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent);
+  color: var(--dsw-alias-brand-primary);
   font-weight: 500;
 }
 
@@ -101,22 +108,25 @@
   background: var(--dsw-alias-bg-layer-2);
   color: var(--dsw-alias-label-secondary);
   font-size: 11px;
+  corner-shape: round;
+  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
 }
 
 .badgeAuth {
-  border-color: color-mix(in srgb, var(--dsw-alias-state-success-primary, #16a34a) 40%, transparent);
-  background: color-mix(in srgb, var(--dsw-alias-state-success-primary, #16a34a) 12%, transparent);
-  color: var(--dsw-alias-state-success-primary, #15803d);
+  border-color: color-mix(in srgb, var(--dsw-alias-state-success-primary) 40%, transparent);
+  background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, transparent);
+  color: var(--dsw-alias-state-success-primary);
 }
 
 .badgeDemo {
-  border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary, #d97706) 40%, transparent);
-  background: color-mix(in srgb, var(--dsw-alias-state-warn-primary, #d97706) 12%, transparent);
-  color: var(--dsw-alias-state-warn-primary, #b45309);
+  border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 40%, transparent);
+  background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 12%, transparent);
+  color: var(--dsw-alias-state-warn-primary);
 }
 
 .mono {
-  font-family: var(--dsw-font-mono, ui-monospace, monospace);
+  font-family: var(--ds-font-family-code);
 }
 
 .pathBar {
@@ -127,13 +137,15 @@
   font-size: 12px;
   line-height: 1.5;
   color: var(--dsw-alias-label-secondary);
+  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
 }
 
 .contentCard {
   padding: 12px 14px;
   border-radius: var(--dsw-radius-sm);
   border: 0.5px solid var(--dsw-alias-border-l3);
-  background: var(--dsw-alias-bg-layer-1, var(--dsw-alias-bg-layer-2));
+  background: var(--dsw-alias-bg-layer-1);
 }
 
 .contentText {
@@ -155,10 +167,12 @@
   background: var(--dsw-alias-bg-layer-2);
   font-size: 13px;
   color: var(--dsw-alias-label-secondary);
+  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
 }
 
 .errorText {
-  color: var(--dsw-alias-state-error-primary, #dc2626);
+  color: var(--dsw-alias-state-error-primary);
 }
 
 .retryBtn {

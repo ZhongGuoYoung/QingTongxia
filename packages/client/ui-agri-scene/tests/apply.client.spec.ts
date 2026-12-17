@@ -24,7 +24,11 @@ interface Recorded {
   inject?: (sessionId: never) => unknown
 }
 
-async function boot(options: { readonly conversation?: (text: string) => Promise<void> } = {}) {
+async function boot(options: {
+  readonly conversation?: (text: string) => Promise<void>
+  readonly rightbarPosition?: 'right' | 'center' | 'main'
+  readonly initialOpenTabs?: readonly { sessionId: string; tabId: string; kind: string; contentId: string }[]
+} = {}) {
   const ctx = new Context()
   ctx.provide('uiConversation', { events: { register: vi.fn(() => () => {}) } } as never)
   const registered: Recorded[] = []
@@ -43,9 +47,12 @@ async function boot(options: { readonly conversation?: (text: string) => Promise
   }
   const sidebarRightTabs = { register: vi.fn(() => () => {}) }
   const sidebarRight = {
-    mounted: { getSnapshot: vi.fn(() => 'session-a') },
+    mounted: { getSnapshot: vi.fn(() => 'session-a'), subscribe: vi.fn(() => () => {}) },
     activeTab: { getSnapshot: vi.fn(() => undefined as { kind: string } | undefined), subscribe: vi.fn(() => () => {}) },
-    openTabs: { getSnapshot: vi.fn(() => [{ sessionId: 'session-a', tabId: 'scene-tab', kind: SCENE_KIND, contentId: 'scene://panel' }]) },
+    openTabs: {
+      getSnapshot: vi.fn(() => options.initialOpenTabs ?? [{ sessionId: 'session-a', tabId: 'scene-tab', kind: SCENE_KIND, contentId: 'scene://panel' }]),
+      subscribe: vi.fn(() => () => {}),
+    },
     active: vi.fn<() => { kind: string } | undefined>(() => undefined),
     isExpanded: vi.fn(() => false),
     openTab: vi.fn(),
@@ -61,6 +68,9 @@ async function boot(options: { readonly conversation?: (text: string) => Promise
   }
   const layout = {
     selectPanel: vi.fn(),
+    openAiDrawer: vi.fn(),
+    closeAiDrawer: vi.fn(),
+    rightbarPosition: { getSnapshot: vi.fn(() => options.rightbarPosition ?? 'right'), subscribe: vi.fn(() => () => {}) },
     panelInfo: { getSnapshot: vi.fn(() => ({ activePanelId: null as string | null })), subscribe: vi.fn(() => () => {}) },
   }
   ctx.provide('slots', slots as never)
@@ -175,6 +185,7 @@ describe('ui-agri-scene apply', () => {
       ['sidebar.right.pane.tab.title', FARMING_GUIDE_TAB_ID],
       ['sidebar.right.pane.tab.title', SERVICE_PRODUCTS_TAB_ID],
       ['sidebar.right.pane.tab.title', BUSINESS_CONFIG_TAB_ID],
+      ['shell.header', undefined],
       ['sidebar.panellist', AGRI_WORKBENCH_PANEL_ID],
       ['sidebar.panellist', AGRI_GROWTH_MONITOR_PANEL_ID],
       ['sidebar.panellist', AGRI_DISASTER_ASSESS_PANEL_ID],
@@ -244,7 +255,16 @@ describe('ui-agri-scene apply', () => {
     const withChat = await boot({ conversation: send })
     await withChat.sceneInjected.sendPrompt?.('分析 P023。')
     expect(send).toHaveBeenCalledWith('分析 P023。')
+    expect(withChat.layout.openAiDrawer).toHaveBeenCalledOnce()
     await withChat.fiber.dispose()
+  })
+
+  it('auto-opens Module 1 in main mode when a mounted session has no business tab', async () => {
+    const { fiber, sidebarRight, layout } = await boot({ rightbarPosition: 'main', initialOpenTabs: [] })
+    await flush()
+    expect(sidebarRight.openTab).toHaveBeenCalledWith(WEATHER_BOARD_KIND)
+    expect(layout.openAiDrawer).not.toHaveBeenCalled()
+    await fiber.dispose()
   })
 
   it('decorates inline KDOC citations and opens the knowledge source sidebar tab on click', async () => {

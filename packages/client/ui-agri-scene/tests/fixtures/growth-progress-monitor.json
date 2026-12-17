@@ -1,0 +1,909 @@
+{
+  "success": true,
+  "data": {
+    "day": "2026-07-01",
+    "version": 7,
+    "rules": {
+      "kind": "rules",
+      "durations": [
+        5,
+        5,
+        21,
+        20,
+        16,
+        20,
+        47,
+        15
+      ],
+      "male_delay": 0,
+      "pollen": 4,
+      "silk": 6,
+      "window": 7,
+      "minimum": null,
+      "flower_risk_days_warn": null,
+      "flower_risk_days_high": null,
+      "flower_clear_days_min": null
+    },
+    "variety_rules": [],
+    "stages": {
+      "sowing": "播种期",
+      "emergence": "出苗期",
+      "seedling": "苗期",
+      "jointing": "拔节期",
+      "booting": "大喇叭口期",
+      "tasseling_silking": "抽雄吐丝期",
+      "filling": "灌浆期",
+      "maturity": "成熟期"
+    },
+    "annual_plan": [
+      {
+        "stage_code": "sowing",
+        "stage_name": "播种期",
+        "leaf_stage": "播种",
+        "normal_start": "03-21",
+        "normal_end": "05-20",
+        "normal_window_label": "3月下旬—5月中旬",
+        "service_window_label": "3月下旬—4月上旬",
+        "core_risks": [
+          "持续连阴雨",
+          "土壤过湿",
+          "机械下地受阻",
+          "种子霉变"
+        ],
+        "limits": {
+          "rain": null,
+          "wet": null
+        },
+        "threshold_summary": "低温持续日数或土壤湿度接近阈值时提醒。清单未列具体数值。",
+        "service_focus": "适宜播种预测。已播地块关注补种、覆膜保温，尚未播种地块关注是否调整播期。",
+        "required_products": [
+          "制种玉米适宜播种期预报/播种气象条件专报"
+        ],
+        "target_users": [
+          "气象部门",
+          "农业部门",
+          "制种主体"
+        ]
+      },
+      {
+        "stage_code": "emergence",
+        "stage_name": "出苗期",
+        "leaf_stage": "出苗（VE）",
+        "normal_start": "04-21",
+        "normal_end": "05-10",
+        "normal_window_label": "4月下旬—5月上旬",
+        "service_window_label": "4月下旬—5月上旬",
+        "core_risks": [
+          "低温烂种/死苗",
+          "连阴雨"
+        ],
+        "limits": {
+          "wet": 80,
+          "cold": 8
+        },
+        "threshold_summary": "日平均气温≤8℃持续3～4天开始发生低温烂种或死苗，5～6天死苗率30%～40%，7天以上达60%。土壤相对湿度＞80%时发芽不良、易霉烂。",
+        "service_focus": "低温和连阴雨。",
+        "required_products": [
+          "出苗期低温与连阴雨风险提示"
+        ],
+        "target_users": [
+          "气象部门",
+          "制种主体"
+        ]
+      },
+      {
+        "stage_code": "seedling",
+        "stage_name": "苗期至拔节前",
+        "leaf_stage": "1—6叶期（V1—V6）",
+        "normal_start": "05-01",
+        "normal_end": "06-10",
+        "normal_window_label": "5月上旬—6月上旬",
+        "service_window_label": "5月中旬—6月上旬",
+        "core_risks": [
+          "低温冻害"
+        ],
+        "limits": {
+          "minimum": 3
+        },
+        "threshold_summary": "气温2～3℃影响正常生长，短时低于-1℃幼苗受冻、-2℃死亡。地温降至4.5℃根系停止生长。",
+        "service_focus": "低温冻害。根据预报最低气温和地温，判断覆膜、熏烟、灌溉调温等措施的防御窗口。",
+        "required_products": [
+          "苗期低温冻害监测与防御建议"
+        ],
+        "target_users": [
+          "农业部门",
+          "制种主体"
+        ]
+      },
+      {
+        "stage_code": "jointing",
+        "stage_name": "拔节期",
+        "leaf_stage": "拔节期（V7—V12）",
+        "normal_start": "06-01",
+        "normal_end": "06-30",
+        "normal_window_label": "6月上旬—下旬",
+        "service_window_label": "6月中旬—下旬",
+        "core_risks": [
+          "低温使生育速度下降",
+          "人工灌溉或降水后大风倒伏"
+        ],
+        "limits": {
+          "mean": 17,
+          "wind": null
+        },
+        "threshold_summary": "日平均气温＜17℃时生育速度下降60%，＜13℃时下降80%，10～12℃时茎干停止生长。近期有灌溉或明显降水且未来24～48小时预报有大风时，倒伏风险升高。",
+        "service_focus": "大风、去雄预报（大喇叭口期后期）。结合近期灌溉或降水情况，提示暂缓灌溉或调整去雄作业时间。",
+        "required_products": [
+          "拔节—大喇叭口期异常温度、大风倒伏风险提示",
+          "去雄期天气预报专题"
+        ],
+        "target_users": [
+          "气象部门",
+          "制种主体"
+        ]
+      },
+      {
+        "stage_code": "booting",
+        "stage_name": "大喇叭口期",
+        "leaf_stage": "大喇叭口期（V12—Vn）",
+        "normal_start": "06-01",
+        "normal_end": "06-30",
+        "normal_window_label": "6月上旬—下旬",
+        "service_window_label": "6月中旬—下旬",
+        "core_risks": [
+          "低温使生育速度下降",
+          "人工灌溉或降水后大风倒伏"
+        ],
+        "limits": {
+          "mean": 17,
+          "wind": null
+        },
+        "threshold_summary": "日平均气温＜17℃时生育速度下降60%，＜13℃时下降80%，10～12℃时茎干停止生长。近期有灌溉或明显降水且未来24～48小时预报有大风时，倒伏风险升高。",
+        "service_focus": "大风、去雄预报（大喇叭口期后期）。结合近期灌溉或降水情况，提示暂缓灌溉或调整去雄作业时间。",
+        "required_products": [
+          "拔节—大喇叭口期异常温度、大风倒伏风险提示",
+          "去雄期天气预报专题"
+        ],
+        "target_users": [
+          "气象部门",
+          "制种主体"
+        ]
+      },
+      {
+        "stage_code": "tasseling_silking",
+        "stage_name": "开花授粉期",
+        "leaf_stage": "开花授粉期（VT—R1）",
+        "normal_start": "06-21",
+        "normal_end": "07-20",
+        "normal_window_label": "6月下旬—7月中旬",
+        "service_window_label": "6月下旬—7月中旬",
+        "core_risks": [
+          "高温",
+          "低湿导致授粉效率降低",
+          "大风、强降水导致茎折和授粉不良"
+        ],
+        "limits": {
+          "heat": 32,
+          "humidity": null,
+          "wind": null,
+          "rain": null
+        },
+        "threshold_summary": "＞38℃时花粉短时间内大量失活，很多花药不开裂、停止散粉。＞35℃时花粉快速失水干瘪，1～2小时基本丧失授粉活性。＞32℃时花粉活力明显衰减、寿命缩短。低湿条件下1～2小时发芽能力大幅下降。",
+        "service_focus": "高温干旱、大风、短时强降水。提供未来72小时逐小时或逐3小时的去雄、授粉作业窗口。",
+        "required_products": [
+          "开花授粉期高温干旱/大风/强降水专题服务（频次最高）"
+        ],
+        "target_users": [
+          "气象部门",
+          "农业部门",
+          "制种主体"
+        ]
+      },
+      {
+        "stage_code": "filling",
+        "stage_name": "灌浆期",
+        "leaf_stage": "灌浆期（R2—R5）",
+        "normal_start": "07-11",
+        "normal_end": "09-20",
+        "normal_window_label": "7月中旬—9月中旬",
+        "service_window_label": "7月中旬—9月中旬",
+        "core_risks": [
+          "高温干旱"
+        ],
+        "limits": {
+          "heat": 25,
+          "dry": 60
+        },
+        "threshold_summary": "土壤相对湿度＜60%时缺墒导致灌浆缓慢或提前终止。气温＞25℃时呼吸消耗增强、功能叶片老化加快、灌浆不足。",
+        "service_focus": "高温干旱。持续监测积温、降水和高温日数，与常年对比，阶段性评估对粒重形成的影响。",
+        "required_products": [
+          "灌浆期气象条件阶段评估（每旬或每月）"
+        ],
+        "target_users": [
+          "农业部门",
+          "制种主体"
+        ]
+      },
+      {
+        "stage_code": "maturity",
+        "stage_name": "成熟期",
+        "leaf_stage": "成熟期（R6）",
+        "normal_start": "09-11",
+        "normal_end": "09-30",
+        "normal_window_label": "9月中旬—下旬",
+        "service_window_label": "9月中旬—下旬",
+        "core_risks": [
+          "霜冻",
+          "连阴雨"
+        ],
+        "limits": {
+          "minimum": -1,
+          "five_day_rain": 15
+        },
+        "threshold_summary": "籽粒含水32%～40%时，-1～-2℃胚组织开始结冰，发芽势优先受损，发芽率缓慢下滑。≤-3℃持续3小时以上，发芽率显著下降，部分种子失活。连续5天累计降水量≥15.0mm可延迟成熟、导致籽粒发芽霉变。",
+        "service_focus": "霜冻、连阴雨。结合可得的籽粒含水率、地块条件和企业烘干或晾晒能力，判断抢收窗口并排序。",
+        "required_products": [
+          "成熟期霜冻/连阴雨风险预警与抢收窗口建议"
+        ],
+        "target_users": [
+          "气象部门",
+          "农业部门",
+          "制种主体"
+        ]
+      }
+    ],
+    "post_disaster_service": {
+      "service_window_label": "灾后（触发后）",
+      "required_products": [
+        "气象灾害影响评估专报"
+      ],
+      "target_users": [
+        "气象部门",
+        "农业部门",
+        "制种主体"
+      ]
+    },
+    "items_by_id": {
+      "SIM-PROGRESS-001": {
+        "plot_id": "SIM-PROGRESS-001",
+        "effective": {
+          "stage_code": "tasseling_silking",
+          "stage_name": "抽雄吐丝期",
+          "plot_id": "SIM-PROGRESS-001",
+          "crop_type": "制种玉米",
+          "effective_date": "2026-07-01",
+          "growth_record_id": "SIM-PROGRESS-001-female-2026-tasseling_silking-v6",
+          "start_date": "2026-06-15",
+          "end_date": "2026-07-04",
+          "determination_method": "calendar",
+          "source": "日历预计",
+          "is_mock": true,
+          "confidence": null,
+          "record_kind": "growth_stage",
+          "land_status": "growing",
+          "has_crop": true
+        },
+        "plot_stage": {
+          "stage_code": "tasseling_silking",
+          "stage_name": "抽雄吐丝期",
+          "plot_id": "SIM-PROGRESS-001",
+          "crop_type": "制种玉米",
+          "effective_date": "2026-07-01",
+          "growth_record_id": "SIM-PROGRESS-001-plot-2026-tasseling_silking",
+          "start_date": "2026-06-26",
+          "end_date": "2026-07-15",
+          "determination_method": "calendar",
+          "source": "日历预计",
+          "is_mock": true,
+          "confidence": null
+        },
+        "plot_name": "模块二模拟联调田",
+        "town": "小坝镇",
+        "area_mu": 100,
+        "station_id": "53617",
+        "planned_sowing": null,
+        "enterprise": "模拟种业",
+        "variety": "模拟组合",
+        "mock": true,
+        "sowing": "2026-04-20",
+        "land_status": null,
+        "female": {
+          "current": {
+            "stage_code": "tasseling_silking",
+            "stage_name": "抽雄吐丝期",
+            "plot_id": "SIM-PROGRESS-001",
+            "crop_type": "制种玉米",
+            "effective_date": "2026-07-01",
+            "growth_record_id": "SIM-PROGRESS-001-female-2026-tasseling_silking-v6",
+            "start_date": "2026-06-15",
+            "end_date": "2026-07-04",
+            "determination_method": "calendar",
+            "source": "日历预计",
+            "is_mock": true,
+            "confidence": null,
+            "record_kind": "growth_stage",
+            "land_status": "growing",
+            "has_crop": true
+          },
+          "upcoming": {
+            "code": "filling",
+            "start": "2026-07-05",
+            "end": "2026-08-20",
+            "observed": false,
+            "source_kind": "calendar_estimated",
+            "start_observed": false,
+            "end_observed": false,
+            "is_reference": false
+          },
+          "intervals": [
+            {
+              "code": "sowing",
+              "start": "2026-04-20",
+              "end": "2026-04-24",
+              "observed": false,
+              "source_kind": "calendar_estimated",
+              "start_observed": false,
+              "end_observed": false,
+              "is_reference": false
+            },
+            {
+              "code": "emergence",
+              "start": "2026-04-25",
+              "end": "2026-04-29",
+              "observed": false,
+              "source_kind": "calendar_estimated",
+              "start_observed": false,
+              "end_observed": false,
+              "is_reference": false
+            },
+            {
+              "code": "seedling",
+              "start": "2026-04-30",
+              "end": "2026-05-20",
+              "observed": false,
+              "source_kind": "calendar_estimated",
+              "start_observed": false,
+              "end_observed": false,
+              "is_reference": false
+            },
+            {
+              "code": "jointing",
+              "start": "2026-05-21",
+              "end": "2026-06-09",
+              "observed": false,
+              "source_kind": "calendar_estimated",
+              "start_observed": false,
+              "end_observed": false,
+              "is_reference": false
+            },
+            {
+              "code": "booting",
+              "start": "2026-06-10",
+              "end": "2026-06-14",
+              "observed": false,
+              "source_kind": "calendar_estimated",
+              "start_observed": false,
+              "end_observed": true,
+              "is_reference": false
+            },
+            {
+              "code": "tasseling_silking",
+              "start": "2026-06-15",
+              "end": "2026-07-04",
+              "observed": true,
+              "source_kind": "onset_confirmed",
+              "start_observed": true,
+              "end_observed": false,
+              "is_reference": false
+            },
+            {
+              "code": "filling",
+              "start": "2026-07-05",
+              "end": "2026-08-20",
+              "observed": false,
+              "source_kind": "calendar_estimated",
+              "start_observed": false,
+              "end_observed": false,
+              "is_reference": false
+            },
+            {
+              "code": "maturity",
+              "start": "2026-08-21",
+              "end": "2026-09-04",
+              "observed": false,
+              "source_kind": "calendar_estimated",
+              "start_observed": false,
+              "end_observed": false,
+              "is_reference": false
+            }
+          ],
+          "window": {
+            "start": "2026-06-22",
+            "end": "2026-06-27",
+            "observed": true,
+            "start_observed": true,
+            "end_observed": true
+          },
+          "basis_revision": 6,
+          "departure_days": -6,
+          "handled": false,
+          "draft": "模块二模拟联调田 · 母本预计于2026-07-05进入灌浆期。日历预计，待田间核实。方案服务重点：高温干旱。持续监测积温、降水和高温日数，与常年对比，阶段性评估对粒重形成的影响。 请核对田间进度；气象灾害请进入灾害监测评估核查。",
+          "reminder": {
+            "stage_code": "filling",
+            "onset": "2026-07-05",
+            "days_until": 4,
+            "source_kind": "calendar_estimated",
+            "basis_revision": 6,
+            "handled": false
+          },
+          "statistics": [
+            {
+              "code": "sowing",
+              "start": "2026-04-20",
+              "end": "2026-04-24",
+              "observed": false,
+              "source_kind": "calendar_estimated",
+              "start_observed": false,
+              "end_observed": false,
+              "is_reference": false,
+              "days": 5,
+              "covered": 5,
+              "heat": 73.0,
+              "rain": 0.0,
+              "hot": 0
+            },
+            {
+              "code": "emergence",
+              "start": "2026-04-25",
+              "end": "2026-04-29",
+              "observed": false,
+              "source_kind": "calendar_estimated",
+              "start_observed": false,
+              "end_observed": false,
+              "is_reference": false,
+              "days": 5,
+              "covered": 5,
+              "heat": 67.6,
+              "rain": 4.6,
+              "hot": 0
+            },
+            {
+              "code": "seedling",
+              "start": "2026-04-30",
+              "end": "2026-05-20",
+              "observed": false,
+              "source_kind": "calendar_estimated",
+              "start_observed": false,
+              "end_observed": false,
+              "is_reference": false,
+              "days": 21,
+              "covered": 21,
+              "heat": 326.2,
+              "rain": 16.6,
+              "hot": 0
+            },
+            {
+              "code": "jointing",
+              "start": "2026-05-21",
+              "end": "2026-06-09",
+              "observed": false,
+              "source_kind": "calendar_estimated",
+              "start_observed": false,
+              "end_observed": false,
+              "is_reference": false,
+              "days": 20,
+              "covered": 20,
+              "heat": 428.2,
+              "rain": 9.9,
+              "hot": 1
+            },
+            {
+              "code": "booting",
+              "start": "2026-06-10",
+              "end": "2026-06-14",
+              "observed": false,
+              "source_kind": "calendar_estimated",
+              "start_observed": false,
+              "end_observed": true,
+              "is_reference": false,
+              "days": 5,
+              "covered": 5,
+              "heat": 144.6,
+              "rain": 25.7,
+              "hot": 2
+            },
+            {
+              "code": "tasseling_silking",
+              "start": "2026-06-15",
+              "end": "2026-07-01",
+              "observed": true,
+              "source_kind": "onset_confirmed",
+              "start_observed": true,
+              "end_observed": false,
+              "is_reference": false,
+              "days": 17,
+              "covered": 17,
+              "heat": 404.3,
+              "rain": 15.1,
+              "hot": 3
+            }
+          ]
+        },
+        "male": {
+          "current": {
+            "stage_code": "tasseling_silking",
+            "stage_name": "抽雄吐丝期",
+            "plot_id": "SIM-PROGRESS-001",
+            "crop_type": "制种玉米",
+            "effective_date": "2026-07-01",
+            "growth_record_id": "SIM-PROGRESS-001-male-2026-tasseling_silking-v6",
+            "start_date": "2026-06-15",
+            "end_date": "2026-07-04",
+            "determination_method": "calendar",
+            "source": "日历预计",
+            "is_mock": true,
+            "confidence": null,
+            "record_kind": "growth_stage",
+            "land_status": "growing",
+            "has_crop": true
+          },
+          "upcoming": {
+            "code": "filling",
+            "start": "2026-07-05",
+            "end": "2026-08-20",
+            "observed": false,
+            "source_kind": "calendar_estimated",
+            "start_observed": false,
+            "end_observed": false,
+            "is_reference": false
+          },
+          "intervals": [
+            {
+              "code": "sowing",
+              "start": "2026-04-20",
+              "end": "2026-04-24",
+              "observed": false,
+              "source_kind": "calendar_estimated",
+              "start_observed": false,
+              "end_observed": false,
+              "is_reference": false
+            },
+            {
+              "code": "emergence",
+              "start": "2026-04-25",
+              "end": "2026-04-29",
+              "observed": false,
+              "source_kind": "calendar_estimated",
+              "start_observed": false,
+              "end_observed": false,
+              "is_reference": false
+            },
+            {
+              "code": "seedling",
+              "start": "2026-04-30",
+              "end": "2026-05-20",
+              "observed": false,
+              "source_kind": "calendar_estimated",
+              "start_observed": false,
+              "end_observed": false,
+              "is_reference": false
+            },
+            {
+              "code": "jointing",
+              "start": "2026-05-21",
+              "end": "2026-06-09",
+              "observed": false,
+              "source_kind": "calendar_estimated",
+              "start_observed": false,
+              "end_observed": false,
+              "is_reference": false
+            },
+            {
+              "code": "booting",
+              "start": "2026-06-10",
+              "end": "2026-06-14",
+              "observed": false,
+              "source_kind": "calendar_estimated",
+              "start_observed": false,
+              "end_observed": true,
+              "is_reference": false
+            },
+            {
+              "code": "tasseling_silking",
+              "start": "2026-06-15",
+              "end": "2026-07-04",
+              "observed": true,
+              "source_kind": "onset_confirmed",
+              "start_observed": true,
+              "end_observed": false,
+              "is_reference": false
+            },
+            {
+              "code": "filling",
+              "start": "2026-07-05",
+              "end": "2026-08-20",
+              "observed": false,
+              "source_kind": "calendar_estimated",
+              "start_observed": false,
+              "end_observed": false,
+              "is_reference": false
+            },
+            {
+              "code": "maturity",
+              "start": "2026-08-21",
+              "end": "2026-09-04",
+              "observed": false,
+              "source_kind": "calendar_estimated",
+              "start_observed": false,
+              "end_observed": false,
+              "is_reference": false
+            }
+          ],
+          "window": {
+            "start": "2026-06-21",
+            "end": "2026-06-26",
+            "observed": true,
+            "start_observed": true,
+            "end_observed": true
+          },
+          "basis_revision": 6,
+          "departure_days": -6,
+          "handled": false,
+          "draft": "模块二模拟联调田 · 父本预计于2026-07-05进入灌浆期。日历预计，待田间核实。方案服务重点：高温干旱。持续监测积温、降水和高温日数，与常年对比，阶段性评估对粒重形成的影响。 请核对田间进度；气象灾害请进入灾害监测评估核查。",
+          "reminder": {
+            "stage_code": "filling",
+            "onset": "2026-07-05",
+            "days_until": 4,
+            "source_kind": "calendar_estimated",
+            "basis_revision": 6,
+            "handled": false
+          },
+          "statistics": [
+            {
+              "code": "sowing",
+              "start": "2026-04-20",
+              "end": "2026-04-24",
+              "observed": false,
+              "source_kind": "calendar_estimated",
+              "start_observed": false,
+              "end_observed": false,
+              "is_reference": false,
+              "days": 5,
+              "covered": 5,
+              "heat": 73.0,
+              "rain": 0.0,
+              "hot": 0
+            },
+            {
+              "code": "emergence",
+              "start": "2026-04-25",
+              "end": "2026-04-29",
+              "observed": false,
+              "source_kind": "calendar_estimated",
+              "start_observed": false,
+              "end_observed": false,
+              "is_reference": false,
+              "days": 5,
+              "covered": 5,
+              "heat": 67.6,
+              "rain": 4.6,
+              "hot": 0
+            },
+            {
+              "code": "seedling",
+              "start": "2026-04-30",
+              "end": "2026-05-20",
+              "observed": false,
+              "source_kind": "calendar_estimated",
+              "start_observed": false,
+              "end_observed": false,
+              "is_reference": false,
+              "days": 21,
+              "covered": 21,
+              "heat": 326.2,
+              "rain": 16.6,
+              "hot": 0
+            },
+            {
+              "code": "jointing",
+              "start": "2026-05-21",
+              "end": "2026-06-09",
+              "observed": false,
+              "source_kind": "calendar_estimated",
+              "start_observed": false,
+              "end_observed": false,
+              "is_reference": false,
+              "days": 20,
+              "covered": 20,
+              "heat": 428.2,
+              "rain": 9.9,
+              "hot": 1
+            },
+            {
+              "code": "booting",
+              "start": "2026-06-10",
+              "end": "2026-06-14",
+              "observed": false,
+              "source_kind": "calendar_estimated",
+              "start_observed": false,
+              "end_observed": true,
+              "is_reference": false,
+              "days": 5,
+              "covered": 5,
+              "heat": 144.6,
+              "rain": 25.7,
+              "hot": 2
+            },
+            {
+              "code": "tasseling_silking",
+              "start": "2026-06-15",
+              "end": "2026-07-01",
+              "observed": true,
+              "source_kind": "onset_confirmed",
+              "start_observed": true,
+              "end_observed": false,
+              "is_reference": false,
+              "days": 17,
+              "covered": 17,
+              "heat": 404.3,
+              "rain": 15.1,
+              "hot": 3
+            }
+          ]
+        },
+        "diagnosis": {
+          "status": "good",
+          "overlap": 5,
+          "difference": 1,
+          "suggestion": null
+        },
+        "statistics_source": {
+          "kind": "mock",
+          "station_id": "53617",
+          "as_of_day": "2026-07-01",
+          "unavailable_reason": null
+        },
+        "weather_source": "mock · 53617 · station_daily_archive"
+      }
+    },
+    "reports": [],
+    "history": [
+      {
+        "kind": "observation",
+        "plot_id": "SIM-PROGRESS-001",
+        "role": "male",
+        "day": "2026-06-15",
+        "mode": "onset",
+        "stage": "tasseling_silking",
+        "percent": null,
+        "source": "模拟田间记录",
+        "note": "",
+        "reason": "",
+        "is_mock": true,
+        "version": 1,
+        "actor": "system-compat",
+        "at": "2026-12-15T12:14:09.321484+00:00"
+      },
+      {
+        "kind": "observation",
+        "plot_id": "SIM-PROGRESS-001",
+        "role": "male",
+        "day": "2026-06-21",
+        "mode": "flower_start",
+        "stage": "tasseling_silking",
+        "percent": null,
+        "source": "模拟田间记录",
+        "note": "",
+        "reason": "",
+        "is_mock": true,
+        "version": 2,
+        "actor": "system-compat",
+        "at": "2026-12-15T12:14:09.321520+00:00"
+      },
+      {
+        "kind": "observation",
+        "plot_id": "SIM-PROGRESS-001",
+        "role": "male",
+        "day": "2026-06-26",
+        "mode": "flower_end",
+        "stage": "tasseling_silking",
+        "percent": null,
+        "source": "模拟田间记录",
+        "note": "",
+        "reason": "",
+        "is_mock": true,
+        "version": 3,
+        "actor": "system-compat",
+        "at": "2026-12-15T12:14:09.321542+00:00"
+      },
+      {
+        "kind": "observation",
+        "plot_id": "SIM-PROGRESS-001",
+        "role": "female",
+        "day": "2026-06-15",
+        "mode": "onset",
+        "stage": "tasseling_silking",
+        "percent": null,
+        "source": "模拟田间记录",
+        "note": "",
+        "reason": "",
+        "is_mock": true,
+        "version": 4,
+        "actor": "system-compat",
+        "at": "2026-12-15T12:14:09.321559+00:00"
+      },
+      {
+        "kind": "observation",
+        "plot_id": "SIM-PROGRESS-001",
+        "role": "female",
+        "day": "2026-06-22",
+        "mode": "flower_start",
+        "stage": "tasseling_silking",
+        "percent": null,
+        "source": "模拟田间记录",
+        "note": "",
+        "reason": "",
+        "is_mock": true,
+        "version": 5,
+        "actor": "system-compat",
+        "at": "2026-12-15T12:14:09.321582+00:00"
+      },
+      {
+        "kind": "observation",
+        "plot_id": "SIM-PROGRESS-001",
+        "role": "female",
+        "day": "2026-06-27",
+        "mode": "flower_end",
+        "stage": "tasseling_silking",
+        "percent": null,
+        "source": "模拟田间记录",
+        "note": "",
+        "reason": "",
+        "is_mock": true,
+        "version": 6,
+        "actor": "system-compat",
+        "at": "2026-12-15T12:14:09.321605+00:00"
+      },
+      {
+        "kind": "decision",
+        "plot_id": "SIM-PROGRESS-001",
+        "day": "2026-07-01",
+        "verdict": "good",
+        "reason": "模拟双亲本起止日期复核，仅核定时间匹配",
+        "basis": [
+          {
+            "start": "2026-06-22",
+            "end": "2026-06-27",
+            "observed": true,
+            "start_observed": true,
+            "end_observed": true
+          },
+          {
+            "start": "2026-06-21",
+            "end": "2026-06-26",
+            "observed": true,
+            "start_observed": true,
+            "end_observed": true
+          }
+        ],
+        "is_mock": true,
+        "version": 7,
+        "actor": "system-compat",
+        "at": "2026-12-15T12:14:09.322148+00:00"
+      }
+    ],
+    "permissions": {
+      "write": true,
+      "confirm": true,
+      "configure": true
+    }
+  },
+  "evidence": [],
+  "ui_actions": [],
+  "trace_id": "growth-progress-mock-v1",
+  "request_id": null,
+  "error": null,
+  "source_kind": "mock",
+  "scenario_id": null,
+  "dataset_version": null
+}

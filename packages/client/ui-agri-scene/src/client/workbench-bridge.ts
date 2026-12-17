@@ -128,7 +128,10 @@ export function computeTextDigest(text: string): string {
   return `${(h1 >>> 0).toString(16).padStart(8, '0')}${(h2 >>> 0).toString(16).padStart(8, '0')}`
 }
 
-/** Create a neutral initial client snapshot for `agriWorkbench`. */
+/**
+ * Create a neutral initial client snapshot for `agriWorkbench`.
+ * @returns Neutral state with no pinned context or proposals.
+ */
 export function emptyWorkbenchSnapshot(): AgriWorkbenchSnapshot {
   return {
     revision: 0,
@@ -139,7 +142,11 @@ export function emptyWorkbenchSnapshot(): AgriWorkbenchSnapshot {
   }
 }
 
-/** Convert an active client focus into a durable `AgriPinnedTaskContext` pointer. */
+/**
+ * Convert an active client focus into a durable `AgriPinnedTaskContext` pointer.
+ * @param focus - Current browsing focus, including its selected entity when present.
+ * @returns Selected entity pointer, or null when the focus has no entity.
+ */
 export function focusToPinnedContext(focus: ActivePageFocus): AgriPinnedTaskContext | null {
   const target = focus.target
   if (target === undefined) return null
@@ -157,14 +164,22 @@ export function focusToPinnedContext(focus: ActivePageFocus): AgriPinnedTaskCont
   }
 }
 
-/** Stable identity key for a turn-0 candidate focus target. */
+/**
+ * Stable identity key for a turn-0 candidate focus target.
+ * @param focus - Current browsing focus, including its selected entity when present.
+ * @returns Stable entity key, or null when no entity is selected.
+ */
 export function focusCandidateKey(focus: ActivePageFocus | null): string | null {
   const target = focus?.target
   if (focus === null || target === undefined) return null
   return `${focus.module}:${target.kind}:${target.id}:${target.subKey ?? ''}`
 }
 
-/** Convert a frozen `AgriEntitySnapshot` into a durable `AgriPinnedTaskContext` pointer. */
+/**
+ * Convert a frozen `AgriEntitySnapshot` into a durable `AgriPinnedTaskContext` pointer.
+ * @param snapshot - Current agricultural entity or workbench snapshot.
+ * @returns Durable pointer to the supplied entity snapshot.
+ */
 export function snapshotToPinnedContext(snapshot: AgriEntitySnapshot): AgriPinnedTaskContext {
   return {
     module: snapshot.module,
@@ -213,7 +228,12 @@ export function buildSubmitSnapshotFromFocus(
   }
 }
 
-/** Check whether two focus targets point to the same semantic business object. */
+/**
+ * Check whether two focus targets point to the same semantic business object.
+ * @param pinned - Locked task context; null removes the lock.
+ * @param focus - Current browsing focus, including its selected entity when present.
+ * @returns Whether both pointers identify the same entity.
+ */
 export function isSameFocusTarget(
   pinned: AgriPinnedTaskContext | null,
   focus: ActivePageFocus | null,
@@ -237,7 +257,12 @@ function safeLocalStorage(): Storage | null {
   }
 }
 
-/** Read a saved browser-local unsaved product draft for refresh recovery. */
+/**
+ * Read a saved browser-local unsaved product draft for refresh recovery.
+ * @param sessionId - Session that owns the local draft.
+ * @param productId - Service product identifier.
+ * @returns Stored draft, or null when absent, unreadable, or invalid.
+ */
 export function readLocalProductDraft(sessionId: string, productId: string): LocalProductDraft | null {
   const storage = safeLocalStorage()
   if (storage === null) return null
@@ -278,7 +303,11 @@ export function readLocalProductDraft(sessionId: string, productId: string): Loc
   }
 }
 
-/** Persist an unsaved local product draft so staged AI proposals survive page refresh. */
+/**
+ * Persist an unsaved local product draft so staged AI proposals survive page refresh.
+ * @param sessionId - Session that owns the local draft.
+ * @param draft - Local unsaved product draft to store.
+ */
 export function writeLocalProductDraft(sessionId: string, draft: LocalProductDraft): void {
   const storage = safeLocalStorage()
   if (storage === null) return
@@ -289,7 +318,11 @@ export function writeLocalProductDraft(sessionId: string, draft: LocalProductDra
   }
 }
 
-/** Clear the browser-local unsaved product draft after a successful save or explicit discard. */
+/**
+ * Clear the browser-local unsaved product draft after a successful save or explicit discard.
+ * @param sessionId - Session that owns the local draft.
+ * @param productId - Service product identifier.
+ */
 export function clearLocalProductDraft(sessionId: string, productId: string): void {
   const storage = safeLocalStorage()
   if (storage === null) return
@@ -304,7 +337,11 @@ function encodeRefField(value: string | number | boolean | undefined): string {
   return value === undefined ? '' : encodeURIComponent(String(value))
 }
 
-/** Format a compact clipboard display token for an agricultural entity chip. */
+/**
+ * Format a compact clipboard display token for an agricultural entity chip.
+ * @param snapshot - Current agricultural entity or workbench snapshot.
+ * @returns Clipboard text containing the entity reference.
+ */
 export function formatAgriEntityClipboard(snapshot: Pick<AgriEntitySnapshot, 'kind' | 'id' | 'subKey'>): string {
   if (snapshot.kind === 'product_section' && snapshot.subKey !== undefined) {
     return `@专报:${snapshot.id}#${snapshot.subKey}`
@@ -509,7 +546,10 @@ export class AgriEntityRefRegistry {
     }
   }
 
-  /** Replace and persist the snapshot bound to an existing reference token (used when freezing on submit). */
+  /**
+   * Replace and persist the snapshot bound to an existing reference token (used when freezing on submit).
+   * @param snapshot - Current agricultural entity or workbench snapshot.
+   */
   updateSnapshot(snapshot: AgriEntitySnapshot): void {
     this.snapshots.set(snapshot.ref, snapshot)
     persistEntitySnapshot(snapshot)
@@ -720,19 +760,29 @@ export class WorkbenchSessionBridge {
     private readonly mutations: WorkbenchBridgeMutations,
   ) {}
 
-  /** Mark or clear a dismissed turn-0 candidate key so submit-time auto-pin respects the user's dismissal. */
+  /**
+   * Mark or clear a dismissed turn-0 candidate key so submit-time auto-pin respects the user's dismissal.
+   * @param key - Candidate focus key; null represents no selected candidate.
+   */
   dismissCandidate(key: string | null): void {
     if (this.dismissedCandidateKey.getSnapshot() !== key) {
       this.dismissedCandidateKey.set(key)
     }
   }
 
-  /** Check whether a turn-0 candidate key has been explicitly dismissed in this session. */
+  /**
+   * Check whether a turn-0 candidate key has been explicitly dismissed in this session.
+   * @param key - Candidate focus key; null represents no selected candidate.
+   * @returns Whether this candidate has been dismissed.
+   */
   isCandidateDismissed(key: string | null): boolean {
     return key !== null && this.dismissedCandidateKey.getSnapshot() === key
   }
 
-  /** Update the pure-client browsing focus without touching the Session log. */
+  /**
+   * Update the pure-client browsing focus without touching the Session log.
+   * @param next - New browsing focus; null clears it.
+   */
   reportFocus(next: ActivePageFocus | null): void {
     const prev = this.focus.getSnapshot()
     if (prev === next) return
@@ -754,39 +804,61 @@ export class WorkbenchSessionBridge {
     this.focus.set(next)
   }
 
-  /** Sync durable state from the `agriWorkbench` Session projection. */
+  /**
+   * Sync durable state from the `agriWorkbench` Session projection.
+   * @param snapshot - Current agricultural entity or workbench snapshot.
+   */
   syncWorkbench(snapshot: AgriWorkbenchSnapshot): void {
     const current = this.workbench.getSnapshot()
     if (current.revision === snapshot.revision && current.updatedAt === snapshot.updatedAt) return
     this.workbench.set(snapshot)
   }
 
-  /** Index one proposal payload (idempotent; safe for both live and restored cards). */
+  /**
+   * Index one proposal payload (idempotent; safe for both live and restored cards).
+   * @param proposal - Product section patch proposal or status to record.
+   */
   registerProposalPayload(proposal: ProductSectionPatchProposal): void {
     const current = this.proposalsById.getSnapshot()
     if (current[proposal.proposalId] !== undefined) return
     this.proposalsById.set({ ...current, [proposal.proposalId]: proposal })
   }
 
-  /** Read the effective status of one proposal (`pending` when not yet transitioned). */
+  /**
+   * Read the effective status of one proposal (`pending` when not yet transitioned).
+   * @param proposalId - Proposal identifier.
+   * @returns Saved status record, or undefined when no transition has been recorded.
+   */
   statusOf(proposalId: string): AgriProposalStatusRecord | undefined {
     return this.workbench.getSnapshot().proposals[proposalId]
   }
 
-  /** Pin or unbind the Session's locked task context pointer. */
+  /**
+   * Pin or unbind the Session's locked task context pointer.
+   * @param pinned - Locked task context; null removes the lock.
+   * @returns Whether the context mutation was accepted.
+   */
   async pinContext(pinned: AgriPinnedTaskContext | null): Promise<boolean> {
     const snap = this.workbench.getSnapshot()
     return this.mutations.pinContext(pinned, snap.revision)
   }
 
-  /** Update the Session's durable target service audience. */
+  /**
+   * Update the Session's durable target service audience.
+   * @param audience - Target service audience; omitted to include every audience.
+   * @returns Whether the audience is already selected or the mutation was accepted.
+   */
   async setAudience(audience: AgriAudience): Promise<boolean> {
     const snap = this.workbench.getSnapshot()
     if (snap.audience === audience && snap.revision > 0) return true
     return this.mutations.setAudience(audience, snap.revision)
   }
 
-  /** Persist a proposal status transition (`pending`, `staged`, `saved`, `rejected`, `stale`). */
+  /**
+   * Persist a proposal status transition (`pending`, `staged`, `saved`, `rejected`, `stale`).
+   * @param proposal - Product section patch proposal or status to record.
+   * @returns Whether the status is already recorded or the mutation was accepted.
+   */
   async recordProposalStatus(proposal: AgriWorkbenchProposalInput): Promise<boolean> {
     const snap = this.workbench.getSnapshot()
     const existing = snap.proposals[proposal.proposalId]
@@ -801,7 +873,11 @@ export class WorkbenchSessionBridge {
     return this.mutations.recordProposal(proposal, snap.revision)
   }
 
-  /** Mark a real-time tool call as consumed once; returns false on duplicate or replay. */
+  /**
+   * Mark a real-time tool call as consumed once; returns false on duplicate or replay.
+   * @param callId - Real-time tool call identifier; omitted for calls without an identity.
+   * @returns True for an untracked or first-seen call; false for an already handled call.
+   */
   claimRealtimeCall(callId: string | undefined): boolean {
     if (callId === undefined || callId === '') return true
     if (this.handledRealtimeCalls.has(callId)) return false
@@ -809,7 +885,11 @@ export class WorkbenchSessionBridge {
     return true
   }
 
-  /** Emit a real-time-only resource invalidation signal for keepMounted business modules. */
+  /**
+   * Emit a real-time-only resource invalidation signal for keepMounted business modules.
+   * @param resources - Resource kinds whose cached views need refreshing.
+   * @param targetId - Optional identifier narrowing the refresh target.
+   */
   notifyInvalidation(resources: readonly string[], targetId?: string): void {
     if (resources.length === 0) return
     const prev = this.invalidation.getSnapshot()
@@ -825,6 +905,10 @@ export class WorkbenchSessionBridge {
  * Determine the effective display status of a proposal against the live product state.
  * Preserves terminal persisted states (`saved`, `rejected`, `stale`) and flags `pending`/`staged`
  * proposals whose server lockVersion or editability has moved on.
+ * @param proposal - Product section patch proposal or status to record.
+ * @param persisted - Saved proposal status, when available.
+ * @param liveProduct - Current server product state, when available.
+ * @returns Display status reflecting saved decisions and current server editability.
  */
 export function resolveProposalEffectiveStatus(
   proposal: ProductSectionPatchProposal,

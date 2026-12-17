@@ -106,4 +106,45 @@ describe('Leaflet GeoJSON layers', () => {
     expect(tooltip.textContent).toContain('high')
     expect(tooltip.textContent).toContain('高温高风险')
   })
+
+  it('applies custom plotStyleResolver overrides, omits null entries, and blocks clicks on non-interactive polygons', () => {
+    const select = vi.fn()
+    const multi = {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature', properties: { plot_id: 'P001', plot_name: '一号田' },
+          geometry: { type: 'Polygon', coordinates: [[[105.9, 37.9], [106, 37.9], [106, 37.91], [105.9, 37.9]]] },
+        },
+        {
+          type: 'Feature', properties: { plot_id: 'P002', plot_name: '二号田' },
+          geometry: { type: 'Polygon', coordinates: [[[105.91, 37.9], [106.01, 37.9], [106.01, 37.91], [105.91, 37.9]]] },
+        },
+        {
+          type: 'Feature', properties: { plot_id: 'P003', plot_name: '三号田' },
+          geometry: { type: 'Polygon', coordinates: [[[105.92, 37.9], [106.02, 37.9], [106.02, 37.91], [105.92, 37.9]]] },
+        },
+      ],
+    }
+    renderGeoJsonLayer(map, leaflet, 'parcels', multi, true, registry, select, {
+      plotStyleResolver: (plotId) => {
+        if (plotId === 'P001') {
+          return { fillColor: '#147a54', fillOpacity: 0.84, color: '#ffffff', weight: 4, dashArray: '5 3', tooltip: '一号田 · 拔节期' }
+        }
+        if (plotId === 'P002') {
+          return { fillColor: '#aaa', fillOpacity: 0.21, color: '#293d3c', weight: 1.5, interactive: false }
+        }
+        return null
+      },
+    })
+    expect(polygons()).toHaveLength(2)
+    const [active, dimmed] = polygons()
+    expect(active?.options).toMatchObject({ fillColor: '#147a54', fillOpacity: 0.84, color: '#ffffff', weight: 4, dashArray: '5 3', interactive: true })
+    expect((active?.getTooltip()?.getContent() as HTMLElement).textContent).toBe('一号田 · 拔节期')
+    expect(dimmed?.options).toMatchObject({ fillColor: '#aaa', fillOpacity: 0.21, interactive: false })
+    dimmed?.fire('click')
+    expect(select).not.toHaveBeenCalled()
+    active?.fire('click')
+    expect(select).toHaveBeenCalledWith(expect.objectContaining({ properties: expect.objectContaining({ plot_id: 'P001' }) }))
+  })
 })

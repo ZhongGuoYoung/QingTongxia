@@ -14,11 +14,11 @@
 }
 
 :global(body[data-ds-dark-theme]) .boot {
-  --dsh-boot-label-primary: #f9fafb;
-  --dsh-boot-label-secondary: #cfd3d6;
-  --dsh-boot-label-tertiary: #adb2b8;
-  --dsh-boot-border: rgb(255 255 255 / 12%);
-  --dsh-boot-brand: #f9fafb;
+  --dsh-boot-label-primary: #edf5ff;
+  --dsh-boot-label-secondary: #aecbec;
+  --dsh-boot-label-tertiary: #8aafdb;
+  --dsh-boot-border: rgb(56 189 248 / 24%);
+  --dsh-boot-brand: #00d4ff;
 }
 
 .card {

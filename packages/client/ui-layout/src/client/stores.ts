@@ -50,8 +50,10 @@ type LayoutInfo = {
   rightbarFullscreen: boolean
   /** Suppress transitions for a fullscreen exit until another geometry action. */
   rightbarInstant: boolean
-  /** Column placement of the secondary panel ('right' or 'center'). */
+  /** Column placement of the secondary panel ('right', 'center', or 'main'). */
   rightbarPosition: RightbarPosition
+  /** Whether the right slide-over AI conversation drawer is open in `'main'` mode. */
+  aiDrawerOpen: boolean
 }
 
 /**
@@ -68,6 +70,9 @@ type LayoutActions = {
   openRightbar: (draft: LayoutState, track: boolean, fullscreen: boolean) => void
   closeRightbar: (draft: LayoutState) => void
   setRightbarPosition: (draft: LayoutState, position: RightbarPosition) => void
+  openAiDrawer: (draft: LayoutState) => void
+  closeAiDrawer: (draft: LayoutState) => void
+  toggleAiDrawer: (draft: LayoutState) => void
 }
 
 /**
@@ -94,6 +99,7 @@ export function createLayoutStore(initialRightbarPosition: RightbarPosition = 'r
         rightbarFullscreen: false,
         rightbarInstant: false,
         rightbarPosition: initialRightbarPosition,
+        aiDrawerOpen: false,
       },
     }),
     actions: {
@@ -152,6 +158,20 @@ export function createLayoutStore(initialRightbarPosition: RightbarPosition = 'r
         if (d.layoutInfo.rightbarPosition === position) return
         d.layoutInfo.rightbarInstant = true
         d.layoutInfo.rightbarPosition = position
+        if (position !== 'main') d.layoutInfo.aiDrawerOpen = false
+      },
+      openAiDrawer: (d) => {
+        if (d.layoutInfo.rightbarPosition !== 'main') return
+        d.panelInfo.activePanelId = null
+        d.layoutInfo.aiDrawerOpen = true
+      },
+      closeAiDrawer: (d) => {
+        d.layoutInfo.aiDrawerOpen = false
+      },
+      toggleAiDrawer: (d) => {
+        if (d.layoutInfo.rightbarPosition !== 'main') return
+        d.panelInfo.activePanelId = null
+        d.layoutInfo.aiDrawerOpen = !d.layoutInfo.aiDrawerOpen
       },
     },
   })

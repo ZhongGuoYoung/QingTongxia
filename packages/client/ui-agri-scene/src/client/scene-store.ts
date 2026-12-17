@@ -330,7 +330,7 @@ const INITIAL: WorkspaceState = {
     legendUnit: null,
     showValues: false,
     windFieldVisible: false,
-    clipRegion: 'ningxia',
+    clipRegion: 'wuzhong',
   },
   riskLayer: {
     visible: false,
@@ -1135,7 +1135,11 @@ export class SceneStore {
     this.state.set({ ...value, chartExpanded: !value.chartExpanded })
   }
 
-  /** Hydrate default live station observations and plot outlines on initial ScenePanel mount. */
+  /**
+   * Hydrate default live station observations and plot outlines on initial ScenePanel mount.
+   * @param stations - Station catalog entries.
+   * @param plotsFeatureCollection - Plot features to populate the map catalog.
+   */
   hydrateDefaultCatalog(
     stations: readonly WorkspaceStation[],
     plotsFeatureCollection?: unknown,
@@ -1175,7 +1179,10 @@ export class SceneStore {
     }
   }
 
-  /** Store active official meteorological warnings fetched for the map overlay. */
+  /**
+   * Store active official meteorological warnings fetched for the map overlay.
+   * @param warnings - Official weather warning entries.
+   */
   setWarnings(warnings: readonly WorkspaceWarning[]): void {
     const value = this.state.getSnapshot()
     this.state.set({ ...value, warnings })
@@ -1264,7 +1271,10 @@ export class SceneStore {
     })
   }
 
-  /** User gesture: toggle visibility of weather-station markers on the map. */
+  /**
+   * User gesture: toggle visibility of weather-station markers on the map.
+   * @param visible - Whether the layer is visible.
+   */
   setStationsVisible(visible: boolean): void {
     const value = this.state.getSnapshot()
     this.state.set({
@@ -1274,7 +1284,11 @@ export class SceneStore {
     })
   }
 
-  /** User gesture: toggle visibility of one loaded GeoJSON overlay layer (e.g. `parcels`). */
+  /**
+   * User gesture: toggle visibility of one loaded GeoJSON overlay layer (e.g. `parcels`).
+   * @param layerId - Map layer identifier.
+   * @param visible - Whether the layer is visible.
+   */
   setLayerVisible(layerId: string, visible: boolean): void {
     const value = this.state.getSnapshot()
     const current = value.layers[layerId]
@@ -1294,7 +1308,10 @@ export class SceneStore {
     this.state.set({ ...value, dashboardUpdateFailed: false })
   }
 
-  /** User gesture: toggle or update the Leaflet forecast grid overlay. */
+  /**
+   * User gesture: toggle or update the Leaflet forecast grid overlay.
+   * @param patch - Fields to update; omitted fields retain their current values.
+   */
   setGridOverlay(patch: Partial<GridOverlayState>): void {
     const value = this.state.getSnapshot()
     this.state.set({
@@ -1304,7 +1321,10 @@ export class SceneStore {
     })
   }
 
-  /** User gesture: toggle disaster risk polygon layer visibility. */
+  /**
+   * User gesture: toggle disaster risk polygon layer visibility.
+   * @param visible - Whether the layer is visible.
+   */
   setRiskLayerVisible(visible: boolean): void {
     const value = this.state.getSnapshot()
     this.state.set({
@@ -1314,7 +1334,10 @@ export class SceneStore {
     })
   }
 
-  /** Merge evaluated per-plot disaster risk levels into the risk layer without changing visibility. */
+  /**
+   * Merge evaluated per-plot disaster risk levels into the risk layer without changing visibility.
+   * @param plotRisks - Risk details keyed by plot identifier.
+   */
   setPlotRisks(
     plotRisks: Readonly<Record<string, { readonly riskLevel: string; readonly stageName?: string; readonly detail?: string }>>,
   ): void {
@@ -1329,7 +1352,10 @@ export class SceneStore {
     })
   }
 
-  /** User gesture: toggle official meteorological warnings visibility. */
+  /**
+   * User gesture: toggle official meteorological warnings visibility.
+   * @param visible - Whether the layer is visible.
+   */
   setWarningsVisible(visible: boolean): void {
     const value = this.state.getSnapshot()
     this.state.set({
@@ -1376,7 +1402,10 @@ export class SceneStore {
     })
   }
 
-  /** User gesture: scrub timeline to a specific slot index. */
+  /**
+   * User gesture: scrub timeline to a specific slot index.
+   * @param index - Target timeline frame index.
+   */
   setTimelineIndex(index: number): void {
     const value = this.state.getSnapshot()
     if (value.timeline.slots.length === 0) return
@@ -1389,7 +1418,10 @@ export class SceneStore {
     })
   }
 
-  /** User gesture: toggle timeline playback. */
+  /**
+   * User gesture: toggle timeline playback.
+   * @param playing - Whether timeline playback is active.
+   */
   setTimelinePlaying(playing: boolean): void {
     const value = this.state.getSnapshot()
     this.state.set({

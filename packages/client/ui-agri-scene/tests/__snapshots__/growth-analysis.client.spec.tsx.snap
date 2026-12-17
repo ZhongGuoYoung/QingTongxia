@@ -1,0 +1,3 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`records missing measurements separately from zero risk days and pending field outcomes 1`] = `"逐日气象依据2026-07-01重叠1风险0未触发0缺测1风险分级未配置待田间核实07-01待核实缺风速、湿度"`;

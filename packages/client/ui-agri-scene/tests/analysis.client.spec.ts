@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { analysisPrompt } from '../src/client/contract/analysis.ts'
 
 describe('analysisPrompt', () => {
-  it('fills the slots of a locale template from the station and the drawn metrics', () => {
+  it('fills the slots of a locale template from the station, window, and drawn metrics', () => {
     const prompt = analysisPrompt(
-      '分析 {station} 过去24小时的{metrics}情况，并给出农事建议。',
-      { station: 'P023农田气象站', metrics: '气温、降水' },
+      '分析 {station} {window}的{metrics}情况，并给出农事建议。',
+      { station: 'P023农田气象站', window: '未来 72 小时', metrics: '气温、降水' },
     )
-    expect(prompt).toBe('分析 P023农田气象站 过去24小时的气温、降水情况，并给出农事建议。')
+    expect(prompt).toBe('分析 P023农田气象站 未来 72 小时的气温、降水情况，并给出农事建议。')
   })
 
   it('repeats a slot used more than once', () => {

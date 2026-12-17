@@ -22,6 +22,7 @@ describe('createLayoutStore', () => {
         rightbarFullscreen: false,
         rightbarInstant: false,
         rightbarPosition: 'right',
+        aiDrawerOpen: false,
       },
     })
   })

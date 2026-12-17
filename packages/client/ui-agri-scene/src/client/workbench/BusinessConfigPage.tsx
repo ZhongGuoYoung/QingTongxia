@@ -3,6 +3,9 @@
  * Consolidates plot archive, knowledge base, rule thresholds, service templates,
  * plus placeholder tabs for annual plan, service targets, and delivery channels.
  */
+import { AnnualPlanTab } from './growth/AnnualPlanTab.tsx'
+import { CalendarEditor } from './growth/CalendarEditor.tsx'
+import type { MonitorActions } from './growth/monitor.ts'
 import { useState, type ReactNode } from 'react'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
@@ -17,7 +20,7 @@ import { ModuleShellPlaceholder } from './ModuleShellPlaceholder.tsx'
 import css from './AgriWorkbenchPage.module.css'
 
 /** Host RPC callbacks injected into the Business Configuration center tab. */
-export type BusinessConfigInjected = KnowledgeManagerActions & GovernanceTabsActions
+export type BusinessConfigInjected = KnowledgeManagerActions & GovernanceTabsActions & Partial<MonitorActions>
 
 /** Props received by {@link BusinessConfigPage}. */
 export type BusinessConfigPageProps =
@@ -56,6 +59,8 @@ export function BusinessConfigPage({
   canaryEvalKnowledgeIndexRelease,
   activateKnowledgeIndexRelease,
   rollbackKnowledgeIndexRelease,
+  fetchGrowthMonitor,
+  saveGrowthMonitor,
   fetchGrowthTopic,
   listGovernancePlots,
   upsertGovernancePlot,
@@ -65,6 +70,8 @@ export function BusinessConfigPage({
   importArchiveExcel,
   listRiskRules,
   createRiskRule,
+  createRiskRuleVersion,
+  activateRiskRuleVersion,
   patchRiskRuleEnabled,
   updateRiskRule,
   replayRiskRule,
@@ -144,11 +151,16 @@ export function BusinessConfigPage({
         />
       ) : null}
 
+      {activeTab === 'rules' && fetchGrowthMonitor && saveGrowthMonitor && (
+        <CalendarEditor t={t} fetchGrowthMonitor={fetchGrowthMonitor} saveGrowthMonitor={saveGrowthMonitor} />
+      )}
       {activeTab === 'rules' ? (
         <RulesConfigTab
           t={t}
           listRiskRules={listRiskRules}
           createRiskRule={createRiskRule}
+          createRiskRuleVersion={createRiskRuleVersion}
+          activateRiskRuleVersion={activateRiskRuleVersion}
           patchRiskRuleEnabled={patchRiskRuleEnabled}
           updateRiskRule={updateRiskRule}
           replayRiskRule={replayRiskRule}
@@ -167,13 +179,21 @@ export function BusinessConfigPage({
       ) : null}
 
       {activeTab === 'annual_plan' ? (
-        <ModuleShellPlaceholder
-          embedded
-          t={t}
-          titleKey="config.tabAnnualPlan"
-          subtitleKey="config.annualPlan.subtitle"
-          scopeKey="config.annualPlan.scope"
-        />
+        fetchGrowthMonitor && saveGrowthMonitor ? (
+          <AnnualPlanTab
+            t={t}
+            fetchGrowthMonitor={fetchGrowthMonitor}
+            saveGrowthMonitor={saveGrowthMonitor}
+          />
+        ) : (
+          <ModuleShellPlaceholder
+            embedded
+            t={t}
+            titleKey="config.tabAnnualPlan"
+            subtitleKey="config.annualPlan.subtitle"
+            scopeKey="config.annualPlan.scope"
+          />
+        )
       ) : null}
 
       {activeTab === 'service_targets' ? (

@@ -303,8 +303,11 @@ function sectionMembers(
  * and the renderer localizes its display label. Unnamed history also yields an
  * empty title for localization and does not match a directory-name title search.
  */
+const LEGACY_AGRI_CONTEXT_PREFIX = /^\[agri-context\b(?:[^\]]*\]|[\s\S]*$)\s*/u
+
 function sessionTitle(session: SessionSummary): string {
-  return session.blank ? '' : (session.title?.trim() ?? '')
+  if (session.blank) return ''
+  return (session.title?.trim() ?? '').replace(LEGACY_AGRI_CONTEXT_PREFIX, '').trim()
 }
 
 /** Build one group without projecting session lineage into presentation. */

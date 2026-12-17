@@ -71,7 +71,10 @@ export class WindFieldCanvasRenderer {
     this.map.on('moveend zoomend viewreset resize', this.onViewportChange)
   }
 
-  /** Update wind U/V slice or visibility and restart the animation loop. */
+  /**
+   * Update wind U/V slice or visibility and restart the animation loop.
+   * @param params - Grid data and display settings for the renderer.
+   */
   update(params: WindFieldParams): void {
     this.params = params
     this.reset()

@@ -38,8 +38,9 @@ import type {
   HostObservable, InjectFace, PropsLocale, PropsRenderSlots, PropsRuntime, PropsStore,
 } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '../contract/slots.ts'
-import type { DockIntents, DockMode, DockSurfaceProps, FloatRect, TabId, TabRecord, TabRenderer } from '@deepseek-ai/dsh-client-ui-dockkit/client'
-import { canSplit, dockPaneIds, DockLayout, findPaneContentTab } from '@deepseek-ai/dsh-client-ui-dockkit/client'
+import type { RightbarPosition } from '@deepseek-ai/dsh-client-ui-layout/client'
+import type { DockIntents, DockMode, DockSurfaceProps, FloatRect, PaneNode, TabId, TabRecord, TabRenderer } from '@deepseek-ai/dsh-client-ui-dockkit/client'
+import { canSplit, dockPaneIds, DockLayout, findPaneContentTab, getPane } from '@deepseek-ai/dsh-client-ui-dockkit/client'
 import type { HalvesFit, LayoutState, PaneId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import { GUIDE_KIND, isContentTab, pageAddress } from '../contract/seed.ts'
@@ -113,6 +114,8 @@ export interface SidebarRightInjected {
     readonly tabTypes: HostObservable<readonly SidebarRightTabDefinition[]>
     /** This Session's latest request to make the pane holding a revealed tab glow. */
     readonly flash: HostObservable<SidebarRightFlash | undefined>
+    /** Secondary panel placement in the outer frame (`right`, `center`, or `main`). */
+    readonly rightbarPosition: HostObservable<RightbarPosition>
   }
   readonly keyedHooks: {
     readonly tabNavigation: (key: string) => HostObservable<SidebarRightTabNavigation>
@@ -150,6 +153,7 @@ interface PanelProps {
   readonly occurrence: SidebarRightInjected['occurrence']
   readonly fullscreen: boolean
   readonly autoFullscreen: boolean
+  readonly mainMode: boolean
   readonly active: boolean
   readonly retainTab: RightbarSeatProps['retainTab']
   /** Receives the kit's room-rule readings for the service's `split`. */
@@ -314,10 +318,14 @@ function PanelChrome({ sessionId, fullscreen, actions, t, shortcuts, toggleFulls
  * anchored to the frame's right edge and slid off it while collapsed.
  */
 function SidebarPanel(panel: PanelProps & { width: number; panelRef: RefObject<HTMLDivElement | null> }): ReactNode {
-  const { sessionId, surface, actions, t, openTab, width, reportRoom, fullscreen, panelRef } = panel
+  const { sessionId, surface, actions, t, openTab, width, reportRoom, fullscreen, mainMode, panelRef } = panel
   const { expanded } = surface.layout
   const types = panel.useTabTypes(value => value)
   const flash = panel.useFlash(value => value)
+  const primaryKinds = useMemo(
+    () => new Set(types.filter(type => type.primaryNavigation === true).map(type => type.kind)),
+    [types],
+  )
   // Each request plays at most once, and only on screen: the request current
   // when the panel mounts, or one arriving while its Session is hidden, is
   // already past. Hiding the Session ends a glow in progress.
@@ -339,9 +347,24 @@ function SidebarPanel(panel: PanelProps & { width: number; panelRef: RefObject<H
   } else if (opening && !panel.active) {
     setOpening(false)
   }
-  const canAddTab = useCallback((paneId: PaneId): boolean => guideIn(surface.layout, paneId) === undefined,
-    [surface.layout])
+  const canAddTab = useCallback((paneId: PaneId): boolean =>
+    !mainMode && guideIn(surface.layout, paneId) === undefined,
+  [mainMode, surface.layout])
   const canDockCloseTab = useCallback((tabId: TabId): boolean => canCloseTab(surface, tabId), [surface])
+  const hideStrip = useCallback((paneId: PaneId): boolean => {
+    if (!mainMode || dockPaneIds(surface.layout).length !== 1) return false
+    const pane = getPane(surface.layout, paneId)
+    const activeTab = pane.activeTabId === undefined ? undefined : surface.layout.tabs[pane.activeTabId]
+    return activeTab !== undefined && primaryKinds.has(activeTab.kind)
+  }, [mainMode, primaryKinds, surface.layout])
+  const stripTabs = useCallback((pane: PaneNode): readonly TabId[] => {
+    if (!mainMode) return pane.tabs
+    const auxiliary = pane.tabs.filter((tabId) => {
+      const tab = surface.layout.tabs[tabId]
+      return tab === undefined || !primaryKinds.has(tab.kind)
+    })
+    return auxiliary.length > 0 ? auxiliary : pane.tabs
+  }, [mainMode, primaryKinds, surface.layout.tabs])
   const keepTabMounted = useCallback((tab: TabRecord): boolean =>
     retainsBody(tab, types.find(type => type.kind === tab.kind)), [types])
   return (
@@ -363,11 +386,14 @@ function SidebarPanel(panel: PanelProps & { width: number; panelRef: RefObject<H
       <div className={css.panelBody}>
         <DockLayout
           state={surface.layout}
-          canSplit={canSplit(surface.layout) && dockPaneIds(surface.layout).length < 2}
+          canSplit={!mainMode && canSplit(surface.layout) && dockPaneIds(surface.layout).length < 2}
+          hideSplitWhenBlocked={mainMode}
           dropZones="horizontal"
           minPaneFraction={0.2}
           canAddTab={canAddTab}
           canCloseTab={canDockCloseTab}
+          hideStrip={mainMode ? hideStrip : undefined}
+          stripTabs={mainMode ? stripTabs : undefined}
           intents={intentsFor(sessionId, actions, openTab, panel.closeTab, panel.splitPane)}
           labels={dockLabels(t, panel.shortcuts.find(entry => entry.id === 'pane.split'), panel.shortcuts.find(entry => entry.id === 'page.close'))}
           renderTab={bodiesFor(panel)}
@@ -396,7 +422,7 @@ function SidebarPanel(panel: PanelProps & { width: number; panelRef: RefObject<H
 export function RightbarSeat({
   sessionId, width, viewportWidth, canShow, useStore, actions, t, renderSlot, syncPresentation, measureRoom, reportAutoFullscreen,
   openTab, closeTab, useContextMenu, useContextMenuTarget, useTabTypes, useTabNavigation, occurrence, retainTab,
-  active, useShortcuts, splitPane, toggleFullscreen, useFlash,
+  active, useShortcuts, splitPane, toggleFullscreen, useFlash, useRightbarPosition,
 }: RightbarSeatProps): ReactNode {
   const { getTriggerProps } = useContextMenu()
   const getTabTriggerProps: PanelProps['getTabTriggerProps'] = (tab, paneId, handlers) =>
@@ -404,6 +430,7 @@ export function RightbarSeat({
   // One store instance per session, so this map holds this session's surface.
   const tabMenuOpen = useContextMenuTarget(target => target?.kind === 'tab' && target.value.sessionId === sessionId)
   const shortcuts = useShortcuts(entries => entries)
+  const mainMode = useRightbarPosition(position => position === 'main')
   const surface = useStore(state => state.bySession[sessionId])
   const shown = active && surface !== undefined && surface.layout.expanded
   const autoFullscreen = viewportWidth < 768
@@ -467,7 +494,7 @@ export function RightbarSeat({
   const panel: PanelProps = {
     sessionId, actions, t, renderSlot, surface, openTab, closeTab, getTabTriggerProps, tabMenuOpen, useTabTypes, useTabNavigation,
     useStore, useFlash, occurrence,
-    fullscreen, autoFullscreen, reportRoom, active, retainTab, shortcuts, splitPane, toggleFullscreen,
+    fullscreen, autoFullscreen, mainMode, reportRoom, active, retainTab, shortcuts, splitPane, toggleFullscreen,
   }
   return <SidebarPanel {...panel} width={width} panelRef={panelRef} />
 }

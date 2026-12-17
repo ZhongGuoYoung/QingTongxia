@@ -1,6 +1,6 @@
 /** Time-proportional map ruler and playback controls for native weather timestamps. */
 import { useEffect, useRef, useState } from 'react'
-import type { KeyboardEvent, PointerEvent } from 'react'
+import type { KeyboardEvent, PointerEvent, ReactNode } from 'react'
 import {
   IconChevronLeftOutlineRegular,
   IconChevronRightOutlineRegular,
@@ -19,6 +19,18 @@ export interface MapTimelineBarProps {
   readonly pivotIndex?: number
   readonly t: TranslateNS<'scene'>
   readonly variant?: 'default' | 'compact'
+  /** Scale granularity for ruler ticks and default slot labels (`hour` for weather, `day` for seasonal calendars). */
+  readonly granularity?: 'hour' | 'day'
+  /** Whether to render the observation/forecast segment switcher or mode badge. */
+  readonly showModeSwitch?: boolean
+  /** Playback step interval in milliseconds. */
+  readonly intervalMs?: number
+  /** Whether playback wraps to the start after reaching the last slot. */
+  readonly loop?: boolean
+  /** Optional quick controls placed in the timeline toolbar (e.g. date picker, Today, demo shortcuts). */
+  readonly leadingActions?: ReactNode
+  /** Optional display formatter overriding the default hour/day timestamp text. */
+  readonly formatSlot?: (slot: string) => string
   readonly onScrub: (index: number) => void
   readonly onTogglePlay: (playing: boolean) => void
   /** Global switch between observation and forecast modes. */
@@ -56,11 +68,25 @@ function rulerLabels(ticks: readonly TimeTick[], count: number): TimeTick[] {
  * @param props - Native observation/forecast slots and playback/selection callbacks.
  * @returns Map controls, or null when no timestamps are available.
  */
-export function MapTimelineBar({ timeline, pivotIndex, t, variant = 'default', onScrub, onTogglePlay, onSwitchMode }: MapTimelineBarProps) {
+export function MapTimelineBar({
+  timeline,
+  pivotIndex,
+  t,
+  variant = 'default',
+  granularity = 'hour',
+  showModeSwitch = true,
+  intervalMs = 1200,
+  loop = true,
+  leadingActions,
+  formatSlot,
+  onScrub,
+  onTogglePlay,
+  onSwitchMode,
+}: MapTimelineBarProps) {
   const { slots, activeIndex, playing } = timeline
   const resolvedPivot = pivotIndex ?? timeline.pivotIndex
-  const hasObs = resolvedPivot > 0
-  const hasFcst = resolvedPivot < slots.length
+  const hasObs = showModeSwitch && resolvedPivot > 0
+  const hasFcst = showModeSwitch && resolvedPivot < slots.length
   const isObs = hasObs && activeIndex < resolvedPivot
   const rangeStart = hasObs && hasFcst ? (isObs ? 0 : resolvedPivot) : 0
   const rangeEnd = hasObs && hasFcst
@@ -72,27 +98,50 @@ export function MapTimelineBar({ timeline, pivotIndex, t, variant = 'default', o
   activeIndexRef.current = activeIndex
   const onScrubRef = useRef(onScrub)
   onScrubRef.current = onScrub
+  const onTogglePlayRef = useRef(onTogglePlay)
+  onTogglePlayRef.current = onTogglePlay
 
   useEffect(() => {
     if (!playing || !canPlay) return
     const timer = setInterval(() => {
       const current = activeIndexRef.current
+      if (!loop && current >= rangeEnd) {
+        onTogglePlayRef.current(false)
+        return
+      }
       const next = current < rangeStart || current >= rangeEnd ? rangeStart : current + 1
       activeIndexRef.current = next
       onScrubRef.current(next)
-    }, 1200)
+    }, intervalMs)
     return () => { clearInterval(timer) }
-  }, [canPlay, playing, rangeEnd, rangeStart])
+  }, [canPlay, intervalMs, loop, playing, rangeEnd, rangeStart])
 
   if (slots.length === 0) return null
 
+  const formatDisplay = formatSlot ?? (granularity === 'day'
+    ? (slot: string) => slot.slice(0, 10)
+    : formatLocalHour)
   const activeSlot = slots[activeIndex] ?? slots[rangeStart] ?? ''
   const startTime = Date.parse(slots[rangeStart] ?? activeSlot)
   const endTime = Date.parse(slots[rangeEnd] ?? activeSlot)
   const duration = endTime - startTime
   const ticks: TimeTick[] = slots.slice(rangeStart, rangeEnd + 1).map((iso, offset) => {
-    const stamp = formatLocalHour(iso)
     const milliseconds = Date.parse(iso)
+    if (granularity === 'day') {
+      const dayText = iso.slice(0, 10)
+      const prevDayText = (slots[rangeStart + offset - 1] ?? iso).slice(0, 10)
+      return {
+        index: rangeStart + offset,
+        iso,
+        milliseconds,
+        position: duration > 0 ? (milliseconds - startTime) / duration : 0.5,
+        clock: dayText.slice(5, 10),
+        day: dayText.slice(0, 7),
+        date: dayText.slice(0, 4),
+        dayStart: offset === 0 || dayText.slice(0, 7) !== prevDayText.slice(0, 7),
+      }
+    }
+    const stamp = formatLocalHour(iso)
     return {
       index: rangeStart + offset,
       iso,
@@ -176,15 +225,18 @@ export function MapTimelineBar({ timeline, pivotIndex, t, variant = 'default', o
             </button>
           </Tooltip>
         </div>
-        {hasObs && hasFcst ? (
-          <div className={css.modeSwitch} role="group" aria-label={t('timeline.label')}>
-            <button type="button" className={css.modeButton} aria-pressed={isObs}
-              onClick={() => { switchMode('observation') }}>{t('timeline.observation')}</button>
-            <button type="button" className={css.modeButton} aria-pressed={!isObs}
-              onClick={() => { switchMode('forecast') }}>{t('timeline.forecast')}</button>
-          </div>
-        ) : <span className={css.modeBadge}>{t(isObs ? 'timeline.observation' : 'timeline.forecast')}</span>}
-        <time className={css.timestamp} dateTime={activeSlot}>{formatLocalHour(activeSlot)}</time>
+        {showModeSwitch ? (
+          hasObs && hasFcst ? (
+            <div className={css.modeSwitch} role="group" aria-label={t('timeline.label')}>
+              <button type="button" className={css.modeButton} aria-pressed={isObs}
+                onClick={() => { switchMode('observation') }}>{t('timeline.observation')}</button>
+              <button type="button" className={css.modeButton} aria-pressed={!isObs}
+                onClick={() => { switchMode('forecast') }}>{t('timeline.forecast')}</button>
+            </div>
+          ) : <span className={css.modeBadge}>{t(isObs ? 'timeline.observation' : 'timeline.forecast')}</span>
+        ) : null}
+        {leadingActions === undefined ? null : <div className={css.leadingActions}>{leadingActions}</div>}
+        <time className={css.timestamp} dateTime={activeSlot}>{formatDisplay(activeSlot)}</time>
       </div>
       <div className={css.ruler}>
         <div className={css.scale}>
@@ -216,12 +268,12 @@ export function MapTimelineBar({ timeline, pivotIndex, t, variant = 'default', o
           </div>
           {preview === undefined ? null : (
             <span className={css.preview} aria-hidden="true" style={{ left: `clamp(64px, ${preview.position * 100}%, calc(100% - 64px))` }}>
-              {formatLocalHour(preview.iso)}
+              {formatDisplay(preview.iso)}
             </span>
           )}
           <input type="range" className={css.timelineInput} min={startTime} max={Math.max(startTime + 1, endTime)}
             step="any" value={Date.parse(activeSlot)} disabled={!canPlay}
-            aria-label={t('timeline.label')} aria-valuetext={formatLocalHour(activeSlot)}
+            aria-label={t('timeline.label')} aria-valuetext={formatDisplay(activeSlot)}
             onChange={(event) => {
               const tick = nearestTick(Number(event.target.value))
               if (tick !== undefined) { setPreviewIndex(tick.index); selectIndex(tick.index) }

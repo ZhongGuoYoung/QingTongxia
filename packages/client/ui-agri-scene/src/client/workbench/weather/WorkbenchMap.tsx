@@ -2,13 +2,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { AgriCatalogData } from '@deepseek-ai/dsh-agri-dashboard/client'
-import { AgriMap, type AgriMapProps } from '../../AgriMap.tsx'
+import { AgriMap, type AgriMapLayerCapabilities, type AgriMapProps } from '../../AgriMap.tsx'
 import { SceneStore, type GridProductCode, type MetricKey } from '../../scene-store.ts'
 import type { WeatherWorkbenchMode } from './WeatherWorkbenchView.tsx'
 import css from './WeatherWorkbenchView.module.css'
 
 const PRODUCTS: Record<MetricKey, GridProductCode> = {
   temperature: 'tem_ots', humidity: 'rhu', windSpeed: 'win', precipitation: 'pre_ots', soilMoisture: 'tem_ots',
+}
+
+const WEATHER_LAYER_CAPABILITIES: AgriMapLayerCapabilities = {
+  risk: false,
 }
 
 /** Query and selection inputs for the unified weather dashboard map. */
@@ -18,7 +22,6 @@ interface WorkbenchMapProps extends Omit<AgriMapProps, 'controller' | 'fetchCata
   readonly mode: WeatherWorkbenchMode
   readonly activeStationId: string | null
   readonly activePlotId: string | null
-  readonly compareIds: readonly string[]
 }
 
 /**
@@ -34,7 +37,6 @@ export function WorkbenchMap({
   mode,
   activeStationId,
   activePlotId,
-  compareIds,
   metric = 'temperature',
   ...props
 }: WorkbenchMapProps): ReactNode {
@@ -54,7 +56,6 @@ export function WorkbenchMap({
   const modeInitRef = useRef<SceneStore | null>(null)
   const metricInitRef = useRef<SceneStore | null>(null)
   const selectionInitRef = useRef<SceneStore | null>(null)
-  const riskInitRef = useRef<SceneStore | null>(null)
   const [userModeSynced, setUserModeSynced] = useState(!isExternal)
 
   const fetchCatalog = useCallback(() => Promise.resolve(catalog), [catalog])
@@ -100,27 +101,13 @@ export function WorkbenchMap({
     controller.state.set({
       ...current,
       selectedPlotId: activePlotId,
-      highlightIds: mode === 'comparison' ? compareIds : activeStationId === null ? [] : [activeStationId],
+      highlightIds: activeStationId === null ? [] : [activeStationId],
     })
-  }, [activePlotId, activeStationId, compareIds, controller, isExternal, mode])
+  }, [activePlotId, activeStationId, controller, isExternal])
 
-  useEffect(() => {
-    if (controller === null) return
-    if (isExternal && riskInitRef.current !== controller) {
-      riskInitRef.current = controller
-      return
-    }
-    const current = controller.state.getSnapshot()
-    controller.state.set({ ...current, riskLayer: { ...current.riskLayer, plotRisks: {} } })
-  }, [controller, isExternal, props.evaluateRisk])
-
-  const highlighted = isExternal && activeStationId === null && compareIds.length === 0
+  const highlighted = isExternal && activeStationId === null
     ? undefined
-    : mode === 'comparison'
-      ? compareIds
-      : activeStationId === null
-        ? []
-        : [activeStationId]
+    : activeStationId === null ? [] : [activeStationId]
 
   return (
     <section className={css.mapStage}>
@@ -132,6 +119,7 @@ export function WorkbenchMap({
           metric={metric}
           {...(highlighted === undefined ? {} : { highlightedStationIds: highlighted })}
           {...(userModeSynced ? { timelineMode: mode === 'forecast' ? 'forecast' : 'observation' } : {})}
+          layerCapabilities={WEATHER_LAYER_CAPABILITIES}
           showChartDock={isExternal}
           showWarningsLayerToggle={false}
           variant="sidebar"

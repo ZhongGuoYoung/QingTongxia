@@ -1,11 +1,7 @@
 // @vitest-environment jsdom
 import { expect, it, vi, afterEach } from 'vitest'
 import { render, screen, cleanup } from '@testing-library/react'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import { Context } from '@deepseek-ai/cordis'
-import SessionStore from '@deepseek-ai/dsh-session-store'
-import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { onTestFinished } from 'vitest'
+import { SessionSeq, type SessionEvent, type SessionEventInput } from '@deepseek-ai/dsh-session/types'
 import { createToolResultMessage, ToolCallId } from '@deepseek-ai/dsh-llm'
 import type { JsonValue } from '@deepseek-ai/dsh-util-values'
 import {
@@ -30,11 +26,13 @@ class Views {
 }
 afterEach(cleanup)
 
-async function liveSession(id: string) {
-  const ctx = new Context()
-  onTestFinished(() => ctx.fiber.dispose())
-  await ctx.plugin(SessionStore)
-  return createLiveSession(ctx, { id: SessionId(id) })
+function eventSequence() {
+  let seq = 0
+  return {
+    append(...[type, data, options]: SessionEventInput): SessionEvent {
+      return { type, data, seq: SessionSeq(seq++), time: 1_700_000_000_000 + seq, ...options } as SessionEvent
+    },
+  }
 }
 
 function analysisMeta(title: string, summary = '保留缺测') {
@@ -67,7 +65,7 @@ function makeRenderProps(snapshot: ChatSnapshot, turnNumber: number, dispatchUiM
 }
 
 it('reconstructs a completed analysis delivery after replacing the entire client history', async () => {
-  const session = await liveSession('refresh-delivery')
+  const session = eventSequence()
   const start = session.append('turn/start', { turn: 1 })
   const result = session.append('tool/result', {
     turn: 1, step: 1, message: createToolResultMessage({ callId: ToolCallId('chart-1'), content: [], isError: false }),
@@ -94,7 +92,7 @@ it('reconstructs a completed analysis delivery after replacing the entire client
 })
 
 it('reconstructs PTC present_agri_analysis deliveries alongside folded run_agri_analysis steps', async () => {
-  const session = await liveSession('ptc-delivery')
+  const session = eventSequence()
   const ptcEvent = (
     name: string,
     subCallId: string,

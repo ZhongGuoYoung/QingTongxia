@@ -1,0 +1,76 @@
+/* Full-width meteorological platform title bar seated in AppFrame's shell.header slot. */
+
+.bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 22px;
+  box-sizing: border-box;
+  background:
+    radial-gradient(
+      ellipse 44% 130% at 14% 0%,
+      color-mix(in srgb, var(--dsw-static-blue-400) 26%, transparent),
+      transparent 72%
+    ),
+    linear-gradient(
+      90deg,
+      var(--dsw-static-neutral-bluish-950) 0%,
+      var(--dsw-static-deepseek-900) 40%,
+      var(--dsw-static-blue-900) 100%
+    );
+  color: var(--dsw-static-neutral-bluish-00);
+  border-bottom: 1px solid color-mix(in srgb, var(--dsw-static-blue-400) 24%, transparent);
+}
+
+.bar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--dsw-static-blue-400) 18%, transparent) 0%,
+    color-mix(in srgb, var(--dsw-static-blue-300) 80%, transparent) 28%,
+    color-mix(in srgb, var(--dsw-static-blue-400) 36%, transparent) 66%,
+    transparent 100%
+  );
+}
+
+:global([data-platform='darwin']) .bar {
+  padding-left: 84px;
+}
+
+:global([data-platform='darwin'][data-fullscreen]) .bar {
+  padding-left: 22px;
+}
+
+.title {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+  letter-spacing: 0.12em;
+  color: var(--dsw-static-neutral-bluish-00);
+  text-shadow: 0 1px 10px color-mix(in srgb, var(--dsw-static-blue-400) 30%, transparent);
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .title {
+    background: linear-gradient(
+      180deg,
+      var(--dsw-static-neutral-bluish-00) 22%,
+      var(--dsw-static-blue-100) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}

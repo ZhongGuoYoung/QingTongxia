@@ -338,7 +338,9 @@ describe('KnowledgeWorkbenchPage', () => {
     await waitFor(() => {
       expect(screen.getByText('+2')).toBeTruthy()
     })
-    expect(screen.getAllByText('苗期').length).toBe(2)
+    await waitFor(() => {
+      expect(screen.getAllByText('苗期').length).toBe(2)
+    })
     expect(screen.getByText('灌浆期')).toBeTruthy()
     expect(screen.getByText('unknown-tag')).toBeTruthy()
     expect(screen.getByText(/有效期至: 2026-12-31/)).toBeTruthy()

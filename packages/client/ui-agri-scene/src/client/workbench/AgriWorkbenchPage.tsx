@@ -7,6 +7,9 @@ import type { InjectFace, PropsLocale, PropsRuntime, SnapshotSelectorHook } from
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import type {
   AgriCatalogData,
+  AgriClimateAvailability,
+  AgriClimateQuery,
+  AgriClimateResult,
   AgriComparisonQueryResult,
   AgriForecastQueryResult,
   AgriForecastSourcePreference,
@@ -45,6 +48,8 @@ export interface AgriWorkbenchInjected extends Pick<AgriMapServices, 'listForeca
   evaluateRisk?: (plotId: string, hours?: number, hazards?: readonly AgriHazardType[]) => Promise<AgriRiskEvaluationResult>
   listRiskRules?: () => Promise<AgriRiskRuleItem[]>
   fetchGrowthTopic?: () => Promise<AgriGrowthTopicResult>
+  readonly fetchClimateAvailability?: ((stationId: string) => Promise<AgriClimateAvailability>) | undefined
+  readonly fetchClimateComparison?: ((query: AgriClimateQuery) => Promise<AgriClimateResult>) | undefined
   fetchWeatherWarnings?: (areaCode?: string) => Promise<AgriWarningsResult>
   updatePlotStationRelation?: (
     plotId: string,
@@ -72,6 +77,8 @@ function readWeatherNavParams(params: unknown): WeatherBoardTabParams | null {
     ...(mode === undefined ? {} : { mode }),
     ...(typeof rec.plotId === 'string' && rec.plotId !== '' ? { plotId: rec.plotId } : {}),
     ...(typeof rec.stationId === 'string' && rec.stationId !== '' ? { stationId: rec.stationId } : {}),
+    ...(typeof rec.startDate === 'string' ? { startDate: rec.startDate } : {}),
+    ...(typeof rec.endDate === 'string' ? { endDate: rec.endDate } : {}),
   }
 }
 
@@ -89,11 +96,12 @@ export function AgriWorkbenchPage({
   usePlotSelection,
   fetchCatalog,
   fetchStationObservations,
-  fetchStationComparison,
   fetchPlotForecast,
   evaluateRisk,
   listRiskRules,
   fetchGrowthTopic,
+  fetchClimateAvailability,
+  fetchClimateComparison,
   fetchWeatherWarnings,
   updatePlotStationRelation,
   listForecastGrids,
@@ -129,14 +137,19 @@ export function AgriWorkbenchPage({
       mode={mode}
       targetPlotId={targetPlotId}
       targetPlotRevision={targetPlotRevision}
+      targetStationId={navParams?.stationId}
+      targetStartDate={navParams?.startDate}
+      targetEndDate={navParams?.endDate}
+      targetQueryRevision={navRevision}
       onModeChange={setMode}
       fetchCatalog={fetchCatalog}
       fetchStationObservations={fetchStationObservations}
-      fetchStationComparison={fetchStationComparison}
       fetchPlotForecast={fetchPlotForecast}
       evaluateRisk={evaluateRisk}
       listRiskRules={listRiskRules}
       fetchGrowthTopic={fetchGrowthTopic}
+      fetchClimateAvailability={fetchClimateAvailability}
+      fetchClimateComparison={fetchClimateComparison}
       fetchWeatherWarnings={fetchWeatherWarnings}
       updatePlotStationRelation={updatePlotStationRelation}
     />

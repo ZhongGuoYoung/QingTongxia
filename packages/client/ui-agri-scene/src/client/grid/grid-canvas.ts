@@ -100,13 +100,20 @@ export class GridCanvasRenderer {
     this.map.on('moveend zoomend viewreset resize', this.onRedraw)
   }
 
-  /** Update render inputs and immediately redraw the Canvas overlay. */
+  /**
+   * Update render inputs and immediately redraw the Canvas overlay.
+   * @param params - Grid data and display settings for the renderer.
+   */
   update(params: GridCanvasParams): void {
     this.params = params
     this.redraw()
   }
 
-  /** Hit-test a clicked Leaflet coordinate against the currently rendered grid. */
+  /**
+   * Hit-test a clicked Leaflet coordinate against the currently rendered grid.
+   * @param latlng - Geographic point to inspect.
+   * @returns Grid cell under the point, or null outside the available grid.
+   */
   hitTest(latlng: Leaflet.LatLng): PickedGridCell | null {
     const { slice, visible, boundary, filterRange } = this.params
     if (!visible || slice === null) return null
@@ -240,7 +247,7 @@ export class GridCanvasRenderer {
 
     // 1. Draw whole rectangular grid cells fully contained in the boundary (no expensive Canvas polygon clip).
     ctx.save()
-    ctx.globalAlpha = 0.7
+    ctx.globalAlpha = 0.54
     let lastFill = ''
     for (const rowMeta of sampledRows) {
       const row = slice.values[rowMeta.idx]

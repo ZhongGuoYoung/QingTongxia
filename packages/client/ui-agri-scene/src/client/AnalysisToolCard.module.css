@@ -3,9 +3,9 @@
   gap: 10px;
   min-width: 0;
   padding: 12px;
-  border: 1px solid var(--dsh-color-border);
-  border-radius: 8px;
-  color: var(--dsh-color-text);
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-sm);
+  color: var(--dsw-alias-label-primary);
   font-size: 13px;
   overflow-wrap: anywhere;
 }
@@ -23,11 +23,11 @@
 .chart[hidden] { display: none; }
 .scroll { overflow: auto; max-height: 440px; }
 .scroll table { width: 100%; border-collapse: collapse; text-align: start; }
-.scroll th, .scroll td { padding: 7px 10px; border-bottom: 1px solid var(--dsh-color-border); vertical-align: top; min-width: 85px; }
+.scroll th, .scroll td { padding: 7px 10px; border-bottom: 0.5px solid var(--dsw-alias-border-l2); vertical-align: top; min-width: 85px; }
 .scroll th { font-weight: 500; }
 .card button {
-  border: 1px solid var(--dsh-color-border);
-  border-radius: 6px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-sm);
   background: transparent;
   color: inherit;
   padding: 5px 9px;
@@ -35,11 +35,11 @@
   font: inherit;
 }
 .card button:disabled { opacity: 0.45; cursor: default; }
-.card button:focus-visible, .scroll:focus-visible { outline: 2px solid var(--dsh-color-text); outline-offset: 2px; }
+.card button:focus-visible, .scroll:focus-visible { outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: 2px; }
 .card details ul { padding-inline-start: 20px; }
 .card details li { margin-block: 6px; }
 .card details summary { cursor: pointer; }
-.error { color: var(--dsh-color-text); }
+.error { color: var(--dsw-alias-label-primary); }
 .sections { display: grid; gap: 12px; max-height: 460px; overflow: auto; }
 .sections h4 { font-size: inherit; font-weight: 500; margin: 0 0 5px; }
 .sections p { white-space: pre-wrap; margin: 0; }

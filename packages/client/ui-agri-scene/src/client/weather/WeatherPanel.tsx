@@ -31,7 +31,7 @@ import {
   type AbnormalFlagRow,
   type MetricLabels,
 } from './charts.tsx'
-import { METRIC_UNITS, summarizeDemoRisks } from './demo-presentation.ts'
+import { formatMetricValue, METRIC_UNITS, summarizeDemoRisks } from './demo-presentation.ts'
 import { ReportDraftPanel } from './ReportDraftPanel.tsx'
 import type { SceneKey } from '../locales.ts'
 import css from './WeatherPanel.module.css'
@@ -269,7 +269,7 @@ export function WeatherPanel({
               return (
                 <span key={metric} className={css.liveItem}>
                   <span className={css.liveItemLabel}>{labels[metric]}</span>
-                  <strong className={css.liveItemValue}>{value === null ? '—' : value}<small>{METRIC_UNITS[metric]}</small></strong>
+                  <strong className={css.liveItemValue}>{formatMetricValue(metric, value)}<small>{METRIC_UNITS[metric]}</small></strong>
                 </span>
               )
             })}
@@ -301,7 +301,7 @@ export function WeatherPanel({
             <span className={css.riskPrefix}>{t('panel.riskPeak24h')}</span>
             {risks.map(risk => (
               <span key={risk.metric} className={risk.level === 'danger' ? `${css.riskChip} ${css.riskChipDanger}` : css.riskChip}>
-                <strong>{labels[risk.metric]} {risk.value}{METRIC_UNITS[risk.metric]}</strong>
+                <strong>{labels[risk.metric]} {formatMetricValue(risk.metric, risk.value)}{METRIC_UNITS[risk.metric]}</strong>
                 <span>{risk.operator}{risk.threshold}{METRIC_UNITS[risk.metric]} · {formatLocalHour(risk.time)}</span>
               </span>
             ))}

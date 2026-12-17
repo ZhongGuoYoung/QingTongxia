@@ -10,7 +10,7 @@ export type Config = LayoutConfig
 
 /** Layout defaults synced to the browser as volatile fields. */
 export const Config = z.object({
-  rightbarPosition: z.union(['right', 'center']).default('right').volatile(),
+  rightbarPosition: z.union(['right', 'center', 'main']).default('right').volatile(),
 })
 
 /**

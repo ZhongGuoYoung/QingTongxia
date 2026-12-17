@@ -270,7 +270,7 @@ describe('KnowledgeManagerView Phase 2 & header cleanup', () => {
     expect(screen.getAllByText('广武镇').length).toBeGreaterThan(0)
 
     // Pipeline timeline shows job history & chunk params of DOC_1 (600 / 100)
-    fireEvent.click(screen.getByRole('button', { name: '查看整理详情与高级设置' }))
+    fireEvent.click(await screen.findByRole('button', { name: '查看整理详情与高级设置' }))
     expect(screen.getByText('历史整理记录')).toBeTruthy()
     expect((screen.getByLabelText('每段目标字数') as HTMLInputElement).value).toBe('600')
 
@@ -296,8 +296,10 @@ describe('KnowledgeManagerView Phase 2 & header cleanup', () => {
       expect(screen.getByText('下架原因：已有新版指标替换')).toBeTruthy()
     })
     // Re-expand pipeline details for DOC_DISABLED and verify chunk size synced to 350
-    fireEvent.click(screen.getByRole('button', { name: '查看整理详情与高级设置' }))
-    expect((screen.getByLabelText('每段目标字数') as HTMLInputElement).value).toBe('350')
+    fireEvent.click(await screen.findByRole('button', { name: '查看整理详情与高级设置' }))
+    await waitFor(() => {
+      expect((screen.getByLabelText('每段目标字数') as HTMLInputElement).value).toBe('350')
+    })
 
     // Direct restore button on disabled document
     fireEvent.click(screen.getByRole('button', { name: '恢复并重新整理' }))
@@ -495,7 +497,7 @@ describe('KnowledgeManagerView Phase 2 & header cleanup', () => {
     })
     expect(screen.queryByRole('button', { name: '恢复并重新整理' })).toBeNull()
 
-    fireEvent.click(screen.getByRole('button', { name: '查看整理详情与高级设置' }))
+    fireEvent.click(await screen.findByRole('button', { name: '查看整理详情与高级设置' }))
     expect(screen.queryByRole('button', { name: '重新整理' })).toBeNull()
     expect(screen.getByText(zh['knowledge.importedNoReprocess'])).toBeTruthy()
 

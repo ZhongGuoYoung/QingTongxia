@@ -593,4 +593,83 @@ describe('RulesConfigTab', () => {
       expect(screen.getByText(/2026-11-25T10:00:00\+08:00.*共 1 条，有效 0 条，缺测 1 条/)).toBeTruthy()
     })
   })
+
+  it('creates pending new rule version without disabling active version and activates atomically with required reason', async () => {
+    const activeRule: AgriRiskRuleItem = {
+      ...RULE_DEMO,
+      reviewStatus: 'approved',
+      sourceRef: { section: '开花授粉期', quote: '＞35℃花粉快速失水' },
+      assumptionNotes: ['暂取1小时偏保守'],
+      advisoryConditions: ['低湿时风险加剧'],
+    }
+    const pendingV21: AgriRiskRuleItem = {
+      ...RULE_DEMO,
+      version: 'v2.1',
+      supersedesId: 'RULE-HEAT-HIGH@v2.0',
+      enabled: false,
+      reviewStatus: 'pending_review',
+      riskLevel: 'critical',
+      changeReason: '收紧至38℃',
+      conditions: { type: 'window_max', field: 'temperature_c', operator: '>', value: 38 },
+    }
+    const createRiskRuleVersion = vi.fn(async () => pendingV21)
+    const activateRiskRuleVersion = vi.fn(async () => ({
+      activated: { ...pendingV21, enabled: true, reviewStatus: 'approved', activatedBy: 'admin', activatedAt: '2026-07-18T10:00:00+08:00' },
+      deactivated: [{ ...activeRule, enabled: false }],
+      auditId: 'AUD-TEST-99',
+    }))
+
+    render(
+      <RulesConfigTab
+        t={t}
+        listRiskRules={vi.fn(async () => [activeRule])}
+        createRiskRuleVersion={createRiskRuleVersion}
+        activateRiskRuleVersion={activateRiskRuleVersion}
+        patchRiskRuleEnabled={vi.fn(async () => activeRule)}
+      />,
+    )
+
+    await waitFor(() => {
+      expect(screen.getByText(/原文出处/)).toBeTruthy()
+    })
+    expect(screen.getByText(/待核定工程假设.*暂取1小时偏保守/)).toBeTruthy()
+    expect(screen.getByText(/条件式提示.*低湿时风险加剧/)).toBeTruthy()
+    // Hazard filter includes low_temperature and wind_rain_lodging.
+    const hazardSelect = screen.getByLabelText(zh['gov.ruleFilterHazardAll'])
+    expect(hazardSelect.textContent).toContain(zh['gov.hazardLowTemperature'])
+    expect(hazardSelect.textContent).toContain(zh['gov.hazardWindRainLodging'])
+
+    // Edit active rule -> saves as pending new version; old version remains in list & active.
+    fireEvent.click(screen.getByRole('button', { name: zh['gov.editRule'] }))
+    fireEvent.change(screen.getByLabelText(zh['gov.ruleChangeReasonLabel']), { target: { value: '收紧至38℃' } })
+    fireEvent.change(screen.getByLabelText(zh['gov.riskLevel']), { target: { value: 'critical' } })
+    fireEvent.click(screen.getByRole('button', { name: zh['gov.ruleSaveAsNewVersion'] }))
+    await waitFor(() => {
+      expect(createRiskRuleVersion).toHaveBeenCalledWith(
+        'RULE-HEAT-HIGH',
+        expect.objectContaining({ changeReason: '收紧至38℃', riskLevel: 'critical' }),
+      )
+    })
+    await waitFor(() => {
+      expect(screen.getByText(/RULE-HEAT-HIGH · v2\.0/)).toBeTruthy()
+      expect(screen.getByText(/RULE-HEAT-HIGH · v2\.1/)).toBeTruthy()
+    })
+
+    // Pending version offers "审核生效" (and NOT direct "启用").
+    expect(screen.queryByRole('button', { name: zh['gov.ruleEnable'] })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: zh['gov.ruleActivate'] }))
+
+    // Submitting without reason shows validation error.
+    fireEvent.click(screen.getByRole('button', { name: zh['gov.ruleActivateConfirm'] }))
+    expect(screen.getByText(zh['gov.ruleActivateReasonRequired'])).toBeTruthy()
+    expect(activateRiskRuleVersion).not.toHaveBeenCalled()
+
+    // Enter reason and confirm atomic activation.
+    fireEvent.change(screen.getByLabelText(zh['gov.ruleActivateReasonLabel']), { target: { value: '专家会商核定' } })
+    fireEvent.click(screen.getByRole('button', { name: zh['gov.ruleActivateConfirm'] }))
+    await waitFor(() => {
+      expect(activateRiskRuleVersion).toHaveBeenCalledWith('RULE-HEAT-HIGH', 'v2.1', { reason: '专家会商核定' })
+      expect(screen.getByText(/AUD-TEST-99/)).toBeTruthy()
+    })
+  })
 })

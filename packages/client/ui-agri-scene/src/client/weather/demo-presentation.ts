@@ -13,6 +13,35 @@ export const METRIC_UNITS: Readonly<Record<MetricKey, string>> = {
   soilMoisture: '%',
 }
 
+/**
+ * Round a finite wind speed sample to one decimal place for numeric chart data and exports.
+ * Other metrics pass through unchanged.
+ * @param metric - Weather metric key.
+ * @param value - Raw numeric reading, or null.
+ * @returns Rounded value for `windSpeed`, or original value for other metrics.
+ */
+export function normalizeMetricDisplayValue(metric: MetricKey, value: number | null): number | null {
+  if (value === null || !Number.isFinite(value)) return null
+  if (metric !== 'windSpeed') return value
+  const rounded = Math.round(value * 10) / 10
+  return rounded === 0 ? 0 : rounded
+}
+
+/**
+ * Format a weather metric reading for UI text display (`windSpeed` always keeps one decimal place).
+ * @param metric - Weather metric key.
+ * @param value - Raw numeric reading, or null/undefined.
+ * @returns Formatted reading string, or `'—'` when absent.
+ */
+export function formatMetricValue(metric: MetricKey, value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return '—'
+  if (metric === 'windSpeed') {
+    const rounded = Math.round(value * 10) / 10
+    return (rounded === 0 ? 0 : rounded).toFixed(1)
+  }
+  return String(value)
+}
+
 /** One threshold supplied by the fixed demonstration rules. */
 export interface DemoThreshold {
   readonly value: number

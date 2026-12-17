@@ -913,4 +913,66 @@ describe('local Leaflet scene panel', () => {
     expect(resetBtn.textContent).toBe('')
     expect(resetBtn.querySelector('svg')).toBeTruthy()
   })
+
+  it('always displays Wuzhong City boundary, fits Wuzhong extent on load, and toggles Ningxia boundary on demand', async () => {
+    const wuzhongGeo = {
+      type: 'FeatureCollection',
+      features: [{
+        type: 'Feature',
+        properties: { name: '吴忠市' },
+        geometry: {
+          type: 'Polygon',
+          coordinates: [[[105.6, 36.6], [107.6, 36.6], [107.6, 38.2], [105.6, 38.2], [105.6, 36.6]]],
+        },
+      }],
+    }
+    const ningxiaGeo = {
+      type: 'FeatureCollection',
+      features: [{
+        type: 'Feature',
+        properties: { name: '宁夏回族自治区' },
+        geometry: {
+          type: 'Polygon',
+          coordinates: [[[104.3, 35.2], [107.7, 35.2], [107.7, 39.4], [104.3, 39.4], [104.3, 35.2]]],
+        },
+      }],
+    }
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+      const payload = url.includes('wuzhong.json') ? wuzhongGeo : ningxiaGeo
+      return new Response(JSON.stringify(payload), { status: 200 })
+    })
+
+    const geoJsonSpy = vi.spyOn(leaflet, 'geoJSON')
+    const controller = new SceneStore()
+    renderScene({ controller })
+    const fitBoundsSpy = vi.spyOn(map, 'fitBounds')
+
+    await waitFor(() => {
+      expect(geoJsonSpy).toHaveBeenCalledTimes(1)
+    })
+    expect(geoJsonSpy.mock.calls[0]?.[0]).toEqual(wuzhongGeo)
+    expect(fitBoundsSpy).toHaveBeenCalledTimes(1)
+
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(zh['layer.button']) }))
+    const wuzhongSwitch = screen.getByRole('switch', { name: zh['layer.wuzhongBoundary'] })
+    expect(wuzhongSwitch.getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(wuzhongSwitch)
+    expect(wuzhongSwitch.getAttribute('aria-checked')).toBe('false')
+    fireEvent.click(wuzhongSwitch)
+    expect(wuzhongSwitch.getAttribute('aria-checked')).toBe('true')
+
+    const ningxiaSwitch = screen.getByRole('switch', { name: zh['layer.ningxiaBoundary'] })
+    expect(ningxiaSwitch.getAttribute('aria-checked')).toBe('false')
+
+    fireEvent.click(ningxiaSwitch)
+    await waitFor(() => {
+      expect(geoJsonSpy.mock.calls.at(-1)?.[0]).toEqual(ningxiaGeo)
+    })
+    expect(ningxiaSwitch.getAttribute('aria-checked')).toBe('true')
+
+    fireEvent.click(ningxiaSwitch)
+    expect(ningxiaSwitch.getAttribute('aria-checked')).toBe('false')
+    fetchSpy.mockRestore()
+  })
 })

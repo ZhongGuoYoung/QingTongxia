@@ -10,7 +10,7 @@ import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { ShortcutCatalogEntry, ShortcutCommandId } from '@deepseek-ai/dsh-client-shortcuts/client'
 import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { MainPanelId } from '@deepseek-ai/dsh-client-ui-layout/client'
+import type { MainPanelId, RightbarPosition } from '@deepseek-ai/dsh-client-ui-layout/client'
 import type { PaneId, SplitId, TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
 import { dockPaneIds, getPane } from '@deepseek-ai/dsh-client-ui-dockkit/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
@@ -79,7 +79,8 @@ function transition(property = 'transform') {
 async function mountSeat(viewportWidth = 1440, canShow = true, entryCount = 0, opener = false, keepMounted = false) {
   const runtime = await SlotTestRuntime.create()
   runtimes.push(runtime)
-  const frame = { openRightbar: vi.fn(), closeRightbar: vi.fn(), panelInfo: runtime.panelInfo }
+  const rightbarPosition = createSnapshotStore<RightbarPosition>('right')
+  const frame = { openRightbar: vi.fn(), closeRightbar: vi.fn(), panelInfo: runtime.panelInfo, rightbarPosition }
   const pin = vi.fn<(address: string, signal: AbortSignal) => void>()
   runtime.ctx.provide('layout', frame as never)
   runtime.ctx.provide('resources', { pin } as never)
@@ -173,7 +174,7 @@ async function mountSeat(viewportWidth = 1440, canShow = true, entryCount = 0, o
   }
   return {
     runtime, feature, controller, instance, actions: instance.actions, layout,
-    open, selectSession, frame, pin, bodies, titles, hooks, view, arm, opened, registerPage, catalog,
+    open, selectSession, frame, rightbarPosition, pin, bodies, titles, hooks, view, arm, opened, registerPage, catalog,
     openerView: () => openerView!,
   }
 }
@@ -1213,5 +1214,37 @@ describe('the reveal glow', () => {
     // A new request still plays.
     h.open('b.txt')
     expect(marked().length).toBeGreaterThan(0)
+  })
+})
+
+describe('main-mode primary navigation strip hiding', () => {
+  it('hides the strip for primaryNavigation tabs, shows only auxiliary tabs on demand without add or split controls, and re-hides on return', async () => {
+    const h = await mountSeat()
+    act(() => {
+      h.rightbarPosition.set('main')
+      h.runtime.ctx.sidebarRightTabs.register({ id: 'test/primary-a', kind: 'primary-a', keepMounted: true, primaryNavigation: true, title: () => 'Module A' })
+      h.runtime.ctx.sidebarRightTabs.register({ id: 'test/primary-b', kind: 'primary-b', keepMounted: true, primaryNavigation: true, title: () => 'Module B' })
+      h.runtime.slots.register({ name: 'sidebar.right.pane.tab', key: 'test/primary-a' }, () => <div data-primary-a />)
+      h.runtime.slots.register({ name: 'sidebar.right.pane.tab', key: 'test/primary-b' }, () => <div data-primary-b />)
+    })
+
+    act(() => { h.controller.openTab('primary-a') })
+    expect(h.view.container.querySelector('[data-primary-a]')).not.toBeNull()
+    expect(h.view.container.querySelector('[data-dockkit-strip]')).toBeNull()
+
+    act(() => { h.controller.openTab('primary-b') })
+    expect(h.view.container.querySelector('[data-primary-b]')).not.toBeNull()
+    expect(h.view.container.querySelector('[data-dockkit-strip]')).toBeNull()
+
+    // Opening an auxiliary resource reveals the strip with only the auxiliary tab and no IDE add/split controls.
+    const aux = h.open('notes.txt')
+    expect(h.view.container.querySelector('[data-dockkit-strip]')).not.toBeNull()
+    expect(h.view.container.querySelector('[data-dockkit-add-tab]')).toBeNull()
+    expect(h.view.container.querySelector('[data-dockkit-split-button]')).toBeNull()
+    expect([...h.view.container.querySelectorAll<HTMLElement>('[data-dockkit-tab]')].map(el => el.dataset.dockkitTab)).toEqual([aux.id])
+
+    // Closing the auxiliary tab returns to the previous primary module and hides the strip again.
+    fireEvent.click(element(h.view.container, `[data-dockkit-tab-close="${aux.id}"]`))
+    expect(h.view.container.querySelector('[data-dockkit-strip]')).toBeNull()
   })
 })
